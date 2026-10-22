@@ -1,3 +1,6 @@
+import { inferLegacyPoseFaceRig, validatePoseFaceRig, type PoseFaceRig } from './pose-face';
+import type { ExamplePosePartRole } from './pose-parts';
+
 export type ParameterId = keyof Parameters;
 
 export interface Point { x: number; y: number }
@@ -25,24 +28,38 @@ export interface Layer {
   part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armRight' | 'armLeft' | 'handRight' | 'handLeft';
   waveSrc?: string;
   pivot?: Point;
+  /** Object cut from a pose painting; it uses that painting's own motion rig. */
+  posePart?: ExamplePosePartRole;
 }
 
 export interface Keyframe { time: number; value: number }
 export interface Track { id: string; parameter: ParameterId; keyframes: Keyframe[]; easing?: 'linear' | 'smooth' }
 
 export interface PoseArm { shoulder: Point; wrist: Point; radius: number; lift: number }
+export interface PoseMotionLimits {
+  headTilt: number; headTurn: number; headNod: number;
+  breath: number; hair: number; cloth: number; handTravel: number;
+  upperBodySway?: number;
+  upperBodyFadeEnd?: number;
+}
 export interface PoseRig {
   head: Rect; chest: Rect; hair: Rect; cloth: Rect; anchor: Point;
   armLeft: PoseArm; armRight: PoseArm;
   coupledHands?: Rect;
+  limits?: PoseMotionLimits;
+  fixedRegions?: Rect[];
+  /** A hand touching the face follows the head as one contact pose. */
+  contactHand?: 'left';
+  swayPivot?: Point;
 }
 
 export interface Project {
   version: 1; id: string; name: string;
   renderMode?: 'illustration' | 'pose';
   poseRig?: PoseRig;
+  faceRig?: PoseFaceRig;
   canvas: { width: number; height: number };
-  assets: { neutral: string; blink: string; talk: string; wave: string; armless?: string; armRest?: string; armWave?: string };
+  assets: { neutral: string; blink: string; talk: string; wave: string; armless?: string; armRest?: string; armWave?: string; blinkHalf?: string; blinkNarrow?: string };
   parameters: Parameters;
   lighting: Lighting;
   rig: { eyeLeft: Rect; eyeRight: Rect; mouth: Rect; headCenter: Point; shoulder: Point };
@@ -192,6 +209,12 @@ export function validateProject(value: unknown): Project {
     if (layer.src !== undefined) result.src = asset(layer.src, `${path}.src`);
     if (layer.waveSrc !== undefined) result.waveSrc = asset(layer.waveSrc, `${path}.waveSrc`);
     if (layer.pivot !== undefined) result.pivot = point(layer.pivot, `${path}.pivot`);
+    if (layer.posePart !== undefined) {
+      const roles = ['head', 'hair', 'torso', 'armLeft', 'armRight', 'handLeft', 'handRight', 'skirt', 'legLeft', 'legRight', 'prop', 'seat'];
+      if (!roles.includes(layer.posePart as string)) invalid(`${path}.posePart`, '不是支援的姿勢物件種類');
+      if (!result.src) invalid(`${path}.src`, '姿勢物件需要 PNG 圖像');
+      result.posePart = layer.posePart as ExamplePosePartRole;
+    }
     if (layer.part !== undefined) {
       const parts = ['body', 'hairBack', 'hairMiddle', 'hairFront', 'bodice', 'skirt', 'sleeveLeft', 'sleeveRight', 'armRight', 'armLeft', 'handRight', 'handLeft'];
       if (!parts.includes(layer.part as string)) invalid(`${path}.part`, '不是支援的部件種類');
@@ -228,6 +251,7 @@ export function validateProject(value: unknown): Project {
   const cleanAssets: Project['assets'] = { neutral: asset(assets.neutral, 'assets.neutral'), blink: asset(assets.blink, 'assets.blink'), talk: asset(assets.talk, 'assets.talk'), wave: asset(assets.wave, 'assets.wave') };
   const armAssets = ['armless', 'armRest', 'armWave'] as const;
   if (armAssets.some(key => assets[key] !== undefined)) for (const key of armAssets) cleanAssets[key] = asset(assets[key], `assets.${key}`);
+  for (const key of ['blinkHalf', 'blinkNarrow'] as const) if (assets[key] !== undefined) cleanAssets[key] = asset(assets[key], `assets.${key}`);
   let mesh: Project['mesh'];
   if (obj.mesh !== undefined) {
     const raw = record(obj.mesh, 'mesh');
@@ -243,11 +267,38 @@ export function validateProject(value: unknown): Project {
       return { shoulder: point(data.shoulder, `${path}.shoulder`), wrist: point(data.wrist, `${path}.wrist`), radius: numeric(data.radius, `${path}.radius`, 0.01, 0.3), lift: numeric(data.lift, `${path}.lift`, -15, 15) };
     };
     poseRig = { head: rect(raw.head, 'poseRig.head'), chest: rect(raw.chest, 'poseRig.chest'), hair: rect(raw.hair, 'poseRig.hair'), cloth: rect(raw.cloth, 'poseRig.cloth'), anchor: point(raw.anchor, 'poseRig.anchor'), armLeft: arm(raw.armLeft, 'poseRig.armLeft'), armRight: arm(raw.armRight, 'poseRig.armRight'), ...(raw.coupledHands ? { coupledHands: rect(raw.coupledHands, 'poseRig.coupledHands') } : {}) };
+    if (raw.limits !== undefined) {
+      const limits = record(raw.limits, 'poseRig.limits');
+      poseRig.limits = {
+        headTilt: numeric(limits.headTilt, 'poseRig.limits.headTilt', 0, 6),
+        headTurn: numeric(limits.headTurn, 'poseRig.limits.headTurn', 0, .015),
+        headNod: numeric(limits.headNod, 'poseRig.limits.headNod', 0, .015),
+        breath: numeric(limits.breath, 'poseRig.limits.breath', 0, 1),
+        hair: numeric(limits.hair, 'poseRig.limits.hair', 0, 1),
+        cloth: numeric(limits.cloth, 'poseRig.limits.cloth', 0, 1),
+        handTravel: numeric(limits.handTravel, 'poseRig.limits.handTravel', 0, .015),
+        ...(limits.upperBodySway !== undefined ? { upperBodySway: numeric(limits.upperBodySway, 'poseRig.limits.upperBodySway', 0, 3) } : {}),
+        ...(limits.upperBodyFadeEnd !== undefined ? { upperBodyFadeEnd: numeric(limits.upperBodyFadeEnd, 'poseRig.limits.upperBodyFadeEnd', 0, 1) } : {}),
+      };
+      if (poseRig.limits.upperBodyFadeEnd !== undefined && poseRig.limits.upperBodyFadeEnd < poseRig.head.y + poseRig.head.height + .05) invalid('poseRig.limits.upperBodyFadeEnd', '必須位於頭部下方至少 0.05');
+    }
+    if (raw.fixedRegions !== undefined) {
+      if (!Array.isArray(raw.fixedRegions) || raw.fixedRegions.length > 16) invalid('poseRig.fixedRegions', '最多 16 個固定區域');
+      poseRig.fixedRegions = raw.fixedRegions.map((box, index) => rect(box, `poseRig.fixedRegions[${index}]`));
+    }
+    if (raw.contactHand !== undefined) {
+      if (raw.contactHand !== 'left') invalid('poseRig.contactHand', '不是支援的接觸姿勢');
+      poseRig.contactHand = 'left';
+    }
+    if (raw.swayPivot !== undefined) poseRig.swayPivot = point(raw.swayPivot, 'poseRig.swayPivot');
   }
+  const cleanRig = { eyeLeft: rect(rig.eyeLeft, 'rig.eyeLeft'), eyeRight: rect(rig.eyeRight, 'rig.eyeRight'), mouth: rect(rig.mouth, 'rig.mouth'), headCenter: point(rig.headCenter, 'rig.headCenter'), shoulder: point(rig.shoulder, 'rig.shoulder') };
+  const faceRig = obj.faceRig !== undefined ? validatePoseFaceRig(obj.faceRig) : inferLegacyPoseFaceRig({ renderMode: obj.renderMode as Project['renderMode'], rig: cleanRig });
   return {
     version: 1, id: string(obj.id, 'id', 100), name: string(obj.name, 'name'),
     ...(obj.renderMode ? { renderMode: obj.renderMode as Project['renderMode'] } : {}),
     ...(poseRig ? { poseRig } : {}),
+    ...(faceRig ? { faceRig } : {}),
     canvas: { width: numeric(canvas.width, 'canvas.width', 64, 8192, true), height: numeric(canvas.height, 'canvas.height', 64, 8192, true) },
     assets: cleanAssets,
     parameters,
@@ -257,7 +308,7 @@ export function validateProject(value: unknown): Project {
       rimLight: numeric(lighting.rimLight, 'lighting.rimLight', 0, 1), warmth: numeric(lighting.warmth, 'lighting.warmth', -1, 1),
       direction: numeric(lighting.direction, 'lighting.direction', -180, 180),
     },
-    rig: { eyeLeft: rect(rig.eyeLeft, 'rig.eyeLeft'), eyeRight: rect(rig.eyeRight, 'rig.eyeRight'), mouth: rect(rig.mouth, 'rig.mouth'), headCenter: point(rig.headCenter, 'rig.headCenter'), shoulder: point(rig.shoulder, 'rig.shoulder') },
+    rig: cleanRig,
     layers, ...(mesh ? { mesh } : {}), timeline: { duration, fps: numeric(timeline.fps, 'timeline.fps', 12, 60, true), tracks },
     settings: { autoBlink: boolean(settings.autoBlink, 'settings.autoBlink'), idleMotion: boolean(settings.idleMotion, 'settings.idleMotion'), pointerTracking: boolean(settings.pointerTracking, 'settings.pointerTracking') },
   };

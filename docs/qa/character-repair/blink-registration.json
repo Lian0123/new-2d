@@ -1,0 +1,162 @@
+{
+  "sakura": {
+    "registrations": [
+      {
+        "scale": 1.0500000000000003,
+        "angle": 0,
+        "tx": 5.5,
+        "ty": 2,
+        "cost": 18.212469733656174
+      },
+      {
+        "scale": 1.0500000000000003,
+        "angle": 0,
+        "tx": 6,
+        "ty": 1.5,
+        "cost": 18.28541162227603
+      },
+      {
+        "scale": 1.0500000000000003,
+        "angle": 0,
+        "tx": 5.5,
+        "ty": 1.5,
+        "cost": 18.104721549636803
+      },
+      {
+        "scale": 1.0500000000000003,
+        "angle": 0,
+        "tx": 5.5,
+        "ty": 1.5,
+        "cost": 18.228813559322035
+      }
+    ],
+    "frames": [
+      "open (original)",
+      "half",
+      "narrow",
+      "closed"
+    ],
+    "source": "public/assets/characters/examples/repair-source/sakura-blink.png",
+    "method": "imagegen authored frames; register to original crop, preserve original outside each eye"
+  },
+  "aoi": {
+    "registrations": [
+      {
+        "scale": 1.2600000000000005,
+        "angle": 0.75,
+        "tx": 24,
+        "ty": 18.5,
+        "cost": 19.587412587412587
+      },
+      {
+        "scale": 1.2600000000000005,
+        "angle": 0.75,
+        "tx": 24,
+        "ty": 18.5,
+        "cost": 20.087995337995338
+      },
+      {
+        "scale": 1.2600000000000005,
+        "angle": 0.75,
+        "tx": 24,
+        "ty": 18.5,
+        "cost": 21.034382284382286
+      },
+      {
+        "scale": 1.2600000000000005,
+        "angle": 0.75,
+        "tx": 24,
+        "ty": 18.5,
+        "cost": 20.76923076923077
+      }
+    ],
+    "frames": [
+      "open (original)",
+      "half",
+      "narrow",
+      "closed"
+    ],
+    "source": "public/assets/characters/examples/repair-source/aoi-blink.png",
+    "method": "imagegen authored frames; register to original crop, preserve original outside each eye"
+  },
+  "yuzuki": {
+    "registrations": [
+      {
+        "scale": 1.0100000000000002,
+        "angle": 0.75,
+        "tx": 5.5,
+        "ty": 0,
+        "cost": 13.729627473806753
+      },
+      {
+        "scale": 1.0100000000000002,
+        "angle": 0.75,
+        "tx": 5,
+        "ty": -0.5,
+        "cost": 13.412398137369033
+      },
+      {
+        "scale": 1.0000000000000002,
+        "angle": 0,
+        "tx": 5.5,
+        "ty": 0,
+        "cost": 13.964493597206054
+      },
+      {
+        "scale": 1.0000000000000002,
+        "angle": 0,
+        "tx": 5.5,
+        "ty": 0,
+        "cost": 14.090221187427241
+      }
+    ],
+    "frames": [
+      "open (original)",
+      "half",
+      "narrow",
+      "closed"
+    ],
+    "source": "public/assets/characters/examples/repair-source/yuzuki-blink.png",
+    "method": "imagegen authored frames; register to original crop, preserve original outside each eye"
+  },
+  "rin": {
+    "registrations": [
+      {
+        "scale": 1.0200000000000002,
+        "angle": 0,
+        "tx": 2,
+        "ty": 1,
+        "cost": 15.204225352112676
+      },
+      {
+        "scale": 1.0200000000000002,
+        "angle": 0,
+        "tx": 2,
+        "ty": 1,
+        "cost": 16.13156209987196
+      },
+      {
+        "scale": 1.0200000000000002,
+        "angle": 0,
+        "tx": 2,
+        "ty": 0,
+        "cost": 16.233994878361077
+      },
+      {
+        "scale": 1.0200000000000002,
+        "angle": 0,
+        "tx": 2,
+        "ty": 0,
+        "cost": 16.15268886043534
+      }
+    ],
+    "frames": [
+      "open (original)",
+      "half",
+      "narrow",
+      "closed"
+    ],
+    "source": "public/assets/characters/examples/repair-source/rin-blink.png",
+    "method": "imagegen authored frames; register to original crop, preserve original outside each eye"
+  }
+}

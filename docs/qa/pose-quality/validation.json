@@ -1,0 +1,155 @@
+{
+  "date": "2026-10-17",
+  "scope": "local workspace and exported static packages",
+  "builds": [
+    {
+      "command": "npm run build",
+      "passed": true
+    },
+    {
+      "command": "npm run build:demo",
+      "passed": true
+    }
+  ],
+  "unit": {
+    "command": "npm test",
+    "passed": 52,
+    "failed": 0
+  },
+  "demo": {
+    "command": "npm run test:demo",
+    "passed": 13,
+    "failed": 0
+  },
+  "studio": {
+    "command": "npm run test:e2e",
+    "uniqueTestsPassed": 7,
+    "parallelAttempt": {
+      "passed": 6,
+      "timedOut": 1,
+      "timeoutSeconds": 45
+    },
+    "retry": {
+      "command": "npm exec playwright -- test tests/core-render.spec.ts --output=test-results/studio-isolated",
+      "passed": 1,
+      "failed": 0
+    },
+    "note": "The first combined browser/numerical run exhausted the 45 second renderer test budget. The same unchanged test passed on the targeted rerun; all other studio tests passed."
+  },
+  "motions": {
+    "sampledPoses": 17340,
+    "triangles": 75110400,
+    "violations": 0,
+    "minStretch": 0.9113450728149468,
+    "maxStretch": 1.0805582409414964
+  },
+  "render": {
+    "characters": [
+      {
+        "id": "sakura",
+        "layers": 11,
+        "packagedAssets": 12,
+        "presets": 11,
+        "sampledMotionFrames": 77,
+        "eyeStates": 7,
+        "eyeIndependence": [
+          {
+            "side": "left",
+            "changedEyePixels": 568,
+            "unchangedEyePixels": 0
+          },
+          {
+            "side": "right",
+            "changedEyePixels": 653,
+            "unchangedEyePixels": 0
+          }
+        ],
+        "calibrationPreserved": true
+      },
+      {
+        "id": "aoi",
+        "layers": 11,
+        "packagedAssets": 12,
+        "presets": 11,
+        "sampledMotionFrames": 77,
+        "eyeStates": 7,
+        "eyeIndependence": [
+          {
+            "side": "left",
+            "changedEyePixels": 413,
+            "unchangedEyePixels": 0
+          },
+          {
+            "side": "right",
+            "changedEyePixels": 410,
+            "unchangedEyePixels": 0
+          }
+        ],
+        "calibrationPreserved": true
+      },
+      {
+        "id": "yuzuki",
+        "layers": 11,
+        "packagedAssets": 12,
+        "presets": 11,
+        "sampledMotionFrames": 77,
+        "eyeStates": 7,
+        "eyeIndependence": [
+          {
+            "side": "left",
+            "changedEyePixels": 582,
+            "unchangedEyePixels": 0
+          },
+          {
+            "side": "right",
+            "changedEyePixels": 596,
+            "unchangedEyePixels": 0
+          }
+        ],
+        "calibrationPreserved": true
+      },
+      {
+        "id": "rin",
+        "layers": 11,
+        "packagedAssets": 12,
+        "presets": 11,
+        "sampledMotionFrames": 77,
+        "eyeStates": 7,
+        "eyeIndependence": [
+          {
+            "side": "left",
+            "changedEyePixels": 520,
+            "unchangedEyePixels": 0
+          },
+          {
+            "side": "right",
+            "changedEyePixels": 522,
+            "unchangedEyePixels": 0
+          }
+        ],
+        "calibrationPreserved": true
+      }
+    ],
+    "browserErrors": [],
+    "failedRequests": []
+  },
+  "visualReview": {
+    "reviewed": true,
+    "artifacts": [
+      "sakura-eyes.png",
+      "aoi-eyes.png",
+      "yuzuki-eyes.png",
+      "rin-eyes.png",
+      "sakura-motions.png",
+      "aoi-motions.png",
+      "yuzuki-motions.png",
+      "rin-motions.png"
+    ],
+    "notes": [
+      "Original iris proportions retained through lid occlusion.",
+      "No duplicate limbs, drifting feet or chair, separated book grip, or inverted posture observed in sampled frames.",
+      "Upper-body gestures preserve the original painted pose and remain smaller than Hana articulated arm motions."
+    ]
+  },
+  "passed": true
+}

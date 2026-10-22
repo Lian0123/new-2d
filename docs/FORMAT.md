@@ -25,13 +25,16 @@ Mio 2D 使用 Node.js、TypeScript 與瀏覽器 Canvas 2D，製作可編輯、�
 
 ## 專案格式：`character.mio.json`
 
-格式版本為 `1`。`layer.src/part/waveSrc/pivot` 與 `mesh` 可省略；`assets.armless/armRest/armWave` 是一起出現或一起省略的可選組合，其餘核心欄位都是必要欄位。早期專案缺少風力、衣料、左臂或手腕參數時會補入預設值。含獨立手臂素材時，使用補繪底圖與單一手臂骨架變形，避免揮手過渡時疊出兩條手臂。舊的四圖專案仍可使用原有合成方式。匯入時會驗證完整結構並建立新的物件，不執行專案中的程式碼。
+格式版本為 `1`。`layer.src/part/posePart/waveSrc/pivot` 與 `mesh` 可省略；`assets.armless/armRest/armWave` 是一起出現或一起省略的可選組合，其餘核心欄位都是必要欄位。早期專案缺少風力、衣料、左臂或手腕參數時會補入預設值。含獨立手臂素材時，使用補繪底圖與單一手臂骨架變形，避免揮手過渡時疊出兩條手臂。舊的四圖專案仍可使用原有合成方式。匯入時會驗證完整結構並建立新的物件，不執行專案中的程式碼。
 
 ```ts
 interface Project {
   version: 1;
   id: string;
   name: string;
+  renderMode?: 'illustration' | 'pose';
+  poseRig?: PoseRig;
+  faceRig?: PoseFaceRig;
   canvas: { width: number; height: number };
   assets: {
     neutral: string; blink: string; talk: string; wave: string;
@@ -66,6 +69,7 @@ interface Layer {
   scale: number;
   src?: string;
   part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armRight';
+  posePart?: 'head' | 'hair' | 'torso' | 'armLeft' | 'armRight' | 'handLeft' | 'handRight' | 'skirt' | 'legLeft' | 'legRight' | 'prop' | 'seat';
   waveSrc?: string;
   pivot?: Point;
 }
@@ -197,3 +201,12 @@ API 會限制 JSON 請求為 48 MiB，每張 PNG 為 12 MiB，總素材為 32 Mi
 可選欄位 `renderMode: "illustration"` 表示完整姿勢插畫，缺省時使用既有角色渲染。插畫使用 `assets.neutral`，保留 character 圖層的位移、縮放、旋轉與透明度，支援配件及光影；不套用花音的表情貼片、骨架或整體姿勢變形。四個必填 expression asset 欄位可共同引用同一張 PNG，匯出時只打包一次。可攜 JSON 往返會保留此欄位，匯出控制頁僅顯示適用的光影操作。
 
 `renderMode: "pose"` 是完整原畫的互動模式，必須提供 `poseRig`：`head`、`chest`、`hair`、`cloth` 為 0–1 註冊矩形；`anchor` 是固定支點；`armLeft`、`armRight` 各含 `shoulder`、`wrist`（0–1 座標）、`radius`（0.01–0.3）與 `lift`（-15 至 15 度）。可選 `coupledHands` 矩形讓雙手與持物共同移動。眼睛與嘴巴使用原有 `rig` 中的角色專屬矩形，沿用同一組參數、時間軸、光影、網格與 PNG／網頁匯出。此模式保留原畫姿態，手勢為有限幅度的連續變形，不使用花音的部件骨架。`validateProject` 會驗證並深複製這些欄位。
+
+
+2026-10-17 起，四位姿勢範例各提供 11 個 `posePart` 物件，必須附上與原畫相同畫布的 `src`。`part` 維持花音既有骨架用途；`posePart` 使用本角色的共同動態網格。圖層順序、顯示、透明度、位移、旋轉、縮放、樞紐及替換素材會保存並匯出。
+
+`poseRig.limits` 保存 `headTilt`、`headTurn`、`headNod`、`breath`、`hair`、`cloth`、`handTravel`，以及可選的 `upperBodySway`（0–3 度）與 `upperBodyFadeEnd`（0–1，至少比頭部底部低 0.05）。`fixedRegions` 最多 16 個矩形，固定腳部與椅子；`contactHand: "left"` 表示比耶／敬禮的手與頭部連動；`swayPivot` 是角色姿勢專屬的上半身轉動支點。缺少限制資料的舊姿勢專案使用保守幅度。
+
+`faceRig` 為版本 1 的逐眼校準資料，`eyes.left/right` 各有四點三次曲線 `upper/lower/closed`、`mask` 多邊形、`skinSamples` 取樣點、`color`、`lashWidth`、`lashLength`、`outer`。所有座標與線寬以原畫正規化。眼角在開閉過程固定，虹膜保持原尺寸，由眼瞼遮住。可選 `blink` 保存 `interval/offset/close/hold/open`（秒）；四位角色各有獨立節奏，閉眼停留可讓平滑過渡後仍完整閉合，再緩慢張開。校準資料隨可攜 JSON 與 ZIP 保存；舊專案僅在完整原始骨架座標符合內建角色時補回對應校準，未知骨架不套用其他角色的閉眼圖案。
+
+`seek(seconds)` 同時定位時間軸與程序動態時間，因此暫停、逐幀跳轉和透明 PNG 擷取可重現相同影格。

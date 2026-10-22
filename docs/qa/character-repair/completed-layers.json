@@ -1,0 +1,246 @@
+{
+  "sakura": {
+    "order": [
+      "hair-back",
+      "leg-back",
+      "leg-front",
+      "head",
+      "torso",
+      "skirt",
+      "arm-left",
+      "sleeve-right",
+      "arm-right",
+      "hand-left",
+      "hand-right"
+    ],
+    "parts": [
+      {
+        "id": "hair-back",
+        "addedPixels": 32111
+      },
+      {
+        "id": "leg-back",
+        "addedPixels": 30452
+      },
+      {
+        "id": "leg-front",
+        "addedPixels": 29036
+      },
+      {
+        "id": "head",
+        "addedPixels": 2702
+      },
+      {
+        "id": "torso",
+        "addedPixels": 8800
+      },
+      {
+        "id": "skirt",
+        "addedPixels": 3254
+      },
+      {
+        "id": "arm-left",
+        "addedPixels": 0
+      },
+      {
+        "id": "sleeve-right",
+        "addedPixels": 54
+      },
+      {
+        "id": "arm-right",
+        "addedPixels": 172
+      },
+      {
+        "id": "hand-left",
+        "addedPixels": 0
+      },
+      {
+        "id": "hand-right",
+        "addedPixels": 0
+      }
+    ]
+  },
+  "aoi": {
+    "order": [
+      "hair-back",
+      "leg-left",
+      "leg-right",
+      "head",
+      "torso",
+      "cape",
+      "skirt",
+      "arm-left",
+      "arm-right",
+      "hand-left",
+      "hand-right"
+    ],
+    "parts": [
+      {
+        "id": "hair-back",
+        "addedPixels": 24685
+      },
+      {
+        "id": "leg-left",
+        "addedPixels": 21127
+      },
+      {
+        "id": "leg-right",
+        "addedPixels": 18420
+      },
+      {
+        "id": "head",
+        "addedPixels": 728
+      },
+      {
+        "id": "torso",
+        "addedPixels": 10165
+      },
+      {
+        "id": "cape",
+        "addedPixels": 947
+      },
+      {
+        "id": "skirt",
+        "addedPixels": 247
+      },
+      {
+        "id": "arm-left",
+        "addedPixels": 170
+      },
+      {
+        "id": "arm-right",
+        "addedPixels": 92
+      },
+      {
+        "id": "hand-left",
+        "addedPixels": 0
+      },
+      {
+        "id": "hand-right",
+        "addedPixels": 0
+      }
+    ]
+  },
+  "yuzuki": {
+    "order": [
+      "hair-left",
+      "hair-right",
+      "seat",
+      "leg-left",
+      "leg-right",
+      "head",
+      "torso",
+      "skirt",
+      "arm-left",
+      "arm-right",
+      "book-hands"
+    ],
+    "parts": [
+      {
+        "id": "hair-left",
+        "addedPixels": 19384
+      },
+      {
+        "id": "hair-right",
+        "addedPixels": 24998
+      },
+      {
+        "id": "seat",
+        "addedPixels": 18082
+      },
+      {
+        "id": "leg-left",
+        "addedPixels": 32875
+      },
+      {
+        "id": "leg-right",
+        "addedPixels": 22864
+      },
+      {
+        "id": "head",
+        "addedPixels": 25
+      },
+      {
+        "id": "torso",
+        "addedPixels": 63907
+      },
+      {
+        "id": "skirt",
+        "addedPixels": 1611
+      },
+      {
+        "id": "arm-left",
+        "addedPixels": 668
+      },
+      {
+        "id": "arm-right",
+        "addedPixels": 5230
+      },
+      {
+        "id": "book-hands",
+        "addedPixels": 0
+      }
+    ]
+  },
+  "rin": {
+    "order": [
+      "hair-back",
+      "leg-raised",
+      "leg-standing",
+      "head",
+      "torso",
+      "trousers-raised",
+      "trousers-standing",
+      "arm-left",
+      "arm-right",
+      "hand-left",
+      "hand-right"
+    ],
+    "parts": [
+      {
+        "id": "hair-back",
+        "addedPixels": 18189
+      },
+      {
+        "id": "leg-raised",
+        "addedPixels": 4623
+      },
+      {
+        "id": "leg-standing",
+        "addedPixels": 3051
+      },
+      {
+        "id": "head",
+        "addedPixels": 1757
+      },
+      {
+        "id": "torso",
+        "addedPixels": 23747
+      },
+      {
+        "id": "trousers-raised",
+        "addedPixels": 5388
+      },
+      {
+        "id": "trousers-standing",
+        "addedPixels": 0
+      },
+      {
+        "id": "arm-left",
+        "addedPixels": 3
+      },
+      {
+        "id": "arm-right",
+        "addedPixels": 268
+      },
+      {
+        "id": "hand-left",
+        "addedPixels": 0
+      },
+      {
+        "id": "hand-right",
+        "addedPixels": 0
+      }
+    ]
+  }
+}

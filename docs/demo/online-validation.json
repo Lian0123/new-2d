@@ -1,18 +1,87 @@
 {
-  "checkedAt": "2026-10-14T15:17:17.395Z",
+  "checkedAt": "2026-10-14T16:00:29.673Z",
   "url": "https://lian0123.github.io/new-2d/",
-  "deploymentRun": "https://github.com/Lian0123/new-2d/actions/runs/38587538992",
+  "deploymentRun": "https://github.com/Lian0123/new-2d/actions/runs/38592010781",
   "httpStatus": 200,
-  "characterLoaded": true,
-  "animationAdvanced": true,
-  "pauseAndSeek": "2.00 seconds",
-  "png": {
-    "width": 1254,
-    "height": 1254,
-    "hasAlpha": true,
-    "transparentPixels": true,
-    "visiblePixels": true
-  },
+  "transport": "HTTPS with HTTP/1.1",
+  "verificationLimit": "Default headless Chromium HTTP/2 image requests stalled in this environment; HTTP/1.1 was used for this live check.",
+  "characters": [
+    {
+      "id": "sakura",
+      "name": "櫻咲",
+      "animationControlsEnabled": true,
+      "animationAdvanced": true,
+      "presetChangesFrame": true,
+      "preservesPause": true,
+      "manualExpressions": true,
+      "meshToggleChangesFrame": true,
+      "png": {
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "aoi",
+      "name": "蒼月",
+      "animationControlsEnabled": true,
+      "animationAdvanced": true,
+      "presetChangesFrame": true,
+      "preservesPause": true,
+      "manualExpressions": true,
+      "meshToggleChangesFrame": true,
+      "png": {
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "yuzuki",
+      "name": "柚月",
+      "animationControlsEnabled": true,
+      "animationAdvanced": true,
+      "presetChangesFrame": true,
+      "preservesPause": true,
+      "manualExpressions": true,
+      "meshToggleChangesFrame": true,
+      "png": {
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "rin",
+      "name": "凜音",
+      "animationControlsEnabled": true,
+      "animationAdvanced": true,
+      "presetChangesFrame": true,
+      "preservesPause": true,
+      "manualExpressions": true,
+      "meshToggleChangesFrame": true,
+      "png": {
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true
+      }
+    },
+    {
+      "id": "hana",
+      "name": "花音",
+      "animationControlsEnabled": true,
+      "animationAdvanced": true,
+      "presetChangesFrame": true,
+      "preservesPause": true,
+      "manualExpressions": true,
+      "meshToggleChangesFrame": true,
+      "png": {
+        "width": 1254,
+        "height": 1254,
+        "hasAlpha": true
+      }
+    }
+  ],
   "javascriptErrors": [],
   "failedRequests": []
 }

@@ -74,6 +74,13 @@ input[type=checkbox] { accent-color: #af9cf3; margin: 0; width: 12px; height: 12
 .manual-controls[open] summary { margin-bottom: 16px; }
 .manual-controls .range-label { margin-bottom: 18px; }
 .resume-motion { border: 1px solid #bbaaff30; background: #bbaaff10; color: #c9bafa; border-radius: 6px; padding: 7px 12px; font-size: 10px; }
+.object-layers { margin-top: 12px; color: #a6a1c6; font-size: 11px; }
+.object-layers summary { cursor: pointer; padding: 5px 0; }
+.object-layers fieldset { border: 0; padding: 12px 0 4px; margin: 0; display: grid; gap: 10px; }
+.object-layers label { display: flex; align-items: center; gap: 8px; font-size: 10px; line-height: 1.6; }
+.object-layers button, .eye-poses button { border: 1px solid #bbaaff30; background: #bbaaff10; color: #c9bafa; border-radius: 6px; padding: 7px 10px; font-size: 10px; }
+.object-layers button { margin-top: 10px; }
+.eye-poses { display: flex; gap: 8px; margin-bottom: 18px; }
 .range-label { display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 11px; color: #a7a9c0; margin: 8px 0 17px; gap: 10px; }
 .range-label:last-child { margin-bottom: 2px; }
 .range-label output { font-size: 10px; color: #8b8fa9; }.range-label input { width: 100%; margin: 0; }

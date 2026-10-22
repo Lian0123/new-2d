@@ -6,23 +6,28 @@ import { createDefaultProject, evaluatePose, validateProject } from './model';
 import { applyMotionPreset, motionNames } from './motions';
 import { deformPoint } from './player';
 
-test('pose projects survive JSON round trips and never inherit Hana deformation', () => {
-  for (const example of characterExamples.filter(item => !item.layered)) {
+test('all example projects have independent editable object layers and portable rigs', () => {
+  for (const example of characterExamples.filter(item => item.id !== 'hana')) {
     const project = validateProject(JSON.parse(JSON.stringify(createExampleProject(example.id))));
-    assert.equal(project.renderMode, 'illustration');
-    assert.equal(project.layers.length, 1);
+    assert.equal(project.renderMode, 'pose');
+    assert.ok(project.layers.length >= 8, `${example.id}: missing object separation`);
+    assert.ok(project.layers.every(layer => layer.posePart && layer.src));
+    assert.equal(new Set(project.layers.map(layer => layer.src)).size, project.layers.length);
+    assert.ok(project.faceRig, `${example.id}: missing individual eyelid calibration`);
     assert.equal(project.assets.wave, project.assets.neutral);
-    const pose = { ...createDefaultProject().parameters, angleX: 30, angleY: -30, angleZ: 20, armRaise: 1, breath: 1, hairSway: 1, windStrength: 1 };
-    for (const point of [{x:200,y:200},{x:700,y:300},{x:1100,y:950}]) {
-      assert.deepEqual(deformPoint(point,1254,1254,project,pose,2),point);
-    }
   }
   assert.equal(createExampleProject('hana').renderMode, undefined);
   assert.throws(() => validateProject({...createDefaultProject(),renderMode:'unknown'}));
 });
 
+test('legacy illustration projects still preserve their painted anatomy', () => {
+  const project = validateProject({ ...createExampleProject('sakura'), renderMode: 'illustration', layers: [{ id: 'illustration', name: '原畫', kind: 'character', visible: true, locked: false, opacity: 1, x: 0, y: 0, rotation: 0, scale: 1 }] });
+  const pose = { ...project.parameters, angleX: 30, angleY: -30, angleZ: 20, armRaise: 1, breath: 1, hairSway: 1, windStrength: 1 };
+  for (const point of [{x:200,y:200},{x:700,y:300},{x:1100,y:950}]) assert.deepEqual(deformPoint(point,1254,1254,project,pose,2),point);
+});
+
 test('four pose assets preserve alpha and safe transparent framing', async () => {
-  for (const example of characterExamples.filter(item => !item.layered)) {
+  for (const example of characterExamples.filter(item => item.id !== 'hana')) {
     const { data, info } = await sharp(`public${example.src}`).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     assert.equal(info.width,1254); assert.equal(info.height,1254);
     let count=0;
@@ -35,7 +40,7 @@ test('four pose assets preserve alpha and safe transparent framing', async () =>
 });
 
 test('animated pose profiles preserve their own rig through portable JSON and anchor feet', () => {
-  for (const example of characterExamples.filter(item => !item.layered)) {
+  for (const example of characterExamples.filter(item => item.id !== 'hana')) {
     const source = createAnimatedExampleProject(example.id);
     const project = validateProject(JSON.parse(JSON.stringify(source)));
     assert.deepEqual(project, source);
@@ -65,4 +70,16 @@ test('pose animations keep every mesh triangle facing forward across all presets
       }
     }
   }
+});
+
+test('pose import rejects malformed object and motion constraints', () => {
+  const project = createExampleProject('sakura');
+  for (const value of [0, project.poseRig!.head.y + project.poseRig!.head.height, Number.NaN, 1.1]) {
+    assert.throws(() => validateProject({ ...project, poseRig: { ...project.poseRig, limits: { ...project.poseRig!.limits, upperBodyFadeEnd: value } } }));
+  }
+  assert.throws(() => validateProject({ ...project, poseRig: { ...project.poseRig, contactHand: 'right' } }));
+  assert.throws(() => validateProject({ ...project, layers: [{ ...project.layers[0], posePart: 'unknown' }] }));
+  assert.throws(() => validateProject({ ...project, layers: [{ ...project.layers[0], src: undefined }] }));
+  const legacy = { ...project, faceRig: undefined };
+  assert.deepEqual(validateProject(legacy).faceRig, project.faceRig);
 });

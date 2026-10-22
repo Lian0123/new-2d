@@ -2,6 +2,7 @@ import { clamp, createDefaultProject, evaluatePose, smoothPose, type Layer, type
 import { GpuMeshRenderer } from './gpu-mesh';
 import { articulatedPose, handAnchor, handRotation, skinArmPoint } from './arm-rig';
 import { deformPosePoint, drawPoseFace } from './pose-rig';
+import { automaticBlinkOpenness, inferLegacyPoseFaceRig } from './pose-face';
 import { loadImage } from './image-loader';
 
 export interface PlayerOptions {
@@ -13,6 +14,7 @@ export interface PlayerOptions {
 
 export interface CharacterImages {
   neutral: HTMLImageElement; blink: HTMLImageElement; talk: HTMLImageElement; wave: HTMLImageElement;
+  blinkHalf?: HTMLImageElement; blinkNarrow?: HTMLImageElement;
   custom: Map<string, HTMLImageElement>;
   hairMask?: HTMLCanvasElement; armMask?: HTMLCanvasElement; clothingMask?: HTMLCanvasElement;
   armless?: HTMLImageElement; armRest?: HTMLCanvasElement; armWave?: HTMLCanvasElement;
@@ -31,6 +33,7 @@ const activeLayer = (project: Project, kind: Layer['kind']): Layer | undefined =
 const layerAmount = (layer: Layer | undefined): number => layer ? (layer.visible ? layer.opacity : 0) : 1;
 const compositionCache = new WeakMap<HTMLCanvasElement, string>();
 const compositionVersion = new WeakMap<HTMLCanvasElement, number>();
+const poseHeadSurfaces = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 
 export interface ArmJoints { shoulder: Point; elbow: Point; wrist: Point }
 
@@ -352,18 +355,40 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
   const ctx = surface.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, surface.width, surface.height);
   ctx.save(); ctx.translate(padding, 0);
-  // Pose illustrations retain their painted anatomy; expression patches and
-  // Hana's joint weights must not be applied to unrelated poses.
+  // Pose objects retain the painting's registration and share its own motion cage.
   if (project.renderMode === 'illustration' || project.renderMode === 'pose') {
-    ctx.drawImage(images.neutral, 0, 0, width, height);
-    if (project.renderMode === 'pose') drawPoseFace(ctx, images.neutral, project, pose);
+    if (project.layers.some(layer => layer.posePart)) {
+      for (const layer of project.layers) {
+        if (!layer.visible || layer.opacity <= 0) continue;
+        const sprite = layer.posePart ? images.parts.get(layer.id) : images.custom.get(layer.id);
+        if (!sprite) continue;
+        const pivot = layer.pivot ?? { x: .5, y: .5 };
+        ctx.save(); ctx.globalAlpha = layer.opacity;
+        ctx.translate(pivot.x * width + layer.x * width / project.canvas.width, pivot.y * height + layer.y * height / project.canvas.height);
+        ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale); ctx.translate(-pivot.x * width, -pivot.y * height);
+        if (layer.posePart === 'head' && project.renderMode === 'pose') {
+          let head = poseHeadSurfaces.get(sprite as HTMLCanvasElement);
+          if (!head) { head = document.createElement('canvas'); head.width = width; head.height = height; poseHeadSurfaces.set(sprite as HTMLCanvasElement, head); }
+          const face = head.getContext('2d')!;
+          face.clearRect(0, 0, width, height); face.drawImage(sprite, 0, 0, width, height);
+          face.save(); face.globalCompositeOperation = 'source-atop';
+          drawPoseFace(face, images.neutral, project, pose, images); face.restore();
+          ctx.drawImage(head, 0, 0);
+        } else if (layer.posePart) ctx.drawImage(sprite, 0, 0, width, height);
+        else ctx.drawImage(sprite, width * .5 - sprite.width / 2, height * .5 - sprite.height / 2);
+        ctx.restore();
+      }
+    } else {
+      ctx.drawImage(images.neutral, 0, 0, width, height);
+      if (project.renderMode === 'pose') drawPoseFace(ctx, images.neutral, project, pose, images);
+    }
     ctx.restore(); applyLighting(ctx, surface.width, height, project.lighting);
     return ctx;
   }
   const armLayer = activeLayer(project, 'arm');
   const raised = smooth(0, 1, pose.armRaise) * layerAmount(armLayer);
   // Expression images are registered to the source canvas; only face patches are replaced.
-  const layered = project.layers.some(layer => layer.part === 'body');
+  const layered = project.layers.some(layer => layer.part === 'body' || layer.posePart);
   const separateRig = project.layers.some(layer => layer.part === 'handRight');
   if (layered) {
     for (const layer of project.layers) {
@@ -493,7 +518,7 @@ export function renderCharacter(ctx: CanvasRenderingContext2D, images: Character
   const width = ctx.canvas.width, height = ctx.canvas.height;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, width, height);
   drawBackground(ctx, width, height, options.background ?? 'studio');
-  const layered = project.layers.some(layer => layer.part === 'body');
+  const layered = project.layers.some(layer => layer.part === 'body' || layer.posePart);
   const base = layered ? undefined : activeLayer(project, 'character');
   const visible = layered ? 1 : layerAmount(base);
   if (visible > 0) {
@@ -501,12 +526,17 @@ export function renderCharacter(ctx: CanvasRenderingContext2D, images: Character
     const source = options.surface ?? document.createElement('canvas');
     const compositionKey = JSON.stringify([
       project.renderMode,
+      project.canvas,
       project.poseRig,
+      project.faceRig,
       project.rig.eyeLeft, project.rig.eyeRight, project.rig.mouth, project.lighting,
       parameters.eyeOpenLeft, parameters.eyeOpenRight, parameters.eyeX, parameters.eyeY,
-      parameters.browY, parameters.mouthOpen, parameters.mouthSmile, parameters.armRaise,
-      parameters.armRaiseLeft, parameters.wristWave, parameters.wristWaveLeft,
-      parameters.hairSway, parameters.clothSway, parameters.windStrength, parameters.windDirection, parameters.sleeveSwing,
+      parameters.browY, parameters.mouthOpen, parameters.mouthSmile,
+      // Pose objects move together in the final cage. Their unchanged textures
+      // can be reused while an arm, breath or wind control is animating.
+      project.renderMode === 'pose' ? null : [parameters.armRaise,
+        parameters.armRaiseLeft, parameters.wristWave, parameters.wristWaveLeft,
+        parameters.hairSway, parameters.clothSway, parameters.windStrength, parameters.windDirection, parameters.sleeveSwing],
       project.layers.some(l => l.part === 'handRight') ? (options.motionTime ?? options.time ?? 0) : 0,
       project.layers.map(({ src: _src, waveSrc: _wave, ...geometry }) => geometry),
     ]);
@@ -630,18 +660,24 @@ export class CharacterPlayer {
     };
     try {
       const asCanvas = (image: HTMLImageElement) => { const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight; canvas.getContext('2d')!.drawImage(image, 0, 0); return canvas; };
-      const [neutral, blink, talk, wave, custom, armAssets, partEntries] = await Promise.all([
+      const [neutral, blink, talk, wave, custom, armAssets, partEntries, blinkHalf, blinkNarrow] = await Promise.all([
         image(project.assets.neutral), image(project.assets.blink), image(project.assets.talk), image(project.assets.wave),
         Promise.all(project.layers.filter(l => l.kind === 'custom' && l.src).map(async l => [l.id, await image(l.src!)] as const)),
         !project.layers.some(layer => layer.part === 'body') && project.assets.armless && project.assets.armRest && project.assets.armWave ? Promise.all([image(project.assets.armless), image(project.assets.armRest), image(project.assets.armWave)]) : Promise.resolve(undefined),
-        Promise.all(project.layers.filter(l => l.part && l.src).flatMap(l => [image(l.src!).then(sprite => [l.id, asCanvas(sprite)] as const), ...(l.waveSrc ? [image(l.waveSrc).then(sprite => [`${l.id}:wave`, asCanvas(sprite)] as const)] : [])])),
+        Promise.all(project.layers.filter(l => (l.part || l.posePart) && l.src).flatMap(l => [image(l.src!).then(sprite => [l.id, asCanvas(sprite)] as const), ...(l.waveSrc ? [image(l.waveSrc).then(sprite => [`${l.id}:wave`, asCanvas(sprite)] as const)] : [])])),
+        project.assets.blinkHalf ? image(project.assets.blinkHalf) : Promise.resolve(undefined),
+        project.assets.blinkNarrow ? image(project.assets.blinkNarrow) : Promise.resolve(undefined),
       ]);
       if (this.disposed || token !== this.loadToken) return;
-      for (const [name, variant] of [['blink', blink], ['talk', talk], ['wave', wave]] as const) {
+      for (const [name, variant] of [['blink', blink], ['talk', talk], ['wave', wave], ...(blinkHalf ? [['blinkHalf', blinkHalf] as const] : []), ...(blinkNarrow ? [['blinkNarrow', blinkNarrow] as const] : [])] as const) {
         if (variant.naturalWidth !== neutral.naturalWidth || variant.naturalHeight !== neutral.naturalHeight) throw new Error(`角色圖像 ${name} 的尺寸必須和 neutral 一致，以維持元件對齊`);
       }
-      const masks = buildPartMasks(neutral);
-      this.images = { neutral, blink, talk, wave, custom: new Map(custom), parts: new Map(partEntries), ...masks,
+      for (const layer of project.layers.filter(layer => layer.posePart)) {
+        const sprite = partEntries.find(([id]) => id === layer.id)?.[1];
+        if (sprite && (sprite.width !== neutral.naturalWidth || sprite.height !== neutral.naturalHeight)) throw new Error(`姿勢物件 ${layer.name} 的尺寸必須和原畫一致`);
+      }
+      const masks = project.renderMode ? {} : buildPartMasks(neutral);
+      this.images = { neutral, blink, talk, wave, blinkHalf, blinkNarrow, custom: new Map(custom), parts: new Map(partEntries), ...masks,
         ...(armAssets ? { armless: armAssets[0], armRest: asCanvas(armAssets[1]), armWave: asCanvas(armAssets[2]) } : {}),
       };
       compositionCache.delete(this.surface);
@@ -678,7 +714,7 @@ export class CharacterPlayer {
     this.draw();
   }
 
-  seek(time: number): void { this.currentTime = clamp(Number.isFinite(time) ? time : 0, 0, this.project.timeline.duration); this.draw(true); this.callbacks.onFrame?.(this.currentTime, this.fps); }
+  seek(time: number): void { this.currentTime = clamp(Number.isFinite(time) ? time : 0, 0, this.project.timeline.duration); this.motionTime = this.currentTime; this.draw(true); this.callbacks.onFrame?.(this.currentTime, this.fps); }
   play(): void { this.options.playing = true; }
   pause(): void { this.options.playing = false; }
   getFrame(): { time: number; parameters: Parameters } { return { time: this.currentTime, parameters: { ...this.currentPose } }; }
@@ -707,17 +743,13 @@ export class CharacterPlayer {
       if (!tracked.has('angleY')) pose.angleY += Math.sin(this.motionTime * 1.05) * 0.45;
     }
     if (this.options.autoBlink ?? project.settings.autoBlink) {
-      const phase = (this.motionTime + 1.2) % 4.8;
-      let blink = 1;
-      if (phase < 0.11) blink = 1 - phase / 0.11;
-      else if (phase < 0.20) blink = (phase - 0.11) / 0.09;
+      const timing = project.faceRig?.blink ?? inferLegacyPoseFaceRig(project)?.blink;
+      const blink = automaticBlinkOpenness(this.motionTime, timing);
       pose.eyeOpenLeft *= blink; pose.eyeOpenRight *= blink;
     }
     if (this.options.pointerTracking ?? project.settings.pointerTracking) {
       pose.eyeX = clamp(pose.eyeX + this.pointer.x * 0.65, -1, 1);
       pose.eyeY = clamp(pose.eyeY + this.pointer.y * 0.65, -1, 1);
-      pose.angleX = clamp(pose.angleX + this.pointer.x * 9, -30, 30);
-      pose.angleY = clamp(pose.angleY + this.pointer.y * 5, -30, 30);
     }
     return pose;
   }

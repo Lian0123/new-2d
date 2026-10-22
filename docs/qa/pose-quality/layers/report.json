@@ -1,0 +1,306 @@
+{
+  "sakura": {
+    "width": 1254,
+    "height": 1254,
+    "layerCount": 11,
+    "paintedPixels": 249182,
+    "disjoint": true,
+    "originalReconstruction": "pixel-exact RGBA",
+    "parts": [
+      {
+        "id": "leg-back",
+        "role": "legRight",
+        "paintedPixels": 19716,
+        "paintedShare": 0.0791
+      },
+      {
+        "id": "leg-front",
+        "role": "legLeft",
+        "paintedPixels": 33579,
+        "paintedShare": 0.1348
+      },
+      {
+        "id": "skirt",
+        "role": "skirt",
+        "paintedPixels": 104521,
+        "paintedShare": 0.4195
+      },
+      {
+        "id": "torso",
+        "role": "torso",
+        "paintedPixels": 27839,
+        "paintedShare": 0.1117
+      },
+      {
+        "id": "hair-back",
+        "role": "hair",
+        "paintedPixels": 10355,
+        "paintedShare": 0.0416
+      },
+      {
+        "id": "arm-left",
+        "role": "armLeft",
+        "paintedPixels": 5890,
+        "paintedShare": 0.0236
+      },
+      {
+        "id": "sleeve-right",
+        "role": "armRight",
+        "paintedPixels": 8384,
+        "paintedShare": 0.0336
+      },
+      {
+        "id": "arm-right",
+        "role": "armRight",
+        "paintedPixels": 5036,
+        "paintedShare": 0.0202
+      },
+      {
+        "id": "hand-left",
+        "role": "handLeft",
+        "paintedPixels": 3437,
+        "paintedShare": 0.0138
+      },
+      {
+        "id": "hand-right",
+        "role": "handRight",
+        "paintedPixels": 3697,
+        "paintedShare": 0.0148
+      },
+      {
+        "id": "head",
+        "role": "head",
+        "paintedPixels": 26728,
+        "paintedShare": 0.1073
+      }
+    ]
+  },
+  "aoi": {
+    "width": 1254,
+    "height": 1254,
+    "layerCount": 11,
+    "paintedPixels": 218632,
+    "disjoint": true,
+    "originalReconstruction": "pixel-exact RGBA",
+    "parts": [
+      {
+        "id": "hair-back",
+        "role": "hair",
+        "paintedPixels": 26141,
+        "paintedShare": 0.1196
+      },
+      {
+        "id": "leg-left",
+        "role": "legLeft",
+        "paintedPixels": 27109,
+        "paintedShare": 0.124
+      },
+      {
+        "id": "leg-right",
+        "role": "legRight",
+        "paintedPixels": 26828,
+        "paintedShare": 0.1227
+      },
+      {
+        "id": "skirt",
+        "role": "skirt",
+        "paintedPixels": 62582,
+        "paintedShare": 0.2862
+      },
+      {
+        "id": "torso",
+        "role": "torso",
+        "paintedPixels": 20554,
+        "paintedShare": 0.094
+      },
+      {
+        "id": "cape",
+        "role": "torso",
+        "paintedPixels": 18136,
+        "paintedShare": 0.083
+      },
+      {
+        "id": "arm-left",
+        "role": "armLeft",
+        "paintedPixels": 9302,
+        "paintedShare": 0.0425
+      },
+      {
+        "id": "hand-left",
+        "role": "handLeft",
+        "paintedPixels": 2343,
+        "paintedShare": 0.0107
+      },
+      {
+        "id": "arm-right",
+        "role": "armRight",
+        "paintedPixels": 5682,
+        "paintedShare": 0.026
+      },
+      {
+        "id": "hand-right",
+        "role": "handRight",
+        "paintedPixels": 2894,
+        "paintedShare": 0.0132
+      },
+      {
+        "id": "head",
+        "role": "head",
+        "paintedPixels": 17061,
+        "paintedShare": 0.078
+      }
+    ]
+  },
+  "yuzuki": {
+    "width": 1254,
+    "height": 1254,
+    "layerCount": 11,
+    "paintedPixels": 320562,
+    "disjoint": true,
+    "originalReconstruction": "pixel-exact RGBA",
+    "parts": [
+      {
+        "id": "seat",
+        "role": "seat",
+        "paintedPixels": 22851,
+        "paintedShare": 0.0713
+      },
+      {
+        "id": "leg-left",
+        "role": "legLeft",
+        "paintedPixels": 22625,
+        "paintedShare": 0.0706
+      },
+      {
+        "id": "leg-right",
+        "role": "legRight",
+        "paintedPixels": 27492,
+        "paintedShare": 0.0858
+      },
+      {
+        "id": "skirt",
+        "role": "skirt",
+        "paintedPixels": 104091,
+        "paintedShare": 0.3247
+      },
+      {
+        "id": "torso",
+        "role": "torso",
+        "paintedPixels": 32114,
+        "paintedShare": 0.1002
+      },
+      {
+        "id": "hair-left",
+        "role": "hair",
+        "paintedPixels": 23402,
+        "paintedShare": 0.073
+      },
+      {
+        "id": "hair-right",
+        "role": "hair",
+        "paintedPixels": 16425,
+        "paintedShare": 0.0512
+      },
+      {
+        "id": "arm-left",
+        "role": "armLeft",
+        "paintedPixels": 19132,
+        "paintedShare": 0.0597
+      },
+      {
+        "id": "arm-right",
+        "role": "armRight",
+        "paintedPixels": 7686,
+        "paintedShare": 0.024
+      },
+      {
+        "id": "book-hands",
+        "role": "prop",
+        "paintedPixels": 15783,
+        "paintedShare": 0.0492
+      },
+      {
+        "id": "head",
+        "role": "head",
+        "paintedPixels": 28961,
+        "paintedShare": 0.0903
+      }
+    ]
+  },
+  "rin": {
+    "width": 1254,
+    "height": 1254,
+    "layerCount": 11,
+    "paintedPixels": 226563,
+    "disjoint": true,
+    "originalReconstruction": "pixel-exact RGBA",
+    "parts": [
+      {
+        "id": "leg-raised",
+        "role": "legLeft",
+        "paintedPixels": 17348,
+        "paintedShare": 0.0766
+      },
+      {
+        "id": "leg-standing",
+        "role": "legRight",
+        "paintedPixels": 24601,
+        "paintedShare": 0.1086
+      },
+      {
+        "id": "trousers-raised",
+        "role": "skirt",
+        "paintedPixels": 37525,
+        "paintedShare": 0.1656
+      },
+      {
+        "id": "trousers-standing",
+        "role": "skirt",
+        "paintedPixels": 27219,
+        "paintedShare": 0.1201
+      },
+      {
+        "id": "torso",
+        "role": "torso",
+        "paintedPixels": 44849,
+        "paintedShare": 0.198
+      },
+      {
+        "id": "hair-back",
+        "role": "hair",
+        "paintedPixels": 9407,
+        "paintedShare": 0.0415
+      },
+      {
+        "id": "arm-left",
+        "role": "armLeft",
+        "paintedPixels": 20118,
+        "paintedShare": 0.0888
+      },
+      {
+        "id": "arm-right",
+        "role": "armRight",
+        "paintedPixels": 20267,
+        "paintedShare": 0.0895
+      },
+      {
+        "id": "hand-left",
+        "role": "handLeft",
+        "paintedPixels": 3774,
+        "paintedShare": 0.0167
+      },
+      {
+        "id": "hand-right",
+        "role": "handRight",
+        "paintedPixels": 3541,
+        "paintedShare": 0.0156
+      },
+      {
+        "id": "head",
+        "role": "head",
+        "paintedPixels": 17914,
+        "paintedShare": 0.0791
+      }
+    ]
+  }
+}

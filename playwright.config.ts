@@ -3,6 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests',
   testIgnore: '**/demo/**',
+  outputDir: './test-results/studio',
   timeout: 45000,
   expect: { timeout: 10000 },
   fullyParallel: false,

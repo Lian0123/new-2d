@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, ExternalLink, Grid2X2, Pause, Play, RotateCcw, Sparkles } from 'lucide-react';
-import { characterExamples } from '../core/examples';
+import { characterExamples, exampleMotionLabel } from '../core/examples';
 import { motionNames } from '../core/motions';
 import { CharacterPlayer } from '../core/player';
 import { parameterDefinitions, type Parameters } from '../core/model';
@@ -25,6 +25,7 @@ export default function Demo() {
   const [notice, setNotice] = useState('');
   const [overrides, setOverrides] = useState<Partial<Parameters>>({});
   const [pose, setPose] = useState<Partial<Parameters>>({});
+  const [hiddenLayers, setHiddenLayers] = useState<string[]>([]);
   const manualOpen = useRef(false);
   const project = useMemo(() => createDemoProject(character, motion), [character, motion]);
   const example = characterExamples.find(item => item.id === character)!;
@@ -54,10 +55,14 @@ export default function Demo() {
   }, [character, retry]);
 
   useEffect(() => {
-    player.current?.setProject(project);
     player.current?.seek(0);
     setOverrides({});
+    setHiddenLayers([]);
   }, [project]);
+
+  useEffect(() => {
+    player.current?.setProject({ ...project, layers: project.layers.map(layer => ({ ...layer, visible: !hiddenLayers.includes(layer.id) })) });
+  }, [project, hiddenLayers]);
 
   useEffect(() => {
     player.current?.setOptions({ playing: status === 'ready' && playing, mesh,
@@ -82,6 +87,7 @@ export default function Demo() {
     setMotion('揮手招呼'); setPlaying(true); setMesh(false); setTracking(false);
     setExposure(0); setWarmth(0.08); player.current?.seek(0); setTime(0);
     setOverrides({});
+    setHiddenLayers([]);
   }
 
   return <div className="demo-page">
@@ -97,7 +103,7 @@ export default function Demo() {
       <section className="playground" aria-label="角色互動展示">
         <div className="stage-column">
           <div className="stage">
-            <div className="stage-top"><span className="stage-pill">{example.layered ? 'LIVE · 分層角色' : 'LIVE · 姿勢動畫'}</span><span className="stage-index">0{characterExamples.findIndex(item => item.id === character) + 1} / 05</span></div>
+            <div className="stage-top"><span className="stage-pill">LIVE · {project.layers.length} 個物件圖層</span><span className="stage-index">0{characterExamples.findIndex(item => item.id === character) + 1} / 05</span></div>
             <div className="stage-glow" />
             <canvas ref={canvas} aria-label={`${example.name}角色預覽`} data-testid="character-canvas" />
             {status !== 'ready' && <div className="stage-message" role={status === 'error' ? 'alert' : 'status'}>
@@ -116,12 +122,14 @@ export default function Demo() {
           <div className="panel-heading"><div><span className="eyebrow">MAKE IT YOURS</span><h2>試著玩玩看</h2></div><button className="icon-button" aria-label="重設展示" onClick={reset}><RotateCcw size={17} /></button></div>
           <div className="control-section"><h3><span>01</span> 選擇角色</h3>
             <div className="character-picker">{characterExamples.map(item => <button key={item.id} aria-label={`選擇${item.name}`} aria-pressed={character === item.id} onClick={() => setCharacter(item.id)}><img crossOrigin="anonymous" src={demoAsset(item.src)} alt="" /><span>{item.name}</span></button>)}</div>
-            <p className="helper">{example.layered ? '花音有 14 個圖層，可體驗表情與骨架動畫。' : `${example.name}可操作表情、視線、手勢與衣料動態。${character === 'yuzuki' ? '手與書本一起移動。' : '手勢保留原本姿態，做輕柔擺動。'}`}</p>
+            <p className="helper">{character === 'hana' ? '花音有 14 個圖層，可體驗表情與骨架動畫。' : `${example.name}有 ${project.layers.length} 個獨立物件圖層，眼形與動作依原畫設定。${character === 'yuzuki' ? '雙手握住書本，保持坐姿。' : character === 'rin' ? '保持敬禮與抬腿的平衡，輕柔擺動。' : character === 'aoi' ? '叉腰的手保持貼合，輕柔擺動。' : '保持比耶手勢，輕柔擺動。'}`}</p>
+            <details className="object-layers"><summary>物件圖層 · {project.layers.length} 層</summary><fieldset disabled={status !== 'ready'} aria-label="物件圖層顯示">{[...project.layers].reverse().map(layer => <label key={layer.id}><input type="checkbox" aria-label={`顯示圖層 ${layer.name}`} checked={!hiddenLayers.includes(layer.id)} onChange={event => setHiddenLayers(previous => event.target.checked ? previous.filter(id => id !== layer.id) : [...previous, layer.id])} /><span>{layer.name}</span></label>)}</fieldset><button disabled={!hiddenLayers.length} onClick={() => setHiddenLayers([])}>顯示全部圖層</button></details>
           </div>
           <fieldset disabled={status !== 'ready'} className="control-section"><legend><span>02</span> 動作與表情</legend>
-            <label className="select-label">動畫預設<select aria-label="動畫預設" value={motion} onChange={event => setMotion(event.target.value)}>{motionNames.map(name => <option key={name}>{name}</option>)}</select></label>
+            <label className="select-label">動畫預設<select aria-label="動畫預設" value={motion} onChange={event => setMotion(event.target.value)}>{motionNames.map(name => <option key={name} value={name}>{exampleMotionLabel(character, name)}</option>)}</select></label>
             <div className="toggle-row"><label><input type="checkbox" checked={tracking} onChange={event => setTracking(event.target.checked)} />視線跟隨游標</label><label><input type="checkbox" checked={mesh} onChange={event => setMesh(event.target.checked)} /><Grid2X2 size={13} />顯示網格</label></div>
             <details className="manual-controls" onToggle={event => { manualOpen.current = event.currentTarget.open; if (manualOpen.current && player.current) setPose(player.current.getFrame().parameters); }}><summary>手動調整表情與動作</summary>
+              <div className="eye-poses" role="group" aria-label="眼睛開合"><button onClick={() => setOverrides(value => ({ ...value, eyeOpenLeft: 1, eyeOpenRight: 1 }))}>睜眼</button><button onClick={() => setOverrides(value => ({ ...value, eyeOpenLeft: .5, eyeOpenRight: .5 }))}>半閉眼</button><button onClick={() => setOverrides(value => ({ ...value, eyeOpenLeft: 0, eyeOpenRight: 0 }))}>閉眼</button></div>
               {parameterDefinitions.filter(item => ['angleX', 'eyeOpenLeft', 'eyeOpenRight', 'mouthOpen', 'armRaise', 'armRaiseLeft', 'windStrength'].includes(item.id)).map(item => <label key={item.id} className="range-label">{item.label}<output>{(overrides[item.id] ?? pose[item.id] ?? item.defaultValue).toFixed(2)}</output><input aria-label={item.label} type="range" min={item.min} max={item.max} step="0.01" value={overrides[item.id] ?? pose[item.id] ?? item.defaultValue} onChange={event => setOverrides(value => ({ ...value, [item.id]: Number(event.target.value) }))} /></label>)}
               <button className="resume-motion" onClick={() => setOverrides({})}>恢復動畫控制</button>
             </details>

@@ -1,0 +1,4087 @@
+{
+  "date": "2026-10-17",
+  "kind": "numerical deformation audit",
+  "fps": 30,
+  "framesPerMotion": 181,
+  "thresholds": {
+    "minStretch": 0.9,
+    "maxStretch": 1.1,
+    "minAreaRatio": 0,
+    "maxDisplacement": 0.035
+  },
+  "checks": [
+    "signed area for every triangle",
+    "both principal local stretches (includes shear)",
+    "each of 11 motions sampled every frame",
+    "every slider minimum and maximum",
+    "1024 combined corners at both breath phases",
+    "legacy large arm lifts without safety metadata",
+    "full canvas, including transparent regions"
+  ],
+  "geometryAssertions": "Face distances, exact foot/chair anchors, rigid book/hand contact and portable per-painting limits are checked by src/core/pose-motion-audit.test.ts.",
+  "samples": 17340,
+  "triangles": 75110400,
+  "violations": 0,
+  "characters": [
+    {
+      "id": "sakura",
+      "limits": {
+        "upperBodySway": 2.4,
+        "headTilt": 1.8,
+        "headTurn": 0.0026,
+        "headNod": 0.002,
+        "breath": 0.42,
+        "hair": 0.42,
+        "cloth": 0.4,
+        "handTravel": 0
+      },
+      "fixedRegions": [
+        {
+          "x": 0.40271132376395535,
+          "y": 0.6220095693779905,
+          "width": 0.22328548644338117,
+          "height": 0.2711323763955343
+        }
+      ],
+      "contactHand": "left",
+      "motions": [
+        {
+          "name": "輕柔待機",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.994773966589149,
+          "maxStretch": 1.0052260301978924,
+          "minAreaRatio": 0.994773999529341,
+          "maxDisplacement": 0.0024184264123388827,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": -0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 135",
+            "time": 4.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "揮手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9614159287648613,
+          "maxStretch": 1.0414999426344425,
+          "minAreaRatio": 0.9614353610044609,
+          "maxDisplacement": 0.019204252639000788,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.5166666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "開心說話",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9982379527887322,
+          "maxStretch": 1.0015156268024612,
+          "minAreaRatio": 0.9987020508415331,
+          "maxDisplacement": 0.0001100263674790057,
+          "minStretchCase": {
+            "label": "frame 132",
+            "time": 4.4,
+            "position": {
+              "x": 0.6354166666666666,
+              "y": 0.5833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.06240000000000061,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 49",
+            "time": 1.6333333333333333,
+            "position": {
+              "x": 0.4270833333333333,
+              "y": 0.5916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.6251028806584361,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "風吹衣襬",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.984593396041449,
+          "maxStretch": 1.0140288509617559,
+          "minAreaRatio": 0.9892399023888298,
+          "maxDisplacement": 0.0009894684691417837,
+          "minStretchCase": {
+            "label": "frame 50",
+            "time": 1.6666666666666667,
+            "position": {
+              "x": 0.6354166666666666,
+              "y": 0.5833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.18518518518518523,
+              "windStrength": 0.6487259259259259,
+              "windDirection": 0.6748971193415638,
+              "clothSway": 0.4277091906721536,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 47",
+            "time": 1.5666666666666667,
+            "position": {
+              "x": 0.4270833333333333,
+              "y": 0.5916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.17590185185185186,
+              "windStrength": 0.6497904592592593,
+              "windDirection": 0.6599934156378602,
+              "clothSway": 0.44626227709190674,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "點頭回應",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.996661832105233,
+          "maxStretch": 1.0026599257325368,
+          "minAreaRatio": 0.9966968381950086,
+          "maxDisplacement": 0.0006000000000000033,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.4666666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.2708333333333333,
+              "y": 0.016666666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "輕輕搖頭",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9953943364579174,
+          "maxStretch": 1.0046057007601348,
+          "minAreaRatio": 0.9954023986667302,
+          "maxDisplacement": 0.0008666666666666822,
+          "minStretchCase": {
+            "label": "frame 60",
+            "time": 2,
+            "position": {
+              "x": 0.7916666666666666,
+              "y": 0.20833333333333334
+            },
+            "pose": {
+              "angleX": 10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.7916666666666666,
+              "y": 0.20833333333333334
+            },
+            "pose": {
+              "angleX": -10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "眨眼微笑",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9844505733251755,
+          "maxStretch": 1.0144565860547214,
+          "minAreaRatio": 0.9844506614060422,
+          "maxDisplacement": 0.007195704121928259,
+          "minStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.5166666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "歪頭好奇",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9697603886866861,
+          "maxStretch": 1.0281141693057982,
+          "minAreaRatio": 0.9697605344137389,
+          "maxDisplacement": 0.01399361738209453,
+          "minStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.5166666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左右環顧",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9944732082383241,
+          "maxStretch": 1.0055268453558186,
+          "minAreaRatio": 0.9944828784000768,
+          "maxDisplacement": 0.001040000000000041,
+          "minStretchCase": {
+            "label": "frame 111",
+            "time": 3.7,
+            "position": {
+              "x": 0.7916666666666666,
+              "y": 0.20833333333333334
+            },
+            "pose": {
+              "angleX": 12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 39",
+            "time": 1.3,
+            "position": {
+              "x": 0.7916666666666666,
+              "y": 0.20833333333333334
+            },
+            "pose": {
+              "angleX": -12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9584998550952769,
+          "maxStretch": 1.0385830811089247,
+          "minAreaRatio": 0.9585000302479991,
+          "maxDisplacement": 0.01920425263900079,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.5166666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "雙手歡迎",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.970149362271078,
+          "maxStretch": 1.0283748156456627,
+          "minAreaRatio": 0.9753485994009928,
+          "maxDisplacement": 0.005034323364414616,
+          "minStretchCase": {
+            "label": "frame 63",
+            "time": 2.1,
+            "position": {
+              "x": 0.6979166666666666,
+              "y": 0.3833333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": 0.75,
+              "wristWaveLeft": 0.75,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 63",
+            "time": 2.1,
+            "position": {
+              "x": 0.6145833333333334,
+              "y": 0.44166666666666665
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": 0.75,
+              "wristWaveLeft": 0.75,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        }
+      ],
+      "individual": {
+        "name": "every slider minimum and maximum",
+        "samples": 40,
+        "triangles": 409600,
+        "minStretch": 0.927727938203161,
+        "maxStretch": 1.0711753678507956,
+        "minAreaRatio": 0.9302680594634898,
+        "maxDisplacement": 0.030821801798006015,
+        "minStretchCase": {
+          "label": "angleZ=-20",
+          "time": 2,
+          "position": {
+            "x": 0.3854166666666667,
+            "y": 0.5958333333333333
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "maxStretchCase": {
+          "label": "angleZ=20",
+          "time": 2,
+          "position": {
+            "x": 0.3854166666666667,
+            "y": 0.5958333333333333
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "violations": 0
+      },
+      "combined": {
+        "name": "2048 combined manual extrema",
+        "samples": 2048,
+        "triangles": 11796480,
+        "minStretch": 0.920151455319948,
+        "maxStretch": 1.0797892006684426,
+        "minAreaRatio": 0.9211619339849194,
+        "maxDisplacement": 0.030821801798006015,
+        "minStretchCase": {
+          "label": "manual corner 305",
+          "time": 2.6927937030769655,
+          "position": {
+            "x": 0.7222222222222222,
+            "y": 0.4444444444444444
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "maxStretchCase": {
+          "label": "manual corner 196",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.38888888888888884,
+            "y": 0.5944444444444444
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": -30,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 1,
+            "wristWaveLeft": 1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "violations": 0
+      },
+      "legacy": {
+        "name": "256 historical rig corners without safety metadata",
+        "samples": 256,
+        "triangles": 1474560,
+        "minStretch": 0.9618397322363291,
+        "maxStretch": 1.0326566472134613,
+        "minAreaRatio": 0.9710058470338796,
+        "maxDisplacement": 0.0036063493906771282,
+        "minStretchCase": {
+          "label": "legacy corner 49",
+          "time": 2,
+          "position": {
+            "x": 0.7222222222222222,
+            "y": 0.4277777777777778
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "maxStretchCase": {
+          "label": "legacy corner 17",
+          "time": 2,
+          "position": {
+            "x": 0.638888888888889,
+            "y": 0.49444444444444446
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "violations": 0
+      },
+      "samples": 4335,
+      "triangles": 18777600,
+      "minStretch": 0.920151455319948,
+      "maxStretch": 1.0797892006684426,
+      "minAreaRatio": 0.9211619339849194,
+      "violations": 0
+    },
+    {
+      "id": "aoi",
+      "limits": {
+        "upperBodySway": 2.6,
+        "headTilt": 1.4,
+        "headTurn": 0.0022,
+        "headNod": 0.0019,
+        "breath": 0.35,
+        "hair": 0.4,
+        "cloth": 0.32,
+        "handTravel": 0
+      },
+      "fixedRegions": [
+        {
+          "x": 0.45215311004784686,
+          "y": 0.6220095693779905,
+          "width": 0.22488038277511962,
+          "height": 0.27910685805422647
+        }
+      ],
+      "motions": [
+        {
+          "name": "輕柔待機",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.994460548089937,
+          "maxStretch": 1.0055394866028065,
+          "minAreaRatio": 0.9944622368870211,
+          "maxDisplacement": 0.002630057231473189,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": -0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 135",
+            "time": 4.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "揮手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9603389426956145,
+          "maxStretch": 1.0439901252427755,
+          "minAreaRatio": 0.9604180918297004,
+          "maxDisplacement": 0.020884670445043996,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "開心說話",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9984859678784441,
+          "maxStretch": 1.001317412201048,
+          "minAreaRatio": 0.9988024927693758,
+          "maxDisplacement": 0.00008763100233771478,
+          "minStretchCase": {
+            "label": "frame 128",
+            "time": 4.266666666666667,
+            "position": {
+              "x": 0.5729166666666666,
+              "y": 0.5833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.011805555555555403,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 53",
+            "time": 1.7666666666666666,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.5916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.7897119341563785,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "風吹衣襬",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9864103293370744,
+          "maxStretch": 1.0120842127109069,
+          "minAreaRatio": 0.9895268691527679,
+          "maxDisplacement": 0.0008064802233576752,
+          "minStretchCase": {
+            "label": "frame 49",
+            "time": 1.6333333333333333,
+            "position": {
+              "x": 0.5729166666666666,
+              "y": 0.5833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.18229814814814815,
+              "windStrength": 0.6491770074074075,
+              "windDirection": 0.6699473251028807,
+              "clothSway": 0.4355056241426612,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 48",
+            "time": 1.6,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.5916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.17920000000000003,
+              "windStrength": 0.6495328,
+              "windDirection": 0.6649777777777778,
+              "clothSway": 0.4417185185185185,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "點頭回應",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9968625524233476,
+          "maxStretch": 1.0026296421451526,
+          "minAreaRatio": 0.9967506268823499,
+          "maxDisplacement": 0.0005700000000000149,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.4270833333333333,
+              "y": 0.44166666666666665
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.3333333333333333,
+              "y": 0.016666666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "輕輕搖頭",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9961080216139859,
+          "maxStretch": 1.0038921353552581,
+          "minAreaRatio": 0.996121373583235,
+          "maxDisplacement": 0.0007333333333333636,
+          "minStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.2708333333333333,
+              "y": 0.1416666666666667
+            },
+            "pose": {
+              "angleX": -10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 60",
+            "time": 2,
+            "position": {
+              "x": 0.2708333333333333,
+              "y": 0.1416666666666667
+            },
+            "pose": {
+              "angleX": 10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "眨眼微笑",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9835181479822275,
+          "maxStretch": 1.0148602430414775,
+          "minAreaRatio": 0.9835232194403577,
+          "maxDisplacement": 0.007825378499472704,
+          "minStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "歪頭好奇",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9679473805984445,
+          "maxStretch": 1.02889923805007,
+          "minAreaRatio": 0.9679573703348535,
+          "maxDisplacement": 0.015218127373401107,
+          "minStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左右環顧",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9953296448530808,
+          "maxStretch": 1.0046705811829932,
+          "minAreaRatio": 0.9953456482998817,
+          "maxDisplacement": 0.0008799999999999919,
+          "minStretchCase": {
+            "label": "frame 39",
+            "time": 1.3,
+            "position": {
+              "x": 0.2708333333333333,
+              "y": 0.1416666666666667
+            },
+            "pose": {
+              "angleX": -12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 111",
+            "time": 3.7,
+            "position": {
+              "x": 0.2708333333333333,
+              "y": 0.1416666666666667
+            },
+            "pose": {
+              "angleX": 12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9560120640364802,
+          "maxStretch": 1.0396605538434784,
+          "minAreaRatio": 0.9560259050490754,
+          "maxDisplacement": 0.020884670445044,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "雙手歡迎",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9682654565399733,
+          "maxStretch": 1.0272442240982695,
+          "minAreaRatio": 0.9702091632798114,
+          "maxDisplacement": 0.0014371393642854417,
+          "minStretchCase": {
+            "label": "frame 55",
+            "time": 1.8333333333333333,
+            "position": {
+              "x": 0.6770833333333334,
+              "y": 0.4666666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": -0.7404444444444442,
+              "wristWaveLeft": -0.7404444444444442,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 86",
+            "time": 2.8666666666666667,
+            "position": {
+              "x": 0.5729166666666666,
+              "y": 0.5083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.6139282629680436,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": -0.7404444444444445,
+              "wristWaveLeft": -0.7404444444444445,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        }
+      ],
+      "individual": {
+        "name": "every slider minimum and maximum",
+        "samples": 40,
+        "triangles": 409600,
+        "minStretch": 0.9292955300827603,
+        "maxStretch": 1.0707080598117849,
+        "minAreaRatio": 0.9293172054867962,
+        "maxDisplacement": 0.03351852250495227,
+        "minStretchCase": {
+          "label": "angleZ=-20",
+          "time": 2,
+          "position": {
+            "x": 0.005208333333333333,
+            "y": 0.4916666666666667
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "maxStretchCase": {
+          "label": "angleZ=20",
+          "time": 2,
+          "position": {
+            "x": 0.005208333333333333,
+            "y": 0.4916666666666667
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "violations": 0
+      },
+      "combined": {
+        "name": "2048 combined manual extrema",
+        "samples": 2048,
+        "triangles": 11796480,
+        "minStretch": 0.9169932779816701,
+        "maxStretch": 1.0706867705457823,
+        "minAreaRatio": 0.9121360569225311,
+        "maxDisplacement": 0.03351852250495227,
+        "minStretchCase": {
+          "label": "manual corner 307",
+          "time": 2.6927937030769655,
+          "position": {
+            "x": 0.6527777777777778,
+            "y": 0.5055555555555555
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": 30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "maxStretchCase": {
+          "label": "manual corner 4",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.006944444444444444,
+            "y": 0.48888888888888893
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": -30,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "violations": 0
+      },
+      "legacy": {
+        "name": "256 historical rig corners without safety metadata",
+        "samples": 256,
+        "triangles": 1474560,
+        "minStretch": 0.9490101840536841,
+        "maxStretch": 1.037704983033497,
+        "minAreaRatio": 0.957144320018563,
+        "maxDisplacement": 0.003294511099003036,
+        "minStretchCase": {
+          "label": "legacy corner 51",
+          "time": 2,
+          "position": {
+            "x": 0.6527777777777778,
+            "y": 0.5055555555555555
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": 30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "maxStretchCase": {
+          "label": "legacy corner 17",
+          "time": 2,
+          "position": {
+            "x": 0.5972222222222222,
+            "y": 0.5111111111111111
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "violations": 0
+      },
+      "samples": 4335,
+      "triangles": 18777600,
+      "minStretch": 0.9169932779816701,
+      "maxStretch": 1.0707080598117849,
+      "minAreaRatio": 0.9121360569225311,
+      "violations": 0
+    },
+    {
+      "id": "yuzuki",
+      "limits": {
+        "upperBodySway": 1.05,
+        "headTilt": 1.3,
+        "headTurn": 0.0019,
+        "headNod": 0.0016,
+        "breath": 0.3,
+        "hair": 0.3,
+        "cloth": 0.19,
+        "handTravel": 0.001
+      },
+      "fixedRegions": [
+        {
+          "x": 0.3588516746411483,
+          "y": 0.5582137161084529,
+          "width": 0.09968102073365231,
+          "height": 0.3229665071770335
+        },
+        {
+          "x": 0.562200956937799,
+          "y": 0.7416267942583732,
+          "width": 0.19138755980861244,
+          "height": 0.1674641148325359
+        }
+      ],
+      "swayPivot": {
+        "x": 0.518341307814992,
+        "y": 0.4314194577352472
+      },
+      "motions": [
+        {
+          "name": "輕柔待機",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9952379872840517,
+          "maxStretch": 1.0047627965633565,
+          "minAreaRatio": 0.9955741244919678,
+          "maxDisplacement": 0.0009696619973918697,
+          "minStretchCase": {
+            "label": "frame 135",
+            "time": 4.5,
+            "position": {
+              "x": 0.6666666666666666,
+              "y": 0.30833333333333335
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.6666666666666666,
+              "y": 0.30833333333333335
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": -0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "揮手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9782150736644122,
+          "maxStretch": 1.0279433627615164,
+          "minAreaRatio": 0.9812143477463174,
+          "maxDisplacement": 0.007700070768903747,
+          "minStretchCase": {
+            "label": "frame 104",
+            "time": 3.466666666666667,
+            "position": {
+              "x": 0.6458333333333334,
+              "y": 0.31666666666666665
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.11868109536147942,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9697084780092592,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.3645833333333333,
+              "y": 0.5416666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "開心說話",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9988668756112032,
+          "maxStretch": 1.0009867913965778,
+          "minAreaRatio": 0.9988760940275259,
+          "maxDisplacement": 0.000054825780047232907,
+          "minStretchCase": {
+            "label": "frame 65",
+            "time": 2.1666666666666665,
+            "position": {
+              "x": 0.6979166666666666,
+              "y": 0.6333333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.25048010973936874,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 56",
+            "time": 1.8666666666666667,
+            "position": {
+              "x": 0.5104166666666666,
+              "y": 0.6583333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.7242798353909465,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "風吹衣襬",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9904839857245045,
+          "maxStretch": 1.0088736363503341,
+          "minAreaRatio": 0.9905578248281341,
+          "maxDisplacement": 0.0004948551725593212,
+          "minStretchCase": {
+            "label": "frame 51",
+            "time": 1.7,
+            "position": {
+              "x": 0.6979166666666666,
+              "y": 0.6333333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.18785,
+              "windStrength": 0.6481824,
+              "windDirection": 0.6798222222222222,
+              "clothSway": 0.41841481481481485,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 49",
+            "time": 1.6333333333333333,
+            "position": {
+              "x": 0.5104166666666666,
+              "y": 0.6583333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.18229814814814815,
+              "windStrength": 0.6491770074074075,
+              "windDirection": 0.6699473251028807,
+              "clothSway": 0.4355056241426612,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "點頭回應",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9949643502063035,
+          "maxStretch": 1.0022198493888717,
+          "minAreaRatio": 0.9949788484562124,
+          "maxDisplacement": 0.0004800000000000082,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.6041666666666666,
+              "y": 0.30833333333333335
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.3020833333333333,
+              "y": 0.016666666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "輕輕搖頭",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9948948296775788,
+          "maxStretch": 1.0050538490491092,
+          "minAreaRatio": 0.9960366726567768,
+          "maxDisplacement": 0.0006333333333333746,
+          "minStretchCase": {
+            "label": "frame 60",
+            "time": 2,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.3416666666666666
+            },
+            "pose": {
+              "angleX": 10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.3416666666666666
+            },
+            "pose": {
+              "angleX": -10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "眨眼微笑",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9881763426614536,
+          "maxStretch": 1.0141792810329469,
+          "minAreaRatio": 0.98936381453277,
+          "maxDisplacement": 0.0028851077440386562,
+          "minStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.3645833333333333,
+              "y": 0.5416666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.6666666666666666,
+              "y": 0.30833333333333335
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "歪頭好奇",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9770081150579273,
+          "maxStretch": 1.0276061873455276,
+          "minAreaRatio": 0.9792963764171592,
+          "maxDisplacement": 0.00561077207130578,
+          "minStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.3645833333333333,
+              "y": 0.5416666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 78",
+            "time": 2.6,
+            "position": {
+              "x": 0.6666666666666666,
+              "y": 0.30833333333333335
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.2057578516158398,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左右環顧",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9938121323031659,
+          "maxStretch": 1.0061580743692933,
+          "minAreaRatio": 0.9952650973516253,
+          "maxDisplacement": 0.0007599999999999829,
+          "minStretchCase": {
+            "label": "frame 135",
+            "time": 4.5,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.3416666666666666
+            },
+            "pose": {
+              "angleX": 12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 69",
+            "time": 2.3,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.3416666666666666
+            },
+            "pose": {
+              "angleX": -12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": -0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9788046583598488,
+          "maxStretch": 1.0170982833058784,
+          "minAreaRatio": 0.9814268990222219,
+          "maxDisplacement": 0.007700070768903748,
+          "minStretchCase": {
+            "label": "frame 104",
+            "time": 3.466666666666667,
+            "position": {
+              "x": 0.3645833333333333,
+              "y": 0.5416666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.11868109536147942,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9697084780092592,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.5166666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "雙手歡迎",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9863835111809166,
+          "maxStretch": 1.0235255632435396,
+          "minAreaRatio": 0.986396639627317,
+          "maxDisplacement": 0.0012500000000000178,
+          "minStretchCase": {
+            "label": "frame 55",
+            "time": 1.8333333333333333,
+            "position": {
+              "x": 0.3958333333333333,
+              "y": 0.3416666666666666
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": -0.7404444444444442,
+              "wristWaveLeft": -0.7404444444444442,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 63",
+            "time": 2.1,
+            "position": {
+              "x": 0.4270833333333333,
+              "y": 0.5416666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": 0.75,
+              "wristWaveLeft": 0.75,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        }
+      ],
+      "individual": {
+        "name": "every slider minimum and maximum",
+        "samples": 40,
+        "triangles": 409600,
+        "minStretch": 0.9197359480466232,
+        "maxStretch": 1.0805582409414964,
+        "minAreaRatio": 0.927288850879088,
+        "maxDisplacement": 0.012358650111218587,
+        "minStretchCase": {
+          "label": "angleZ=-20",
+          "time": 2,
+          "position": {
+            "x": 0.3541666666666667,
+            "y": 0.5458333333333333
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "maxStretchCase": {
+          "label": "angleZ=20",
+          "time": 2,
+          "position": {
+            "x": 0.3541666666666667,
+            "y": 0.5458333333333333
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "violations": 0
+      },
+      "combined": {
+        "name": "2048 combined manual extrema",
+        "samples": 2048,
+        "triangles": 11796480,
+        "minStretch": 0.9113450728149468,
+        "maxStretch": 1.0794192790696755,
+        "minAreaRatio": 0.9161274208945128,
+        "maxDisplacement": 0.013790276585659561,
+        "minStretchCase": {
+          "label": "manual corner 1006",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.673611111111111,
+            "y": 0.3055555555555555
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": 30,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": 1,
+            "wristWaveLeft": 1,
+            "hairSway": 1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "maxStretchCase": {
+          "label": "manual corner 1",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.673611111111111,
+            "y": 0.3055555555555555
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "violations": 0
+      },
+      "legacy": {
+        "name": "256 historical rig corners without safety metadata",
+        "samples": 256,
+        "triangles": 1474560,
+        "minStretch": 0.9625334194898161,
+        "maxStretch": 1.0339852674524868,
+        "minAreaRatio": 0.9632312721153439,
+        "maxDisplacement": 0.003167815785699691,
+        "minStretchCase": {
+          "label": "legacy corner 43",
+          "time": 2,
+          "position": {
+            "x": 0.38888888888888884,
+            "y": 0.3444444444444444
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": 30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": 1,
+            "windStrength": 1,
+            "windDirection": 1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "maxStretchCase": {
+          "label": "legacy corner 196",
+          "time": 2,
+          "position": {
+            "x": 0.38888888888888884,
+            "y": 0.3444444444444444
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": -30,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": 1,
+            "wristWaveLeft": 1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "violations": 0
+      },
+      "samples": 4335,
+      "triangles": 18777600,
+      "minStretch": 0.9113450728149468,
+      "maxStretch": 1.0805582409414964,
+      "minAreaRatio": 0.9161274208945128,
+      "violations": 0
+    },
+    {
+      "id": "rin",
+      "limits": {
+        "upperBodySway": 1.4,
+        "upperBodyFadeEnd": 0.4984051036682616,
+        "headTilt": 0.45,
+        "headTurn": 0.0012,
+        "headNod": 0.0009,
+        "breath": 0.32,
+        "hair": 0.25,
+        "cloth": 0.28,
+        "handTravel": 0
+      },
+      "fixedRegions": [
+        {
+          "x": 0.3189792663476874,
+          "y": 0.4984051036682616,
+          "width": 0.15151515151515152,
+          "height": 0.11961722488038277
+        },
+        {
+          "x": 0.4784688995215311,
+          "y": 0.645933014354067,
+          "width": 0.09569377990430622,
+          "height": 0.2631578947368421
+        }
+      ],
+      "swayPivot": {
+        "x": 0.529505582137161,
+        "y": 0.4784688995215311
+      },
+      "contactHand": "left",
+      "motions": [
+        {
+          "name": "輕柔待機",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9942158745546552,
+          "maxStretch": 1.0057845903543845,
+          "minAreaRatio": 0.994269980357156,
+          "maxDisplacement": 0.0013681671571833143,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": -0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 135",
+            "time": 4.5,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 1,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.5,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.12,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "揮手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9588371629448796,
+          "maxStretch": 1.0459480574638687,
+          "minAreaRatio": 0.9548636763293162,
+          "maxDisplacement": 0.01086454884150718,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.3666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0.9803240740740741,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "開心說話",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9983095211713808,
+          "maxStretch": 1.002554413908768,
+          "minAreaRatio": 0.9983530514079236,
+          "maxDisplacement": 0.00007990888013133876,
+          "minStretchCase": {
+            "label": "frame 59",
+            "time": 1.9666666666666666,
+            "position": {
+              "x": 0.6041666666666666,
+              "y": 0.5583333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.45020576131687284,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 125",
+            "time": 4.166666666666667,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.5666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0.15555555555555473,
+              "mouthSmile": 0.7,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "風吹衣襬",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9849500352555349,
+          "maxStretch": 1.0233679940832137,
+          "minAreaRatio": 0.9854127879365431,
+          "maxDisplacement": 0.0007298277600033376,
+          "minStretchCase": {
+            "label": "frame 49",
+            "time": 1.6333333333333333,
+            "position": {
+              "x": 0.5729166666666666,
+              "y": 0.6083333333333333
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.18229814814814815,
+              "windStrength": 0.6491770074074075,
+              "windDirection": 0.6699473251028807,
+              "clothSway": 0.4355056241426612,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 48",
+            "time": 1.6,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.5666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0.17920000000000003,
+              "windStrength": 0.6495328,
+              "windDirection": 0.6649777777777778,
+              "clothSway": 0.4417185185185185,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "點頭回應",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9958218722795715,
+          "maxStretch": 1.0025560413064942,
+          "minAreaRatio": 0.9960001104391479,
+          "maxDisplacement": 0.00027000000000000635,
+          "minStretchCase": {
+            "label": "frame 45",
+            "time": 1.5,
+            "position": {
+              "x": 0.4583333333333333,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 9,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.4814814814814815,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 53",
+            "time": 1.7666666666666666,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.5666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 6.666666666666667,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.459363511659808,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "輕輕搖頭",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9961281557316572,
+          "maxStretch": 1.0052149226397968,
+          "minAreaRatio": 0.99786727391713,
+          "maxDisplacement": 0.00040000000000001146,
+          "minStretchCase": {
+            "label": "frame 60",
+            "time": 2,
+            "position": {
+              "x": 0.4583333333333333,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 60",
+            "time": 2,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 10,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.2,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "眨眼微笑",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.98279143100082,
+          "maxStretch": 1.0154279232067391,
+          "minAreaRatio": 0.982951925042513,
+          "maxDisplacement": 0.004070807759972772,
+          "minStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 30",
+            "time": 1,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.3666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -3,
+              "eyeOpenLeft": 0,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.75,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "歪頭好奇",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9665376942241362,
+          "maxStretch": 1.0300056390217458,
+          "minAreaRatio": 0.9668484029901708,
+          "maxDisplacement": 0.007916632176324994,
+          "minStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 42",
+            "time": 1.4,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.3666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": -6,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0.25,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左右環顧",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9954672374340956,
+          "maxStretch": 1.0059870641931214,
+          "minAreaRatio": 0.9974407287005569,
+          "maxDisplacement": 0.00048000000000003595,
+          "minStretchCase": {
+            "label": "frame 123",
+            "time": 4.1,
+            "position": {
+              "x": 0.4583333333333333,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 125",
+            "time": 4.166666666666667,
+            "position": {
+              "x": 0.4895833333333333,
+              "y": 0.4916666666666667
+            },
+            "pose": {
+              "angleX": 12,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0.5,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "左手招呼",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9540812749636514,
+          "maxStretch": 1.0411814566122912,
+          "minAreaRatio": 0.954506143365196,
+          "maxDisplacement": 0.010864548841507182,
+          "minStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.010416666666666666,
+              "y": 0.35833333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 103",
+            "time": 3.433333333333333,
+            "position": {
+              "x": 0.9895833333333334,
+              "y": 0.3666666666666667
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0.18035868515978315,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.25,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 0,
+              "armRaiseLeft": 0.9803240740740741,
+              "wristWave": 0,
+              "wristWaveLeft": 0,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        },
+        {
+          "name": "雙手歡迎",
+          "samples": 181,
+          "triangles": 463360,
+          "minStretch": 0.9674416349538458,
+          "maxStretch": 1.0305721320226444,
+          "minAreaRatio": 0.9706262528987692,
+          "maxDisplacement": 0.0018912430114384501,
+          "minStretchCase": {
+            "label": "frame 55",
+            "time": 1.8333333333333333,
+            "position": {
+              "x": 0.8020833333333334,
+              "y": 0.44166666666666665
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": -0.7404444444444442,
+              "wristWaveLeft": -0.7404444444444442,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "maxStretchCase": {
+            "label": "frame 55",
+            "time": 1.8333333333333333,
+            "position": {
+              "x": 0.6666666666666666,
+              "y": 0.48333333333333334
+            },
+            "pose": {
+              "angleX": 0,
+              "angleY": 0,
+              "angleZ": 0,
+              "eyeOpenLeft": 1,
+              "eyeOpenRight": 1,
+              "eyeX": 0,
+              "eyeY": 0,
+              "mouthOpen": 0,
+              "mouthSmile": 0.65,
+              "browY": 0,
+              "breath": 0.35,
+              "armRaise": 1,
+              "armRaiseLeft": 1,
+              "wristWave": -0.7404444444444442,
+              "wristWaveLeft": -0.7404444444444442,
+              "hairSway": 0,
+              "windStrength": 0.2,
+              "windDirection": 0.5,
+              "clothSway": 0,
+              "sleeveSwing": 0
+            }
+          },
+          "violations": 0
+        }
+      ],
+      "individual": {
+        "name": "every slider minimum and maximum",
+        "samples": 40,
+        "triangles": 409600,
+        "minStretch": 0.926122227534278,
+        "maxStretch": 1.0739413976783405,
+        "minAreaRatio": 0.9267940192630113,
+        "maxDisplacement": 0.017437536314224823,
+        "minStretchCase": {
+          "label": "angleZ=-20",
+          "time": 2,
+          "position": {
+            "x": 0.005208333333333333,
+            "y": 0.3666666666666667
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "maxStretchCase": {
+          "label": "angleZ=20",
+          "time": 2,
+          "position": {
+            "x": 0.005208333333333333,
+            "y": 0.3666666666666667
+          },
+          "pose": {
+            "angleX": 0,
+            "angleY": 0,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 0.35,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": 0,
+            "wristWaveLeft": 0,
+            "hairSway": 0,
+            "windStrength": 0.2,
+            "windDirection": 0.5,
+            "clothSway": 0,
+            "sleeveSwing": 0
+          }
+        },
+        "violations": 0
+      },
+      "combined": {
+        "name": "2048 combined manual extrema",
+        "samples": 2048,
+        "triangles": 11796480,
+        "minStretch": 0.9262764313520796,
+        "maxStretch": 1.0738006880878797,
+        "minAreaRatio": 0.9211248964254172,
+        "maxDisplacement": 0.017437536314224823,
+        "minStretchCase": {
+          "label": "manual corner 0",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.006944444444444444,
+            "y": 0.35555555555555557
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "maxStretchCase": {
+          "label": "manual corner 4",
+          "time": 0.8975979010256552,
+          "position": {
+            "x": 0.006944444444444444,
+            "y": 0.35555555555555557
+          },
+          "pose": {
+            "angleX": -30,
+            "angleY": -30,
+            "angleZ": 20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 0,
+            "armRaiseLeft": 0,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": -1,
+            "sleeveSwing": -1
+          }
+        },
+        "violations": 0
+      },
+      "legacy": {
+        "name": "256 historical rig corners without safety metadata",
+        "samples": 256,
+        "triangles": 1474560,
+        "minStretch": 0.9636748936660623,
+        "maxStretch": 1.0356885932877173,
+        "minAreaRatio": 0.9649365091921825,
+        "maxDisplacement": 0.003233311795718268,
+        "minStretchCase": {
+          "label": "legacy corner 17",
+          "time": 2,
+          "position": {
+            "x": 0.7847222222222222,
+            "y": 0.41111111111111115
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "maxStretchCase": {
+          "label": "legacy corner 17",
+          "time": 2,
+          "position": {
+            "x": 0.701388888888889,
+            "y": 0.49444444444444446
+          },
+          "pose": {
+            "angleX": 30,
+            "angleY": -30,
+            "angleZ": -20,
+            "eyeOpenLeft": 1,
+            "eyeOpenRight": 1,
+            "eyeX": 0,
+            "eyeY": 0,
+            "mouthOpen": 0,
+            "mouthSmile": 0.25,
+            "browY": 0,
+            "breath": 1,
+            "armRaise": 1,
+            "armRaiseLeft": 1,
+            "wristWave": -1,
+            "wristWaveLeft": -1,
+            "hairSway": -1,
+            "windStrength": 1,
+            "windDirection": -1,
+            "clothSway": 1,
+            "sleeveSwing": 1
+          }
+        },
+        "violations": 0
+      },
+      "samples": 4335,
+      "triangles": 18777600,
+      "minStretch": 0.926122227534278,
+      "maxStretch": 1.0739413976783405,
+      "minAreaRatio": 0.9211248964254172,
+      "violations": 0
+    }
+  ],
+  "visualReview": "Use index.html and the motion/eye contact sheets generated by audit-pose-render.ts; numerical bounds alone do not establish visual quality."
+}

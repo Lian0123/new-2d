@@ -1,0 +1,92 @@
+{
+  "date": "2026-10-17",
+  "browserErrors": [],
+  "failedRequests": [],
+  "characters": [
+    {
+      "id": "sakura",
+      "layers": 11,
+      "packagedAssets": 12,
+      "presets": 11,
+      "sampledMotionFrames": 77,
+      "eyeStates": 7,
+      "eyeIndependence": [
+        {
+          "side": "left",
+          "changedEyePixels": 568,
+          "unchangedEyePixels": 0
+        },
+        {
+          "side": "right",
+          "changedEyePixels": 653,
+          "unchangedEyePixels": 0
+        }
+      ],
+      "calibrationPreserved": true
+    },
+    {
+      "id": "aoi",
+      "layers": 11,
+      "packagedAssets": 12,
+      "presets": 11,
+      "sampledMotionFrames": 77,
+      "eyeStates": 7,
+      "eyeIndependence": [
+        {
+          "side": "left",
+          "changedEyePixels": 413,
+          "unchangedEyePixels": 0
+        },
+        {
+          "side": "right",
+          "changedEyePixels": 410,
+          "unchangedEyePixels": 0
+        }
+      ],
+      "calibrationPreserved": true
+    },
+    {
+      "id": "yuzuki",
+      "layers": 11,
+      "packagedAssets": 12,
+      "presets": 11,
+      "sampledMotionFrames": 77,
+      "eyeStates": 7,
+      "eyeIndependence": [
+        {
+          "side": "left",
+          "changedEyePixels": 582,
+          "unchangedEyePixels": 0
+        },
+        {
+          "side": "right",
+          "changedEyePixels": 596,
+          "unchangedEyePixels": 0
+        }
+      ],
+      "calibrationPreserved": true
+    },
+    {
+      "id": "rin",
+      "layers": 11,
+      "packagedAssets": 12,
+      "presets": 11,
+      "sampledMotionFrames": 77,
+      "eyeStates": 7,
+      "eyeIndependence": [
+        {
+          "side": "left",
+          "changedEyePixels": 520,
+          "unchangedEyePixels": 0
+        },
+        {
+          "side": "right",
+          "changedEyePixels": 522,
+          "unchangedEyePixels": 0
+        }
+      ],
+      "calibrationPreserved": true
+    }
+  ],
+  "passed": true
+}
