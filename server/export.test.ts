@@ -52,6 +52,11 @@ before(async () => {
     await mkdir(path.dirname(asset), { recursive: true });
     await writeFile(asset, PNG);
   }
+  await mkdir(path.join(fixtureRoot, 'dist/guide'), { recursive: true });
+  await mkdir(path.join(fixtureRoot, 'public/guide'), { recursive: true });
+  await writeFile(path.join(fixtureRoot, 'dist/index.html'), '<h1>Built editor</h1>');
+  await writeFile(path.join(fixtureRoot, 'dist/guide/index.html'), '<title>Built guide</title><script type="application/ld+json">{"@type":"TechArticle"}</script>');
+  await writeFile(path.join(fixtureRoot, 'public/guide/index.html'), '<!-- mio:seo -->source guide');
   runtime = await buildBrowserRuntime(process.cwd());
   server = createApp({ rootDirectory: fixtureRoot, runtime }).listen(0, '127.0.0.1');
   await new Promise<void>((resolve, reject) => {
@@ -157,4 +162,15 @@ test('successful API export contains portable project, original PNG bytes, impor
   assert.doesNotThrow(() => new Script(inlineScript), 'standalone controls are valid JavaScript');
   assert.equal(project.assets.neutral, '/assets/characters/hana/neutral.png', 'input project remains unchanged');
   for (const filename of files.keys()) assert.ok(!filename.includes('..') && !filename.startsWith('/'));
+});
+
+
+test('production serves built guide metadata ahead of raw public source and keeps API routing', async () => {
+  const guide = await fetch(`${baseUrl}/guide/`);
+  assert.equal(guide.status, 200);
+  const html = await guide.text();
+  assert.match(html, /Built guide/);
+  assert.match(html, /application\/ld\+json/);
+  assert.doesNotMatch(html, /mio:seo/);
+  assert.equal((await fetch(`${baseUrl}/api/not-found`)).status, 404);
 });

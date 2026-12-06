@@ -375,7 +375,7 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
           drawPoseFace(face, images.neutral, project, pose, images); face.restore();
           ctx.drawImage(head, 0, 0);
         } else if (layer.posePart) ctx.drawImage(sprite, 0, 0, width, height);
-        else ctx.drawImage(sprite, width * .5 - sprite.width / 2, height * .5 - sprite.height / 2);
+        else { const imageWidth = sprite.width * width / project.canvas.width, imageHeight = sprite.height * height / project.canvas.height; ctx.drawImage(sprite, width * .5 - imageWidth / 2, height * .5 - imageHeight / 2, imageWidth, imageHeight); }
         ctx.restore();
       }
     } else {
@@ -395,9 +395,10 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
       if (layer.kind === 'custom' && layer.visible && layer.opacity > 0) {
         const image = images.custom.get(layer.id);
         if (image) {
-          ctx.save(); ctx.globalAlpha = layer.opacity; ctx.translate(width / 2 + layer.x, height / 2 + layer.y);
+          ctx.save(); ctx.globalAlpha = layer.opacity; ctx.translate(width / 2 + layer.x * width / project.canvas.width, height / 2 + layer.y * height / project.canvas.height);
           ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale);
-          ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2); ctx.restore();
+          const imageWidth = image.naturalWidth * width / project.canvas.width, imageHeight = image.naturalHeight * height / project.canvas.height;
+          ctx.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight); ctx.restore();
         }
         continue;
       }
@@ -603,16 +604,16 @@ export function renderCharacter(ctx: CanvasRenderingContext2D, images: Character
     ctx.restore();
   }
   // User-supplied independent transparent parts support true layer transforms.
-  const stage = Math.min(width / project.canvas.width, height / project.canvas.height);
   for (const layer of project.layers) {
     if (layered || layer.kind !== 'custom' || !layer.visible || layer.opacity <= 0) continue;
     const image = images.custom.get(layer.id); if (!image) continue;
+    const canvasFit = Math.min(width * 0.94 / project.canvas.width, height * 0.97 / project.canvas.height) * (options.zoom ?? 1);
     ctx.save(); ctx.globalAlpha = layer.opacity;
-    ctx.translate(width / 2 + (options.pan?.x ?? 0) + layer.x * stage, height / 2 + (options.pan?.y ?? 0) + layer.y * stage);
+    ctx.translate(width / 2 + (options.pan?.x ?? 0) + layer.x * canvasFit, height / 2 + (options.pan?.y ?? 0) + layer.y * canvasFit);
     ctx.rotate(radians(layer.rotation));
     // Part PNG pixel sizes share the source canvas scale: a 100 px ornament stays
     // 100 source pixels wide instead of being independently enlarged to the stage.
-    const fit = Math.min(width * 0.94 / images.neutral.naturalWidth, height * 0.97 / images.neutral.naturalHeight) * layer.scale * (options.zoom ?? 1);
+    const fit = canvasFit * layer.scale;
     ctx.scale(fit, fit); ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2); ctx.restore();
   }
   ctx.restore();

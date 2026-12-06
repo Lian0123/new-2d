@@ -1,0 +1,23 @@
+import { execFileSync } from 'node:child_process';
+import { mkdir, rm, writeFile, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { build } from 'esbuild';
+const npmCli=process.env.npm_execpath;
+if(!npmCli) throw new Error('Run this audit with npm run audit:sdk');
+const root=process.cwd(), destination=path.join(root,'output/npm'), consumer=path.join(destination,'consumer');
+execFileSync(process.execPath,[npmCli,'run','build:sdk'],{stdio:'inherit'});
+const packed=JSON.parse(execFileSync(process.execPath,[npmCli,'pack',path.join(destination,'package'),'--pack-destination',destination,'--json','--cache',path.join(destination,'cache')],{encoding:'utf8'}));
+const tarball=path.join(destination,packed[0].filename);
+await rm(consumer,{recursive:true,force:true});await mkdir(consumer,{recursive:true});
+await writeFile(path.join(consumer,'package.json'),JSON.stringify({name:'mio-sdk-consumer',private:true,type:'module'}));
+// Install the packed artifact, rather than resolve directly from repository sources.
+execFileSync(process.execPath,[npmCli,'install',tarball,'react@19.2.0','react-dom@19.2.0','@types/react@19.2.0','@types/react-dom@19.2.0','--no-audit','--no-fund','--fetch-retries=0','--fetch-timeout=20000','--cache',path.join(destination,'cache')],{cwd:consumer,stdio:'inherit'});
+await writeFile(path.join(consumer,'smoke.mjs'),`import { createDefaultProject, resolveProjectAssets, MotionController, motionNames } from '@mio-2d/studio';\nconst project=resolveProjectAssets(createDefaultProject(),'/assets/');\nif(!project.layers.length||!motionNames.length||typeof MotionController.create!=='function') throw new Error('Package exports are incomplete');\nconsole.log('Installed ESM exports OK');\n`);
+execFileSync(process.execPath,['smoke.mjs'],{cwd:consumer,stdio:'inherit'});
+await writeFile(path.join(consumer,'consumer.tsx'),`import { MotionController, createDefaultProject, type Project } from '@mio-2d/studio';\nimport { MioEditor } from '@mio-2d/studio/editor';\nconst project: Project=createDefaultProject();\nexport const editor=<MioEditor initialProject={project} storage={false} exportEndpoint={null} />;\nexport const controller=MotionController.create(document.createElement('canvas'),project,{playing:false});\n`);
+execFileSync(process.execPath,[path.join(root,'node_modules/typescript/bin/tsc'),'--noEmit','--skipLibCheck','--strict','--module','esnext','--moduleResolution','bundler','--target','es2022','--jsx','react-jsx','consumer.tsx'],{cwd:consumer,stdio:'inherit'});
+await writeFile(path.join(consumer,'browser.tsx'),`import React from 'react';\nimport {createRoot} from 'react-dom/client';\nimport { MotionController, createDefaultProject, motionNames } from '@mio-2d/studio';\nimport { MioEditor } from '@mio-2d/studio/editor';\nimport '@mio-2d/studio/editor.css';\nwindow.sdkFixture={MotionController,createDefaultProject,motionNames,MioEditor,createRoot,React};\n`);
+await build({entryPoints:[path.join(consumer,'browser.tsx')],bundle:true,format:'esm',outfile:path.join(destination,'consumer-fixture.js'),platform:'browser',target:'es2022'});
+await mkdir('docs/qa/enterprise',{recursive:true});
+await writeFile('docs/qa/enterprise/npm-install.json',JSON.stringify({checkedAt:new Date().toISOString(),tarball:path.relative(root,tarball),package:JSON.parse(await readFile(path.join(consumer,'node_modules/@mio-2d/studio/package.json'),'utf8')).name,packedBytes:packed[0].size,checks:{tarballInstall:true,esmImport:true,typescriptConsumer:true,browserFixtureBundle:true},registryPublished:false},null,2)+'\n');
+console.log('SDK tarball install, ESM, TypeScript and browser bundle passed.');

@@ -1,0 +1,12 @@
+import {spawn} from 'node:child_process';
+import {readdir,mkdir,writeFile} from 'node:fs/promises';
+const directories=['src/core','server'];
+const entries=await Promise.all(directories.map(async directory=>(await readdir(directory)).filter(file=>file.endsWith('.test.ts')).map(file=>`${directory}/${file}`)));
+let transcript='';
+const child=spawn(process.execPath,['--import','tsx','--test',...entries.flat()],{stdio:['ignore','pipe','pipe']});
+child.stdout.on('data',data=>{process.stdout.write(data);transcript+=data.toString();});
+child.stderr.on('data',data=>{process.stderr.write(data);transcript+=data.toString();});
+const code=await new Promise<number>((resolve,reject)=>{child.once('error',reject);child.once('close',value=>resolve(value??1));});
+await mkdir('docs/qa/enterprise',{recursive:true});
+await writeFile('docs/qa/enterprise/unit-tests.txt',transcript);
+if(code!==0)process.exitCode=code;

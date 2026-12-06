@@ -11,7 +11,7 @@ export default function Demo() {
   const player = useRef<CharacterPlayer | null>(null);
   const [character, setCharacter] = useState('hana');
   const [motion, setMotion] = useState('揮手招呼');
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [mesh, setMesh] = useState(false);
   const [tracking, setTracking] = useState(false);
   const [exposure, setExposure] = useState(0);
@@ -84,18 +84,19 @@ export default function Demo() {
   }
 
   function reset() {
-    setMotion('揮手招呼'); setPlaying(true); setMesh(false); setTracking(false);
+    setMotion('揮手招呼'); setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches); setMesh(false); setTracking(false);
     setExposure(0); setWarmth(0.08); player.current?.seek(0); setTime(0);
     setOverrides({});
     setHiddenLayers([]);
   }
 
   return <div className="demo-page">
+    <a className="skip-link" href="#demo-controls">跳到展示控制</a>
     <header className="site-header">
       <a className="brand" href={import.meta.env.BASE_URL}><span className="brand-mark"><Sparkles size={21} /></span>Mio <span>Studio</span><small>DEMO</small></a>
-      <a className="source-link" href="https://github.com/Lian0123/new-2d" target="_blank" rel="noreferrer">GitHub 原始碼 <ExternalLink size={14} /></a>
+      <nav className="header-links" aria-label="網站導覽"><a className="source-link" href={`${import.meta.env.BASE_URL}guide/`}>操作手冊</a><a className="source-link" href="https://github.com/Lian0123/new-2d" target="_blank" rel="noreferrer">GitHub 原始碼 <ExternalLink size={14} /></a></nav>
     </header>
-    <main>
+    <main id="demo-main">
       <section className="intro">
         <div><div className="eyebrow">2D CHARACTER PLAYGROUND</div><h1>讓角色，<em>動起來。</em></h1><p>從一張插畫到一個招呼。試試表情、動作與光影，找到角色的生命力。</p></div>
         <span className="intro-tag"><span />直接在瀏覽器體驗</span>
@@ -118,7 +119,7 @@ export default function Demo() {
           </div>
           <div className="runtime-status" role="status" data-testid="runtime-status" data-state={status}><span className={`status-dot ${status}`} />{status === 'ready' ? '角色已載入・動畫可操作' : status === 'loading' ? '正在準備展示' : '素材載入失敗'}<span>{status === 'ready' ? `${fps} FPS` : 'Canvas 2D'}</span></div>
         </div>
-        <aside className="controls" aria-label="展示控制">
+        <aside id="demo-controls" className="controls" aria-label="展示控制" tabIndex={-1}>
           <div className="panel-heading"><div><span className="eyebrow">MAKE IT YOURS</span><h2>試著玩玩看</h2></div><button className="icon-button" aria-label="重設展示" onClick={reset}><RotateCcw size={17} /></button></div>
           <div className="control-section"><h3><span>01</span> 選擇角色</h3>
             <div className="character-picker">{characterExamples.map(item => <button key={item.id} aria-label={`選擇${item.name}`} aria-pressed={character === item.id} onClick={() => setCharacter(item.id)}><img crossOrigin="anonymous" src={demoAsset(item.src)} alt="" /><span>{item.name}</span></button>)}</div>

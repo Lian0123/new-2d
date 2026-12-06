@@ -1,0 +1,13 @@
+import { build } from 'esbuild';
+import path from 'node:path';
+import { cp, mkdir, rm, copyFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+const destination = 'output/npm/package';
+await rm(destination, { recursive: true, force: true });
+await mkdir(destination, { recursive: true });
+await build({ entryPoints: { index: 'src/sdk/index.ts', editor: 'src/sdk/editor.tsx' }, bundle: true, splitting: true, format: 'esm', platform: 'browser', target: 'es2022', outdir: destination, external: ['react', 'react-dom', 'react/jsx-runtime'], define: { 'import.meta.env.BASE_URL': '"/"' }, legalComments: 'eof' });
+execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.sdk.json'], { stdio: 'inherit' });
+await cp('public/assets', `${destination}/assets`, { recursive: true, filter: source => !source.includes('repair-source') && !source.split(path.sep).join('/').includes('/examples/parts-v3') });
+await copyFile('sdk/package.json', `${destination}/package.json`);
+await copyFile('docs/SDK.md', `${destination}/README.md`);
+console.log(`Built installable SDK at ${destination}`);

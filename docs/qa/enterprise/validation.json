@@ -1,0 +1,709 @@
+{
+  "checkedAt": "2026-10-22T14:51:24.130Z",
+  "environment": {
+    "node": "v26.5.0",
+    "browser": "Playwright Chromium",
+    "platform": "darwin"
+  },
+  "sdk": {
+    "checkedAt": "2026-10-22T14:51:22.466Z",
+    "tarball": "output/npm/mio-2d-studio-1.1.0.tgz",
+    "package": "@mio-2d/studio",
+    "packedBytes": 40123035,
+    "checks": {
+      "tarballInstall": true,
+      "esmImport": true,
+      "typescriptConsumer": true,
+      "browserFixtureBundle": true
+    },
+    "registryPublished": false
+  },
+  "sdkRegression": {
+    "stats": {
+      "startTime": "2026-10-22T14:39:43.573Z",
+      "duration": 13763.955000000002,
+      "expected": 2,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "installed npm artifact: motion control, transparent PNG, disposal and embeddable editor",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8947,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "local workbench Node API is available for ZIP export",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 68,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      }
+    ]
+  },
+  "unitTestOutput": "✔ health endpoint is available and export rejects malformed project payloads (421.676782ms)\n✔ rejects traversal, remote URLs, oversized images, and non-PNG assets (242.40514ms)\n✔ rejects symlinks that leave public assets (3.022068ms)\n✔ successful API export contains portable project, original PNG bytes, imported layer, and actual runtime (55.53152ms)\n✔ production serves built guide metadata ahead of raw public source and keeps API routing (13.904075ms)\n✔ standalone microphone resumes during the gesture, rejects duplicate starts, and releases recording resources (43.842129ms)\n✔ microphone denial closes audio without leaving the button locked (3.911207ms)\n✔ leaving the page during permission request releases any subsequently granted stream (2.103554ms)\n✔ every frame keeps identical mirrored bone lengths and rigid five-finger geometry (198.126555ms)\n✔ elbow skin weights stay continuous across the former nearest-bone boundary (417.125165ms)\n✔ older projects default new wrist controls without replacing manual artwork (3.184153ms)\n✔ all independent artwork is registered RGBA; solid cloth and palms have no enclosed alpha holes (905.875992ms)\n✔ all example projects have independent editable object layers and portable rigs (65.951903ms)\n✔ legacy illustration projects still preserve their painted anatomy (6.612972ms)\n✔ four pose assets preserve alpha and safe transparent framing (300.27775ms)\n✔ animated pose profiles preserve their own rig through portable JSON and anchor feet (31.609681ms)\n✔ pose animations keep every mesh triangle facing forward across all presets (1192.474509ms)\n✔ pose import rejects malformed object and motion constraints (3.933984ms)\n✔ raster validation reads PNG, JPEG and each WebP encoding from real image bytes (159.974805ms)\n✔ raster validation refuses SVG, corrupt headers and dimensions before browser decoding (3.88356ms)\n✔ batch resource limits reject too many files, empty files and aggregate size (1.379012ms)\n✔ placement preserves registration, fits without distortion, and explicitly crops native images (0.868098ms)\n✔ batch commit preserves image order, is atomic and round trips as editable layers (6.431996ms)\n✔ failed capacity or portable project-size checks never partially append a batch (697.520484ms)\n✔ image loading bounds parallel transfers, shares pending URLs, and recovers after errors (16.333838ms)\n✔ project import round trips and returns independent nested data (7.925309ms)\n✔ import rejects non-finite and out-of-range pose values (2.314426ms)\n✔ import rejects out-of-image rig bounds and oversized canvases (1.248249ms)\n✔ import rejects unsafe executable image URLs and SVG data (1.33417ms)\n✔ import requires a custom image and unique layer identities (0.731356ms)\n✔ timeline import rejects unsupported parameters, repeated times, and time beyond duration (1.130926ms)\n✔ track interpolation holds endpoints and resolves linear interior values exactly (0.427249ms)\n✔ pose evaluation preserves manual untracked values and clamps seek time (0.711146ms)\n✔ pose transitions move continuously and settle at the same rate across frame rates (2.922299ms)\n✔ earlier version-1 files receive compatible wind and garment defaults (1.143353ms)\n✔ independent art parts preserve pivots and alternate textures through import (0.814837ms)\n✔ mesh import enforces vertex count and finite deformation offsets (1.028567ms)\n✔ all eight calibrated eyelids close without crossing or moving their corners (50.414835ms)\n✔ face profile import rejects invalid and unbounded drawing data (11.277144ms)\n✔ automatic blinks fully occlude irises after smoothing at 30 and 60 fps (159.152511ms)\n✔ legacy calibrated paintings recover their own blink after asset embedding or renaming (3.441673ms)\n✔ sakura: all 11 motions remain within 10% local stretch/compression at 30 FPS (2975.188824ms)\n✔ sakura: individual slider extrema and 2048 combined manual extrema remain safe (4465.340689ms)\n✔ sakura: head features retain their geometry and feet retain their ground contact (1.500265ms)\n✔ aoi: all 11 motions remain within 10% local stretch/compression at 30 FPS (1636.831991ms)\n✔ aoi: individual slider extrema and 2048 combined manual extrema remain safe (3859.128348ms)\n✔ aoi: head features retain their geometry and feet retain their ground contact (0.458924ms)\n✔ yuzuki: all 11 motions remain within 10% local stretch/compression at 30 FPS (1300.583796ms)\n✔ yuzuki: individual slider extrema and 2048 combined manual extrema remain safe (3354.970129ms)\n✔ yuzuki: head features retain their geometry and feet retain their ground contact (1.773107ms)\n✔ rin: all 11 motions remain within 10% local stretch/compression at 30 FPS (2176.156255ms)\n✔ rin: individual slider extrema and 2048 combined manual extrema remain safe (5332.264905ms)\n✔ rin: head features retain their geometry and feet retain their ground contact (0.435655ms)\n✔ Yuzuki: held book and both gripping hands share an exact rigid translation (18.426931ms)\n✔ pose motion limits remain registered per painting after portable JSON (36.193082ms)\n✔ registered upper-body gestures visibly move the character while contact hands stay attached (2.146022ms)\n✔ legacy rigs without motion limits safely constrain historical large arm lifts (3295.452898ms)\n✔ each example has actual complementary painted object PNGs and reconstructs its original (2402.32046ms)\n✔ example layer edits have independent object state (3.076224ms)\n✔ SDK rebases all bundled art without rewriting inline/external assets or mutating caller (12.762498ms)\n✔ public controller input rejects unsupported, non-finite and out-of-range parameters (3.475426ms)\n✔ public metadata uses the configured deployment URL, never a guessed origin (3.838895ms)\n✔ translated guides have reciprocal language annotations, matching structured data, and distinct self canonicals (13.931165ms)\n✔ sitemap contains only public pages and preserves custom deployment paths (0.879437ms)\nℹ tests 64\nℹ suites 0\nℹ pass 64\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30055.454508\n",
+  "regressions": {
+    "stats": {
+      "startTime": "2026-10-22T14:46:31.371Z",
+      "duration": 123211.972,
+      "expected": 7,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "registered expressions, independent eyes, lighting, transparent PNG, and custom part transforms",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3356,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "pose gallery loads independent layers, enables animation, saves and restores",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 30344,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "mobile gallery stays within viewport and opens the seated character",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8540,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "pose object transforms, opacity, restoration and changed canvas dimensions render correctly",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 5448,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "complete editor: independent layers, live controls, mesh, animation, portable project, PNG, web ZIP and persistence",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 42621,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "mobile layout retains accessible canvas, parameters, and action controls",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 9126,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "microphone lipsync starts on request and stops every captured track",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 17602,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      }
+    ]
+  },
+  "editor": {
+    "stats": {
+      "startTime": "2026-10-22T14:36:08.444Z",
+      "duration": 138279.611,
+      "expected": 12,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "reviewing mixed image files is atomic, orderable, recoverable and mobile accessible",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 57018,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "normalization and custom image coordinates match in Hana and pose renderers on a resized project canvas",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 1526,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "phone: layers, animation and lighting remain operable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 13780,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "small-phone: layers, animation and lighting remain operable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 14087,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "tablet: layers, animation and lighting remain operable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 15343,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "desktop: layers, animation and lighting remain operable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 15116,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "keyboard navigation, modal focus and reduced-motion preferences",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2280,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "installed npm artifact: motion control, transparent PNG, disposal and embeddable editor",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8405,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "local workbench Node API is available for ZIP export",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 58,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "static zh-Hant guide is readable without JavaScript, responsive and keyboard navigable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2442,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "static en guide is readable without JavaScript, responsive and keyboard navigable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2509,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "editor has static discovery content and linked guides before JavaScript starts",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 459,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      }
+    ]
+  },
+  "demo": {
+    "stats": {
+      "startTime": "2026-10-22T14:48:43.668Z",
+      "duration": 117803.625,
+      "expected": 15,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "cases": [
+      {
+        "title": "static demo loads, animates, seeks, lights, and exports without an API",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 9638,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "櫻咲: every motion, expressions, mesh, tracking, and PNG work",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 9066,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "蒼月: every motion, expressions, mesh, tracking, and PNG work",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8767,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "柚月: every motion, expressions, mesh, tracking, and PNG work",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8627,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "凜音: every motion, expressions, mesh, tracking, and PNG work",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 8644,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "花音: every motion, expressions, mesh, tracking, and PNG work",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 26451,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "mobile demo has no overflow and remains interactive",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 5192,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "failed assets show a recoverable error",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2523,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "櫻咲: object controls independently remove real artwork and restore it",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 6007,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "蒼月: object controls independently remove real artwork and restore it",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 6405,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "柚月: object controls independently remove real artwork and restore it",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 6472,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "凜音: object controls independently remove real artwork and restore it",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 6488,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "a missing pose object is reported and can be retried",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3881,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "phone: public demo controls fit and remain usable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 2764,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      },
+      {
+        "title": "tablet: public demo controls fit and remain usable",
+        "ok": true,
+        "results": [
+          {
+            "status": "passed",
+            "duration": 3318,
+            "errors": [],
+            "attachments": []
+          }
+        ]
+      }
+    ]
+  },
+  "deployment": {
+    "canonicalConfigured": true,
+    "base": "/new-2d/",
+    "siteUrl": "https://lian0123.github.io/new-2d/",
+    "publicPages": [
+      "",
+      "guide/",
+      "guide/en/"
+    ],
+    "note": "Technical discovery readiness does not guarantee indexing, search rankings or AI citations."
+  },
+  "limitations": [
+    "Local functional audits do not establish search ranking, indexing or AI citations.",
+    "English operation manual available; editor UI remains Traditional Chinese.",
+    "No built-in enterprise identity, RBAC, cloud collaboration or SLA.",
+    "Image import does not infer anatomical rigging or complete hidden artwork."
+  ],
+  "screenshots": [
+    {
+      "name": "installed-editor.png",
+      "file": "sdk-regression--enterprise-sdk-installed-n-e58bd-posal-and-embeddable-editor--installed-editor.png"
+    },
+    {
+      "name": "mobile.png",
+      "file": "studio--studio-mobile-layout-retai-74f63-ameters-and-action-controls--mobile.png"
+    },
+    {
+      "name": "editor-verified.png",
+      "file": "studio--studio-complete-editor-ind-e4074-PNG-web-ZIP-and-persistence--editor-verified.png"
+    },
+    {
+      "name": "aoi-studio.png",
+      "file": "studio--examples-pose-gallery-load-8506f-nimation-saves-and-restores--aoi-studio.png"
+    },
+    {
+      "name": "gallery-desktop.png",
+      "file": "studio--examples-pose-gallery-load-8506f-nimation-saves-and-restores--gallery-desktop.png"
+    },
+    {
+      "name": "rin-studio.png",
+      "file": "studio--examples-pose-gallery-load-8506f-nimation-saves-and-restores--rin-studio.png"
+    },
+    {
+      "name": "sakura-studio.png",
+      "file": "studio--examples-pose-gallery-load-8506f-nimation-saves-and-restores--sakura-studio.png"
+    },
+    {
+      "name": "yuzuki-studio.png",
+      "file": "studio--examples-pose-gallery-load-8506f-nimation-saves-and-restores--yuzuki-studio.png"
+    },
+    {
+      "name": "gallery-mobile.png",
+      "file": "studio--examples-mobile-gallery-st-bf2cc--opens-the-seated-character--gallery-mobile.png"
+    },
+    {
+      "name": "lighting.png",
+      "file": "studio--core-render-registered-exp-1ae18--and-custom-part-transforms--lighting.png"
+    },
+    {
+      "name": "neutral.png",
+      "file": "studio--core-render-registered-exp-1ae18--and-custom-part-transforms--neutral.png"
+    },
+    {
+      "name": "talk.png",
+      "file": "studio--core-render-registered-exp-1ae18--and-custom-part-transforms--talk.png"
+    },
+    {
+      "name": "wave.png",
+      "file": "studio--core-render-registered-exp-1ae18--and-custom-part-transforms--wave.png"
+    },
+    {
+      "name": "wink.png",
+      "file": "studio--core-render-registered-exp-1ae18--and-custom-part-transforms--wink.png"
+    },
+    {
+      "name": "tablet-public-demo.png",
+      "file": "demo--responsive-tablet-public-demo-controls-fit-and-remain-usable--tablet-public-demo.png"
+    },
+    {
+      "name": "phone-public-demo.png",
+      "file": "demo--responsive-phone-public-demo-controls-fit-and-remain-usable--phone-public-demo.png"
+    },
+    {
+      "name": "aoi-objects-restored.png",
+      "file": "demo--object-layers-蒼月-object-co-a7c28-real-artwork-and-restore-it--aoi-objects-restored.png"
+    },
+    {
+      "name": "sakura-objects-restored.png",
+      "file": "demo--object-layers-櫻咲-object-co-2b5d0-real-artwork-and-restore-it--sakura-objects-restored.png"
+    },
+    {
+      "name": "yuzuki-objects-restored.png",
+      "file": "demo--object-layers-柚月-object-co-9fdce-real-artwork-and-restore-it--yuzuki-objects-restored.png"
+    },
+    {
+      "name": "rin-objects-restored.png",
+      "file": "demo--object-layers-凜音-object-co-5ba62-real-artwork-and-restore-it--rin-objects-restored.png"
+    },
+    {
+      "name": "aoi-expression.png",
+      "file": "demo--demo-蒼月-every-motion-expressions-mesh-tracking-and-PNG-work--aoi-expression.png"
+    },
+    {
+      "name": "aoi-neutral.png",
+      "file": "demo--demo-蒼月-every-motion-expressions-mesh-tracking-and-PNG-work--aoi-neutral.png"
+    },
+    {
+      "name": "hana-expression.png",
+      "file": "demo--demo-花音-every-motion-expressions-mesh-tracking-and-PNG-work--hana-expression.png"
+    },
+    {
+      "name": "hana-neutral.png",
+      "file": "demo--demo-花音-every-motion-expressions-mesh-tracking-and-PNG-work--hana-neutral.png"
+    },
+    {
+      "name": "sakura-expression.png",
+      "file": "demo--demo-櫻咲-every-motion-expressions-mesh-tracking-and-PNG-work--sakura-expression.png"
+    },
+    {
+      "name": "sakura-neutral.png",
+      "file": "demo--demo-櫻咲-every-motion-expressions-mesh-tracking-and-PNG-work--sakura-neutral.png"
+    },
+    {
+      "name": "yuzuki-expression.png",
+      "file": "demo--demo-柚月-every-motion-expressions-mesh-tracking-and-PNG-work--yuzuki-expression.png"
+    },
+    {
+      "name": "yuzuki-neutral.png",
+      "file": "demo--demo-柚月-every-motion-expressions-mesh-tracking-and-PNG-work--yuzuki-neutral.png"
+    },
+    {
+      "name": "rin-expression.png",
+      "file": "demo--demo-凜音-every-motion-expressions-mesh-tracking-and-PNG-work--rin-expression.png"
+    },
+    {
+      "name": "rin-neutral.png",
+      "file": "demo--demo-凜音-every-motion-expressions-mesh-tracking-and-PNG-work--rin-neutral.png"
+    },
+    {
+      "name": "demo-desktop.png",
+      "file": "demo--demo-static-demo-loads-ani-439d3--and-exports-without-an-API--demo-desktop.png"
+    },
+    {
+      "name": "demo-mobile.png",
+      "file": "demo--demo-mobile-demo-has-no-overflow-and-remains-interactive--demo-mobile.png"
+    },
+    {
+      "name": "guide-zh-Hant-1440.png",
+      "file": "enterprise--enterprise-seo-static-zh-H-d7fc3-sive-and-keyboard-navigable--guide-zh-Hant-1440.png"
+    },
+    {
+      "name": "guide-zh-Hant-320.png",
+      "file": "enterprise--enterprise-seo-static-zh-H-d7fc3-sive-and-keyboard-navigable--guide-zh-Hant-320.png"
+    },
+    {
+      "name": "guide-zh-Hant-390.png",
+      "file": "enterprise--enterprise-seo-static-zh-H-d7fc3-sive-and-keyboard-navigable--guide-zh-Hant-390.png"
+    },
+    {
+      "name": "guide-zh-Hant-768.png",
+      "file": "enterprise--enterprise-seo-static-zh-H-d7fc3-sive-and-keyboard-navigable--guide-zh-Hant-768.png"
+    },
+    {
+      "name": "guide-en-1440.png",
+      "file": "enterprise--enterprise-seo-static-en-g-d693e-sive-and-keyboard-navigable--guide-en-1440.png"
+    },
+    {
+      "name": "guide-en-320.png",
+      "file": "enterprise--enterprise-seo-static-en-g-d693e-sive-and-keyboard-navigable--guide-en-320.png"
+    },
+    {
+      "name": "guide-en-390.png",
+      "file": "enterprise--enterprise-seo-static-en-g-d693e-sive-and-keyboard-navigable--guide-en-390.png"
+    },
+    {
+      "name": "guide-en-768.png",
+      "file": "enterprise--enterprise-seo-static-en-g-d693e-sive-and-keyboard-navigable--guide-en-768.png"
+    },
+    {
+      "name": "installed-editor.png",
+      "file": "enterprise--enterprise-sdk-installed-n-e58bd-posal-and-embeddable-editor--installed-editor.png"
+    },
+    {
+      "name": "tablet-editor.png",
+      "file": "enterprise--enterprise-responsive-tabl-0e7b4-nd-lighting-remain-operable--tablet-editor.png"
+    },
+    {
+      "name": "small-phone-editor.png",
+      "file": "enterprise--enterprise-responsive-smal-c6df8-nd-lighting-remain-operable--small-phone-editor.png"
+    },
+    {
+      "name": "phone-editor.png",
+      "file": "enterprise--enterprise-responsive-phon-c36c3-nd-lighting-remain-operable--phone-editor.png"
+    },
+    {
+      "name": "keyboard-reduced-motion.png",
+      "file": "enterprise--enterprise-responsive-keyb-b4bbc--reduced-motion-preferences--keyboard-reduced-motion.png"
+    },
+    {
+      "name": "desktop-editor.png",
+      "file": "enterprise--enterprise-responsive-desk-6cb8f-nd-lighting-remain-operable--desktop-editor.png"
+    },
+    {
+      "name": "bulk-import-mobile-review.png",
+      "file": "enterprise--enterprise-import-reviewin-68bda-rable-and-mobile-accessible--bulk-import-mobile-review.png"
+    }
+  ]
+}

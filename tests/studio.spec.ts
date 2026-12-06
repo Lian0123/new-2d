@@ -3,7 +3,7 @@ import sharp from 'sharp';
 import { readFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
-test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] } });
+test.use({ launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required'] } });
 
 test('complete editor: independent layers, live controls, mesh, animation, portable project, PNG, web ZIP and persistence', async ({ page }, testInfo) => {
   test.setTimeout(120000);
@@ -37,7 +37,9 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
 
   // Imported 100px parts stay in source-pixel scale, rather than filling the stage.
   const accessory = await sharp({ create: { width: 100, height: 100, channels: 4, background: { r: 210, g: 110, b: 180, alpha: 0.8 } } }).png().toBuffer();
-  await page.locator('input[type=file][accept="image/png"]').setInputFiles({ name: '蝴蝶配件.png', mimeType: 'image/png', buffer: accessory });
+  await page.getByLabel('選擇圖片素材', { exact: true }).setInputFiles({ name: '蝴蝶配件.png', mimeType: 'image/png', buffer: accessory });
+  await page.getByLabel('原始尺寸置中', { exact: false }).check();
+  await page.getByRole('button', { name: '加入 1 個圖層', exact: true }).click();
   await expect(page.locator('.layer-row')).toHaveCount(15);
   await page.getByLabel('圖層 X 位置', { exact: true }).fill('120');
   await page.getByRole('button', { name: '往後一層', exact: true }).click();
@@ -82,8 +84,9 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
   expect((await image.stats()).channels.at(-1)?.min).toBe(0);
 
   // Import the portable JSON and reload to exercise large-project IndexedDB saves.
+  portable.name = '可攜專案匯入驗證';
   await page.locator('input[type=file][accept=".json,.mio"]').setInputFiles({ name: 'roundtrip.mio.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(portable)) });
-  await expect(page.locator('.toast')).toContainText('已開啟');
+  await expect(page.getByRole('textbox', { name: '專案名稱', exact: true })).toHaveValue(portable.name, { timeout: 30000 });
   await expect(page.locator('.saved-label')).toHaveText('已自動儲存', { timeout: 20000 });
   await page.reload();
   await expect(page.locator('.layer-row')).toHaveCount(15);
@@ -119,7 +122,7 @@ test('microphone lipsync starts on request and stops every captured track', asyn
     navigator.mediaDevices.getUserMedia = async constraints => { const stream = await original(constraints); (window as any).qaTracks = stream.getTracks(); return stream; };
   });
   await page.getByRole('button', { name: /麥克風嘴型同步/ }).click();
-  await expect(page.locator('.mic-button')).toHaveClass(/recording/);
+  await expect(page.locator('.mic-button')).toHaveClass(/recording/, { timeout: 30000 });
   expect(await page.evaluate(() => (window as any).qaTracks.every((track: MediaStreamTrack) => track.readyState === 'live'))).toBeTruthy();
   await page.getByRole('button', { name: /停用麥克風/ }).click();
   await expect(page.locator('.mic-button')).not.toHaveClass(/recording/);

@@ -38,10 +38,12 @@ export function createApp(options: ServerOptions = {}) {
   });
 
   app.use('/api', (_request, response) => response.status(404).json({ error: 'API endpoint not found.' }));
-  app.use(express.static(path.join(rootDirectory, 'public'), { dotfiles: 'deny' }));
   const distDirectory = path.join(rootDirectory, 'dist');
-  if (existsSync(path.join(distDirectory, 'index.html'))) {
-    app.use(express.static(distDirectory, { dotfiles: 'deny' }));
+  const built = existsSync(path.join(distDirectory, 'index.html'));
+  // Serve generated metadata and translated guides before source public files.
+  if (built) app.use(express.static(distDirectory, { dotfiles: 'deny' }));
+  app.use(express.static(path.join(rootDirectory, 'public'), { dotfiles: 'deny' }));
+  if (built) {
     app.use((request, response, next) => {
       if (request.method === 'GET' && request.accepts('html') && !path.extname(request.path)) {
         response.sendFile(path.join(distDirectory, 'index.html'));

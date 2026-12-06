@@ -1,0 +1,24 @@
+import {readFile,writeFile,mkdir,cp} from 'node:fs/promises';
+import path from 'node:path';
+const destination='docs/qa/enterprise';await mkdir(destination,{recursive:true});
+const readJson=async(file:string)=>JSON.parse(await readFile(file,'utf8'));
+const enterprise=await readJson('test-results/enterprise-report.json'),demo=await readJson('test-results/demo-report.json'),sdk=await readJson(`${destination}/npm-install.json`);
+const gather=(report:any):any[]=>{const visit=(s:any):any[]=>[...(s.specs??[]).map((spec:any)=>({title:spec.title,ok:spec.ok,results:spec.tests.flatMap((t:any)=>t.results.map((r:any)=>({status:r.status,duration:r.duration,errors:(r.errors??[]).map((e:any)=>e.message),attachments:r.attachments??[]})))})),...(s.suites??[]).flatMap(visit)];return report.suites.flatMap(visit);};
+const studio=await readJson('test-results/studio-report.json');
+const studioCases=gather(studio);
+let sdkRegression:any;try{sdkRegression=await readJson('test-results/sdk-regression-report.json');}catch{}
+const unitOutput=await readFile(`${destination}/unit-tests.txt`,'utf8').catch(()=>undefined);
+const cases=gather(enterprise),demoCases=gather(demo),images:{name:string,file:string}[]=[];
+for(const [group,items]of [['editor',cases],['demo',demoCases],['studio',studioCases]] as const){for(const [i,item]of items.entries())for(const result of item.results){if(result.status!=='passed')continue;for(const attachment of result.attachments){if(attachment.contentType!=='image/png'||!attachment.path)continue;const name=`${group}-${i+1}-${path.basename(attachment.path)}`;await cp(attachment.path,path.join(destination,name));images.push({name:item.title,file:name});}}}
+// Explicit screenshot paths made by tests are not Playwright attachments.
+const {glob}=await import('node:fs/promises');
+for await(const source of glob('test-results/{enterprise,demo,studio,sdk-regression}/**/*.png')){
+ if(/test-failed|playwright-artifacts/.test(source))continue;const name=source.split(path.sep).join('/').replace(/^test-results\//,'').replaceAll('/','--');if(images.some(v=>v.file===name))continue;await cp(source,path.join(destination,name));images.push({name:path.basename(source),file:name});
+}
+const report={checkedAt:new Date().toISOString(),environment:{node:process.version,browser:'Playwright Chromium',platform:process.platform},sdk,sdkRegression:sdkRegression?{stats:sdkRegression.stats,cases:gather(sdkRegression)}:undefined,unitTestOutput:unitOutput,regressions:{stats:studio.stats,cases:studioCases},editor:{stats:enterprise.stats,cases},demo:{stats:demo.stats,cases:demoCases},deployment:await readJson('dist-demo/seo-status.json'),limitations:['Local functional audits do not establish search ranking, indexing or AI citations.','English operation manual available; editor UI remains Traditional Chinese.','No built-in enterprise identity, RBAC, cloud collaboration or SLA.','Image import does not infer anatomical rigging or complete hidden artwork.'],screenshots:images};
+await writeFile(`${destination}/validation.json`,JSON.stringify(report,null,2)+'\n');
+const escaped=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+await writeFile(`${destination}/index.html`,`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mio Studio 強化驗收</title><style>body{font:16px/1.7 system-ui;margin:24px auto;padding:0 20px;max-width:1200px;color:#21324b;background:#f3f5f8}a{color:#205b9d}.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px}figure{margin:0;padding:12px;background:white;border:1px solid #d3dce8;border-radius:12px}img{width:100%;height:240px;object-fit:contain}figcaption{overflow-wrap:anywhere}li{margin:8px 0}</style><h1>Mio Studio 功能與操作驗收</h1><p>產生於 ${escaped(report.checkedAt)}。<a href="README.md">範圍、重現方式與限制</a> · <a href="validation.json">完整測試紀錄</a></p><p>工作台 ${enterprise.stats.expected} 通過／${enterprise.stats.unexpected} 失敗；Demo ${demo.stats.expected} 通過／${demo.stats.unexpected} 失敗；原有功能 ${studio.stats.expected} 通過／${studio.stats.unexpected} 失敗。npm tarball 安裝與型別驗證：${sdk.checks.typescriptConsumer?'通過':'未通過'}。</p><div class="gallery">${images.map(v=>`<figure><a href="${escaped(v.file)}"><img loading="lazy" src="${escaped(v.file)}" alt="${escaped(v.name)}"></a><figcaption>${escaped(v.name)}</figcaption></figure>`).join('')}</div></html>`);
+const failed=(result:any)=>result.errors?.length||result.stats.unexpected||result.stats.flaky||result.stats.skipped||!result.stats.expected;
+if([enterprise,demo,studio,...(sdkRegression?[sdkRegression]:[])].some(failed)||!Object.values(sdk.checks).every(value=>value===true))throw new Error('Audit is incomplete, failed, skipped or flaky; inspect validation.json');
+console.log(`Saved honest audit report and ${images.length} screenshots at ${destination}/index.html`);

@@ -16,7 +16,14 @@
     "check": "tsc --noEmit",
     "test": "node --import tsx --test src/core/*.test.ts server/*.test.ts",
     "build:runtime": "tsx scripts/build-runtime.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:sdk": "node --import tsx scripts/build-sdk.ts",
+    "pack:sdk": "npm run build:sdk && npm pack ./output/npm/package --pack-destination ./output/npm",
+    "audit:sdk": "node --import tsx scripts/audit-sdk.ts",
+    "test:enterprise": "playwright test --config playwright.enterprise.config.ts",
+    "verify": "npm run check && npm run audit:unit && npm run build && npm run build:demo && npm run audit:sdk && npm run test:enterprise && npm run test:e2e && npm run test:demo && npm run audit:report",
+    "audit:report": "node --import tsx scripts/report-enterprise.ts",
+    "audit:unit": "node --import tsx scripts/audit-unit.ts"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -42,5 +49,7 @@
     "sharp": "^0.35.5",
     "@playwright/test": "^1.55.0"
   },
-  "engines": { "node": ">=22.12.0" }
+  "engines": {
+    "node": ">=22.12.0"
+  }
 }

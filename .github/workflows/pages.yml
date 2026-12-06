@@ -27,17 +27,26 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - run: npm run audit:unit
       - run: npm run build
       - run: npm run build:demo
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
       - run: npx playwright install --with-deps chromium
+      - run: npm run audit:sdk
+      - run: npm run test:enterprise
+      - run: npm run test:e2e
       - run: npm run test:demo
+      - run: npm run audit:report
       - name: Save browser screenshots and failure traces
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: demo-browser-qa
-          path: test-results/
+          path: |
+            test-results/
+            docs/qa/enterprise/
+            output/npm/mio-2d-studio-*.tgz
           retention-days: 14
       - name: Upload verified static demo
         if: github.event_name != 'pull_request'

@@ -1,0 +1,29 @@
+.image-import-dialog { width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; border: 1px solid #dedbe9; border-radius: 18px; padding: 24px; color: #302d42; background: #fff; overflow: auto; box-shadow: 0 25px 100px #18112740; }
+.image-import-dialog::backdrop { background: #19132480; }
+.image-import-dialog > header { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.image-import-dialog h2 { margin: 8px 0 12px; font-size: 22px; }
+.image-import-dialog > p { font-size: 13px; line-height: 1.65; color: #686178; }
+.import-placement { display: grid; gap: 10px; margin: 18px 0; border: 1px solid #e7e3ef; padding: 14px; border-radius: 10px; }
+.import-placement legend { padding: 0 6px; font-size: 12px; font-weight: 650; }
+.import-placement label { display: flex; align-items: start; gap: 8px; cursor: pointer; }
+.import-placement input { margin-top: 3px; accent-color: #7760b4; }
+.import-placement strong, .import-placement small { display: block; font-size: 12px; line-height: 1.6; }
+.import-placement small { font-size: 11px; color: #716b7c; }
+.import-candidate-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.import-candidate-list li { display: flex; gap: 10px; align-items: center; border: 1px solid #e9e5ee; border-radius: 10px; padding: 8px; min-width: 0; }
+.import-order { font-variant-numeric: tabular-nums; color: #82758f; font-size: 12px; width: 20px; text-align: center; flex-shrink: 0; }
+.import-thumbnail { position: relative; width: 54px; max-height: 72px; overflow: hidden; flex-shrink: 0; background-color: #f2eff7; background-image: conic-gradient(#e6e2ed 25%, transparent 0 50%, #e6e2ed 0 75%, transparent 0); background-size: 10px 10px; display: grid; place-items: center; }
+.import-thumbnail img { position: absolute; max-width: none; object-fit: fill; }
+.import-file-info { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.import-file-info strong { font-size: 12px; overflow-wrap: anywhere; }
+.import-file-info > span { font-size: 11px; color: #776e85; }
+.import-file-error, .image-import-dialog .import-error { color: #9e3447; font-size: 11px; }
+.import-row-actions { display: flex; flex-wrap: wrap; justify-content: end; }
+.import-row-actions button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 5px; background: transparent; color: #675b7c; }
+.import-row-actions button:hover:not(:disabled) { background: #f0eaf8; }
+.import-row-actions button:disabled { opacity: .35; }
+.image-import-dialog .import-boundaries { background: #f6f3fa; padding: 12px; border-radius: 8px; font-size: 12px; }
+.image-import-dialog > footer { display: flex; justify-content: end; gap: 12px; margin-top: 18px; }
+.image-import-dialog > footer button { min-height: 40px; padding: 8px 16px; }
+.image-import-dialog button:focus-visible, .image-import-dialog input:focus-visible { outline: 2px solid #7553bd; outline-offset: 3px; }
+@media (max-width: 480px) { .image-import-dialog { padding: 16px; } .import-candidate-list li { gap: 6px; flex-wrap: wrap; } .import-row-actions { width: 100%; } .import-row-actions button { width: 44px; height: 44px; } .import-file-info { min-width: 120px; } .image-import-dialog > footer button { min-height: 44px; } }

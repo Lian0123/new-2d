@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-10-22T14:51:22.466Z",
+  "tarball": "output/npm/mio-2d-studio-1.1.0.tgz",
+  "package": "@mio-2d/studio",
+  "packedBytes": 40123035,
+  "checks": {
+    "tarballInstall": true,
+    "esmImport": true,
+    "typescriptConsumer": true,
+    "browserFixtureBundle": true
+  },
+  "registryPublished": false
+}

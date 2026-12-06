@@ -2,6 +2,24 @@
 
 使用 **Node.js + TypeScript + React** 製作的 2D 動漫角色工作台。預設角色是 GPT 生成的高品質透明 PNG，日本動漫風格，具有完整的前／中／後髮、衣料與袖子分層。
 
+## 工作台、手冊與品質驗收
+
+```sh
+npm install
+npm run dev
+```
+
+Node.js 22.12+；開啟終端顯示的 Vite 網址。`npm install` 安裝依賴，`npm run dev` 同時啟動編輯器、動作控制器和本機 ZIP 匯出 API。正式本機部署使用 `npm run build && npm start`。
+
+- **RWD 工作區**：320px 手機、平板、桌面保留圖層、動作、光影及時間軸操作；提供鍵盤跳轉、原生對話框焦點管理與減少動態效果偏好支援。
+- **多圖匯入**：圖層面板按「匯入多張圖片」，選擇 PNG／JPEG／WebP，預覽、調整前後順序、移除錯誤圖，選擇共用畫布／等比縮放／原始尺寸置中，再一次匯入。整批支援復原；匯入圖片不會自動生成骨架或補繪遮擋區。
+- **操作手冊**：工作台導覽列的「操作手冊」，或啟動後開啟 `/guide/`；English 版本在 `/guide/en/`。手冊包含安裝、準備素材、批次匯入、動畫、儲存、匯出與排錯。
+- **SEO／GEO**：公開頁提供無需 JavaScript 的產品摘要、雙語手冊、語意結構及結構化資料。建置時設定 `PUBLIC_SITE_URL` 為實際部署完整根網址，才會產生正確的 canonical、sitemap；這些改善可讀性與索引條件，不保證搜尋或 AI 引用排名。
+- **可安裝 npm 套件**：`npm run pack:sdk` 產生 `output/npm/mio-2d-studio-1.1.0.tgz`，可在其他專案 `npm install /完整路徑/該檔案.tgz`。提供 React 編輯器 `MioEditor`、純瀏覽器 `MotionController`、TypeScript 型別與角色素材。尚未公開發布到 npm registry。[SDK 整合手冊](docs/SDK.md)。
+- **可重現稽核**：`npx playwright install chromium` 後執行 `npm run verify`；涵蓋型別、單元、兩種建置、實際套件安裝、RWD、匯入、SDK 和公開 Demo。報告與限制見 [企業工具強化驗收](docs/qa/enterprise/README.md)。
+
+本版提升的是單機編輯工具的可用性與可整合性；登入、團隊權限、雲端多人協作、完整 UI 多語系及 SLA 仍未實作。
+
 ## GitHub Pages 互動 Demo
 
 線上 Demo：[https://lian0123.github.io/new-2d/](https://lian0123.github.io/new-2d/)。已於 2026-10-14 發布並通過實際線上載入、動畫與透明 PNG 下載驗證。
@@ -23,6 +41,7 @@ npm run preview:demo
 預設素材與網頁 base 為 `/new-2d/`；workflow 會依 repository 名稱設定。部署到帳號首頁或自訂網域時，建置時使用 `PAGES_BASE_PATH=/ npm run build:demo` 並相應修改 workflow 的 `PAGES_BASE_PATH`。參考 [Vite GitHub Pages 部署](https://vite.dev/guide/static-deploy.html#github-pages)與 [GitHub Pages 自訂工作流程](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 
 - [操作示意、截圖與驗證方式](docs/DEMO.md)
+- [SEO／GEO 部署設定與限制](docs/SEO.md)
 - 自動驗證：`npx playwright install chromium`，接著 `npm run build:demo && npm run test:demo`。測試使用建置後的靜態網站，無需先啟動工作台或 API。
 
 ![桌面 Demo 操作示意](docs/demo/desktop.png)
@@ -97,7 +116,7 @@ npm run test:e2e
 npm run build
 ```
 
-瀏覽器測試預設使用 `http://127.0.0.1:5174`；如有不同，可設定 `TEST_BASE_URL`。需先啟動工作台及安裝 Playwright Chromium。`node --import tsx scripts/smoke-export.ts` 會打包預設角色並測試獨立播放器，產出 `outputs/flower-web.zip`、截圖與 QA 報告。
+瀏覽器測試預設使用 `http://127.0.0.1:5174`；如有不同，可設定 `TEST_BASE_URL`。先安裝 Playwright Chromium；未指定外部網址時，測試會自行啟動工作台與 API。`node --import tsx scripts/smoke-export.ts` 會打包預設角色並測試獨立播放器，產出 `outputs/flower-web.zip`、截圖與 QA 報告。
 
 - [元件、參數與專案格式](docs/FORMAT.md)
 - [獨立圖層、衣料動態與網格](docs/LAYERS.md)
