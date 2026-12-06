@@ -1,0 +1,2753 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:v="urn:visual-ai-dev:1" id="FIG-03" viewBox="0 0 1480 9112" width="1480" height="9112" role="document" aria-labelledby="svg-title svg-desc" lang="zh-Hant">
+  <title id="svg-title">Mio Studio｜操作事件與資料契約</title>
+  <desc id="svg-desc">逐步比較批次匯入、角色編輯、播放、儲存及匯出前後的狀態。</desc>
+  <metadata>
+    <v:markdown revision="1.0" xml:space="preserve" digest="sha256:caf1ef9358313d75f85f0f9cba266f9c9878b1c9ea344d99e85d4c86961f2f5b"># FIG-03 操作事件與資料契約
+
+## SCR-IMPORT
+- name: 圖片匯入檢查
+- route: 工作台圖層區的「匯入多張圖片」 → 選檔 → 檢查對話框。
+- loading: 檢查檔案時入口停用。建立圖層時清單、選項、取消及確認停用。
+- ready: 可預覽、排序、移除及選擇放置方式，合法清單才可加入。
+- failure: 問題列或對話框顯示原因。可排除問題、取消或重新確認。
+
+## SCR-EXPORT
+- name: 匯出網頁
+- route: 工作台工具列「匯出網頁」開啟匯出對話框。
+- loading: 顯示「正在打包角色…」，下載與關閉控制暫時停用。
+- ready: 可下載網頁播放包或只下載專案 JSON。
+- failure: 錯誤通知出現，對話框仍開啟且可重試。
+
+## SCR-WEB
+- name: 獨立網頁播放器
+- route: 解壓 ZIP，整個目錄放在靜態 HTTP 網站，再開啟 index.html。
+- state: 以 runtime.js 載入 character.mio.json 及相對 assets。可動畫專案顯示播放控制，舊式插畫保留光影。
+
+## UI-IMPORT
+- name: 匯入對話框
+- screen: SCR-IMPORT
+- order: 清單由後往前排列
+- placement: 放置方式
+- cancel: 取消
+
+## UI-EXPORT
+- name: 網頁匯出對話框
+- screen: SCR-EXPORT
+- download: 下載網頁播放包
+- busy: 正在打包角色…
+- alternate: 只下載專案 JSON
+
+## OBJ-IMPORT
+- name: 匯入多張圖片
+- screen: SCR-STUDIO
+- initial: 可用
+- guard: 未處理另一批且匯入檢查未開啟。
+
+## OBJ-CANDIDATES
+- name: 待匯入圖片順序
+- screen: SCR-IMPORT
+- initial: 依選檔順序
+- guard: 可移除錯誤列、移動前後順序。共用畫布要求各圖尺寸與專案畫布相同。
+
+## OBJ-COMMIT
+- name: 加入圖層
+- screen: SCR-IMPORT
+- initial: 有錯誤、空清單或忙碌時停用
+- guard: 全批可解碼、放置有效、容量足夠，且轉換期間目前工作副本未變更。
+
+## OBJ-HISTORY
+- name: 復原
+- screen: SCR-STUDIO
+- initial: 沒有歷史時停用
+- guard: 可復原匯入、範例切換及其他可追蹤編輯。
+
+## OBJ-BIND
+- name: 網格綁定
+- screen: SCR-STUDIO
+- initial: 可編輯模式可用
+- guard: 選取工具下拖曳頂點，或用滑桿校正眼睛與嘴型遮罩。
+
+## OBJ-LIGHT
+- name: 光影
+- screen: SCR-STUDIO
+- initial: 可用
+- guard: 調整強度、方向、曝光、色溫、陰影與高光，即時同步至畫布。
+
+## OBJ-TRACK
+- name: 動畫預設
+- screen: SCR-STUDIO
+- initial: 自訂動畫
+- guard: 具時間軸的專案可套用預設、播放、暫停、跳轉與編輯關鍵影格。
+
+## OBJ-SAVE
+- name: 儲存專案
+- screen: SCR-STUDIO
+- initial: 可用
+- guard: 必須可以取得所有素材。JSON 另可透過開啟專案進行重匯入。
+
+## OBJ-PNG
+- name: 匯出 PNG
+- screen: SCR-STUDIO
+- initial: 工具列顯示
+- guard: 使用目前可渲染影格產生透明背景 PNG。Demo 的下載在 ready 才可用。
+
+## OBJ-ZIP
+- name: 下載網頁播放包
+- screen: SCR-EXPORT
+- initial: 閒置時可用
+- guard: 待 API 回應時停用。嵌入端未配置匯出端點時顯示提示。
+
+## OBJ-WEBPLAY
+- name: 獨立角色播放
+- screen: SCR-WEB
+- initial: 讀取匯出專案
+- guard: 檔案與 assets 位於同一部署目錄。
+
+## OBJ-MIC
+- name: 麥克風嘴型同步
+- screen: SCR-STUDIO
+- initial: 未啟用
+- guard: localhost 或 HTTPS、瀏覽器支援音訊且使用者授權。等待授權時停用重複點擊。
+
+## ACT-READ
+- name: 驗證選入圖片
+- actor: 編輯者 → 瀏覽器
+- trigger: 檔案選擇器傳回 File[]
+- input: 靜態 PNG／JPEG／WebP，最多 20 張，每張 ≤10 MiB，合計 ≤30 MiB。
+- limit: 每張 ≤4096×4096，整批解碼 ≤40 MP。檢查內容標頭與實際解碼。
+- response: 全批大小超限顯示通知；單張讀取錯誤在檢查清單顯示。重選檔案可重新檢查。
+
+## ACT-REVIEW
+- name: 預覽、排序與放置
+- actor: 編輯者 → ImageImportDialog
+- trigger: 選檔完成並開啟檢查
+- input: 共用畫布、等比縮放至畫布、原始尺寸置中。清單最後一張在最前方。
+- response: 不合條件停用確認。可更換放置方式、移除錯誤列或取消後重選。
+- repeat: 重新排序只改檢查清單。取消時工作副本保持原值。
+
+## ACT-COMMIT
+- name: 整批提交圖層
+- actor: 編輯者 → App
+- trigger: 按「加入 N 個圖層」
+- input: 合法候選、放置規則、目前畫布和一份工作副本快照。
+- response: 正規化為 PNG，再新增 custom 圖層；確認期間專案改變、容量或轉換失敗時保留工作副本。
+- repeat: 忙碌時禁止再提交。成功後關閉對話框，整批僅記一次復原。
+
+## ACT-EDIT
+- name: 修改角色、網格與光影
+- trigger: 切換範例、選取圖層、拖曳滑桿或網格
+- recipient: App 更新 Project；CharacterPlayer 重新使用圖層與參數。
+- response: 鎖定圖層限制屬性操作。滑桿調整會暫停動畫。範例切換可復原。
+
+## ACT-ANIMATE
+- name: 播放、跳轉與寫入影格
+- trigger: 選動畫預設、按播放、點時間尺或參數旁菱形
+- recipient: App 與 CharacterPlayer。預設套用軌道並從 0 秒播放；點時間尺暫停並跳轉。
+- response: 新增影格取目前參數值與秒數，鄰近影格可被替換。可雙擊刪除影格。
+- time: 播放位置以秒計，範圍 0 到 duration。逐格使用專案 timeline.fps。
+
+## ACT-MIC
+- name: 本機音量對嘴
+- trigger: 啟用／停用麥克風
+- recipient: 瀏覽器 getUserMedia 與 AudioContext
+- response: 授權後暫停播放，用即時音量控制嘴型。拒絕或不支援時顯示通知，可再試。音訊留在瀏覽器。
+- repeat: 停止時釋放麥克風軌道。重複啟用在等待授權時受阻。
+
+## ACT-JSON
+- name: 保存與重新開啟 JSON
+- trigger: 儲存專案／開啟專案
+- recipient: App 驗證 version 1 的 Project。
+- response: 儲存時內嵌圖片並下載。重匯入超過 60 MiB、JSON 或結構無效時提示，保留目前專案。
+- repeat: 仍可重新選檔或於素材恢復後再下載。
+
+## ACT-PNG
+- name: 擷取目前影格
+- trigger: 工作台匯出 PNG 或 Demo 下載透明 PNG
+- recipient: CharacterPlayer.capture
+- response: 下載含 alpha 的 PNG。擷取失敗顯示通知，可待素材就緒再試。
+- repeat: Demo 產生 PNG 時停用下載鍵。工作台 PNG 匯出不需 API。
+
+## API-ZIP
+- name: 網頁播放包 HTTP 契約
+- version: 專案資料格式 v1。HTTP 路徑本身未以版號分段。
+- request: POST /api/export · application/json · {project: Project} · 請求 ≤48 MiB。
+- access: 本機 Node 預設綁定 127.0.0.1:4311；未實作登入。CORS 預設接受 localhost／127.0.0.1 來源。
+- success: 200 application/zip，附 Content-Disposition。完整 ZIP 生成後才回應。
+- errors: 400 請求或素材無效、413 JSON 超過上限、500 建包失敗。錯誤本文為 {error: string}。
+- recovery: 失敗時解除忙碌，維持工作副本與對話框；修正資料或啟動服務後重新下載。
+- health: GET /api/health → 200 {ok:true, app:"mio-2d", version:1}。未定義 API 路徑 → 404。
+
+## DATA-PROJECT
+- name: Project v1 與本機儲存
+- schema: Project 含 id、name、canvas、assets、parameters、lighting、rig、layers、timeline、settings。
+- layout: 畫布寬高 64–8192；Layer 與 Track 各最多 100 個，ID 各自唯一。mesh、poseRig 等欄位可省略。
+- source: 完整型別、可選欄位與參數值域見 docs/FORMAT.md 及 src/core/model.ts。
+- storage: IndexedDB mio-studio v1 → workspace，鍵 project。一次 readwrite 交易保存整份 Project。
+- fallback: 約 700 ms 寫入防抖。小於 150 萬字元的序列化 JSON 另存 localStorage。較大專案以 IndexedDB 為主。
+- failure: 儲存未完成或失敗時保留目前編輯內容。小型備用資料與可攜 JSON 可協助復原。
+
+## DATA-ZIP
+- name: 網頁 ZIP 內容與容量
+- files: index.html、runtime.js、character.mio.json、README.md、assets/*.png。
+- assets: 內嵌 PNG 或 public/assets 內的合法檔案。每張 ≤12 MiB、素材合計 ≤32 MiB，ZIP ≤48 MiB。
+- output: 依 PNG 摘要去重，重寫成相對 assets 路徑；解壓後需保留整個目錄。
+
+## STEP-D01
+- name: 選擇多張圖片
+- actor: 編輯者
+- trigger: 在圖層區按「匯入多張圖片」並選檔
+- before: 工作台｜圖層區
+- after: 匯入檢查｜候選清單
+- observe: 核對檔名、預覽與放置方式
+- result: 完成初步檢查後開啟候選清單。
+- state: 原工作副本尚未變更
+- rule: ACT-READ
+- object: OBJ-IMPORT
+- nexta: 開啟候選清單 D02
+- nextb: 取消或整批超限，重新選檔 D01
+
+## STEP-D02
+- name: 檢查順序與放置
+- actor: 編輯者
+- trigger: 預覽並選放置方式，必要時調整順序
+- before: 匯入檢查｜檔案預覽
+- after: 匯入檢查｜確認放置與順序
+- observe: 核對最上層及確認鍵是否可用
+- result: 共用畫布需同尺寸，等比與原始尺寸皆置中。
+- state: 有效清單可提交。此例需先排除錯誤。
+- rule: ACT-REVIEW
+- object: OBJ-CANDIDATES
+- nexta: 全批可提交 D04
+- nextb: 有檔案錯誤或尺寸不符 D03
+
+## STEP-D03
+- name: 排除匯入錯誤
+- actor: 編輯者
+- trigger: 移除錯誤列或調整放置方式
+- before: 匯入檢查｜確認停用
+- after: 匯入檢查｜移除錯誤後
+- observe: 警示消失，合法清單重新可提交
+- result: 若清單清空，可取消並重選。
+- state: 仍保留原工作副本
+- rule: SCR-IMPORT
+- object: OBJ-COMMIT
+- nexta: 排除問題，重新檢查 D02
+- nextb: 取消並重選檔案 D01
+
+## STEP-D04
+- name: 提交整批圖層
+- actor: 編輯者／瀏覽器
+- trigger: 按加入圖層，等待 PNG 轉換
+- before: 匯入檢查｜正在建立圖層
+- after: 工作台｜新增圖層已出現
+- observe: 成功時回工作台，焦點所指為最後一張
+- result: 成功一次新增。失敗顯示原因且維持原圖層。
+- state: 整批只建立一次復原紀錄
+- rule: ACT-COMMIT
+- object: OBJ-COMMIT
+- nexta: 成功並檢查復原 D05
+- nextb: 轉換失敗，修改清單或重試 D02
+
+## STEP-D05
+- name: 復原整批匯入
+- actor: 編輯者
+- trigger: 按復原或使用 Ctrl／⌘ Z
+- before: 工作台｜配件圖層已加入
+- after: 工作台｜原圖層順序
+- observe: 配件一併移除，原圖層仍在
+- result: 整批回到匯入前，可重做。
+- state: 工作副本還原
+- rule: REQ-LAYERS
+- object: OBJ-HISTORY
+- nexta: 繼續編輯角色 P01
+- nextb: 儲存或匯出 P04
+
+## STEP-P01
+- name: 編輯角色、網格與光影
+- actor: 編輯者
+- trigger: 選取圖層、調整綁定或切換光影
+- before: 工作台｜角色製作
+- after: 工作台｜選取網格頂點
+- observe: 畫布即時反映控制值
+- result: 可切換角色範例並用復原回到原專案。
+- state: 目前專案可繼續編輯
+- rule: ACT-EDIT
+- object: OBJ-BIND
+- nexta: 編輯時間軸 P02
+- nextb: 以麥克風控制嘴型 P03
+- nextc: 儲存或匯出 P04
+
+## STEP-P02
+- name: 套用動畫與新增關鍵影格
+- actor: 編輯者
+- trigger: 選預設，暫停後跳轉並按參數旁菱形
+- before: 工作台｜自訂動畫
+- after: 工作台｜時間軸含關鍵影格
+- observe: 核對影格位置、參數軌道與播放時間
+- result: 新影格寫入目前參數。雙擊影格可移除。
+- state: 時間軸與工作副本更新
+- rule: ACT-ANIMATE
+- object: OBJ-TRACK
+- nexta: 調整其他角色控制 P01
+- nextb: 進入儲存或匯出 P04
+
+## STEP-P03
+- name: 啟用麥克風嘴型同步
+- actor: 編輯者
+- trigger: 按麥克風按鈕並授權
+- before: 工作台｜麥克風尚未啟用
+- after: 工作台｜音量即時驅動嘴型
+- observe: 拒絕時會提示並解除等待
+- result: 播放暫停。停用時釋放音訊資源。
+- state: 音訊只在瀏覽器處理
+- rule: ACT-MIC
+- object: OBJ-MIC
+- nexta: 拒絕後檢查權限再試 P03
+- nextb: 停用麥克風後繼續編輯 P01
+
+## STEP-P04
+- name: 儲存與重新開啟可攜專案
+- actor: 編輯者
+- trigger: 按儲存專案，或選取現有專案檔
+- before: 工作台｜目前工作副本
+- after: 工作台｜可攜專案已下載
+- observe: 核對下載副檔名，或開啟時的成功通知
+- result: 下載檔內嵌素材。無效檔提示且保留工作副本。
+- state: 自動儲存與可攜下載分別執行
+- rule: ACT-JSON
+- object: OBJ-SAVE
+- nexta: 下載 PNG P05
+- nextb: 開啟網頁匯出 P06
+- nextc: 重新選檔或再次儲存 P04
+
+## STEP-P05
+- name: 下載透明 PNG
+- actor: 編輯者
+- trigger: 按畫布工具列的匯出 PNG
+- before: 工作台｜已載入影格
+- after: 工作台｜PNG 下載通知
+- observe: 核對下載圖檔的 alpha 與當前姿勢
+- result: 擷取失敗提示檢查素材。
+- state: 由播放器擷取目前影格
+- rule: ACT-PNG
+- object: OBJ-PNG
+- nexta: 素材恢復後重新擷取 P05
+- nextb: 需要播放器與素材包 P06
+
+## STEP-P06
+- name: 送出網頁 ZIP 請求
+- actor: 編輯者
+- trigger: 開啟匯出網頁，按下載網頁播放包
+- before: 匯出網頁｜下載可用
+- after: 匯出網頁｜正在打包角色
+- observe: 打包期間關閉與下載皆停用
+- result: 有端點才送出當前工作副本。
+- state: 等待 Node API 回應
+- rule: API-ZIP
+- object: OBJ-ZIP
+- nexta: 收到 ZIP P07
+- nextb: 無端點、連線或建包失敗 P08
+
+## STEP-P07
+- name: 下載並開啟網頁播放包
+- actor: 編輯者
+- trigger: 收到 ZIP，解壓並部署至靜態網站
+- before: 工作台｜ZIP 已下載
+- after: 獨立網頁播放器｜角色就緒
+- observe: 靜態頁載入同包的 JSON、JS 與 PNG
+- result: 依相對路徑載入隨包素材與播放器。
+- state: 可在靜態 HTTP 網站播放
+- rule: SCR-WEB
+- object: OBJ-WEBPLAY
+- end: 成功交付並播放網頁包。保留解壓後的整個目錄。
+
+## STEP-P08
+- name: 網頁 ZIP 失敗後重試
+- actor: 編輯者
+- trigger: 匯出請求失敗或沒有配置端點
+- before: 匯出網頁｜等待回應
+- after: 匯出網頁｜錯誤與下載入口
+- observe: 工作副本保留，下載再次可用
+- result: 修正素材、端點或服務後可重新下載。
+- state: 仍可只下載專案 JSON
+- rule: SCR-EXPORT
+- object: OBJ-ZIP
+- nexta: 恢復服務或修正後再試 P06
+- nextb: 只下載專案 JSON P04
+</v:markdown>
+  </metadata>
+  <defs>
+    <style>
+text{font-family:'PingFang TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;fill:#23203b}
+.meta{font-weight:700;font-size:13px;letter-spacing:1px;fill:#66518e}
+.display{font-weight:750;font-size:48px}.sub{font-size:19px;fill:#524a66}
+.section{font-size:27px;font-weight:740}.id{font-family:ui-monospace,monospace;font-size:13px;font-weight:700;fill:#60488b}
+.head{font-size:24px;font-weight:730}.body{font-size:16px}.caption{font-size:13px;font-weight:700;fill:#625875}
+.small{font-size:14px}.link{font-size:14px;font-weight:680;fill:#493279;text-decoration:underline}
+.linkid{font-family:ui-monospace,monospace;font-size:11px;fill:#493279}
+.ui{font-size:14px;fill:#f5edfc}.uis{font-size:12px;fill:#ebe1f8}.uit{font-weight:700;font-size:16px;fill:#fff8ff}
+.uidim{font-size:12px;fill:#b9afc6}.muted{fill:#696079}.uil{font-size:13px;fill:#30233e}
+.panel{fill:#fff;stroke:#d8d2e4}.chip{fill:#f3effa;stroke:#d7cce8}
+.appframe{fill:#292435;stroke:#514763}.appbar{fill:#382f47}
+.surface{fill:#382e47;stroke:#665778}.canvas{fill:#211d2c;stroke:#665778}
+.enabled{fill:#5d4586;stroke:#bb9ddf}.disabled{fill:#3d3747;stroke:#a49bb4;stroke-dasharray:5 4}
+.notice{fill:#f7effa;stroke:#9981b4}.alert{fill:#fbe9e6;stroke:#b17278}
+.flow,.window,.jump{fill:none;stroke:#494055;stroke-width:2}
+.flow{marker-end:url(#arrow-flow)}.window{stroke-dasharray:11 7;marker-end:url(#arrow-window)}
+.jump{stroke-dasharray:1 6;stroke-linecap:round;marker-end:url(#arrow-jump)}
+.focusring{fill:none;stroke:#f1c273;stroke-width:1.8}.focusdot{fill:#f1c273;stroke:#34274e;stroke-width:1}
+:target&gt;rect:first-of-type{stroke:#7e56af;stroke-width:2.8}
+a:hover .chip,a:focus .chip{fill:#e7daf6;stroke:#6c4f96}
+</style>
+    <marker id="arrow-flow" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L9 4.5 0 9Z" fill="#494055" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-window" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1l4 3.5L0 8m4-7l4 3.5L4 8" fill="none" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-jump" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 4.5L4.5 0 9 4.5 4.5 9Z" fill="#f8f5fc" stroke="#494055" stroke-width="1" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="9112" rx="0" fill="#f7f4fa" />
+  <rect x="0" y="0" width="1480" height="153" rx="0" fill="#eee6f7" />
+  <rect x="0" y="0" width="11" height="153" rx="0" fill="#6e4d98" />
+  <text x="50" y="36" class="meta">MIO STUDIO     /     FIG-03</text>
+  <text x="50" y="94" class="display">操作事件與資料契約</text>
+  <text x="50" y="129" class="sub">逐步比較批次匯入、角色編輯、播放、儲存及匯出前後的狀態。</text>
+  <text x="1430" y="35" class="meta" text-anchor="end">VADE 1   ·   2026-12-07</text>
+  <text x="50" y="197" class="section">匯入事件與畫面切換</text>
+  <path d="M50 212h1380" stroke="#d9d2e7" fill="none" />
+  <rect x="50.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="65.0" y="253" class="id">ACT-READ</text>
+  <text x="65.0" y="278" class="head">驗證選入圖片</text>
+  <rect x="573.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="588.0" y="253" class="id">SCR-IMPORT</text>
+  <text x="588.0" y="278" class="head">圖片匯入檢查</text>
+  <g data-kind="window" data-from="ACT-READ" data-to="SCR-IMPORT" data-when="候選清單就緒">
+    <path d="M390.0 272H565.0" class="window" />
+    <text x="477.5" y="262" class="caption" text-anchor="middle">候選清單就緒</text>
+  </g>
+  <rect x="1096.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="1111.0" y="253" class="id">ACT-COMMIT</text>
+  <text x="1111.0" y="278" class="head">整批提交圖層</text>
+  <g data-kind="flow" data-from="SCR-IMPORT" data-to="ACT-COMMIT" data-when="確認加入">
+    <path d="M913.0 272H1088.0" class="flow" />
+    <text x="1000.5" y="262" class="caption" text-anchor="middle">確認加入</text>
+  </g>
+  <a href="01-index.svg#STEP-L01" data-kind="jump" data-from="ACT-READ" data-to="STEP-L01">
+    <rect x="50.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 327h19" class="jump" />
+    <text x="90.0" y="332" class="link">回專案索引</text>
+    <text x="492.0" y="332" class="linkid" text-anchor="end">FIG-01#STEP-L01</text>
+  </a>
+  <a href="02-init.svg#STEP-I02" data-kind="jump" data-from="ACT-READ" data-to="STEP-I02">
+    <rect x="514.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 327h19" class="jump" />
+    <text x="554.0" y="332" class="link">工作台就緒</text>
+    <text x="956.0" y="332" class="linkid" text-anchor="end">FIG-02#STEP-I02</text>
+  </a>
+  <a href="#STEP-D01" data-kind="jump" data-from="ACT-READ" data-to="STEP-D01">
+    <rect x="978.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 327h19" class="jump" />
+    <text x="1018.0" y="332" class="link">多圖匯入</text>
+    <text x="1420.0" y="332" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+  </a>
+  <a href="#STEP-P01" data-kind="jump" data-from="ACT-READ" data-to="STEP-P01">
+    <rect x="50.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 365h19" class="jump" />
+    <text x="90.0" y="370" class="link">角色編輯</text>
+    <text x="492.0" y="370" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+  </a>
+  <a href="#STEP-P02" data-kind="jump" data-from="ACT-READ" data-to="STEP-P02">
+    <rect x="514.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 365h19" class="jump" />
+    <text x="554.0" y="370" class="link">時間軸</text>
+    <text x="956.0" y="370" class="linkid" text-anchor="end">FIG-03#STEP-P02</text>
+  </a>
+  <a href="#STEP-P03" data-kind="jump" data-from="ACT-READ" data-to="STEP-P03">
+    <rect x="978.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 365h19" class="jump" />
+    <text x="1018.0" y="370" class="link">麥克風</text>
+    <text x="1420.0" y="370" class="linkid" text-anchor="end">FIG-03#STEP-P03</text>
+  </a>
+  <a href="#STEP-P04" data-kind="jump" data-from="ACT-READ" data-to="STEP-P04">
+    <rect x="50.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 403h19" class="jump" />
+    <text x="90.0" y="408" class="link">可攜 JSON</text>
+    <text x="492.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+  </a>
+  <a href="#STEP-P05" data-kind="jump" data-from="ACT-READ" data-to="STEP-P05">
+    <rect x="514.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 403h19" class="jump" />
+    <text x="554.0" y="408" class="link">透明 PNG</text>
+    <text x="956.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-P05</text>
+  </a>
+  <a href="#STEP-P06" data-kind="jump" data-from="ACT-READ" data-to="STEP-P06">
+    <rect x="978.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 403h19" class="jump" />
+    <text x="1018.0" y="408" class="link">網頁 ZIP</text>
+    <text x="1420.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-P06</text>
+  </a>
+  <a href="#API-ZIP" data-kind="jump" data-from="ACT-READ" data-to="API-ZIP">
+    <rect x="50.0" y="426" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 441h19" class="jump" />
+    <text x="90.0" y="446" class="link">HTTP 契約</text>
+    <text x="492.0" y="446" class="linkid" text-anchor="end">FIG-03#API-ZIP</text>
+  </a>
+  <a href="#DATA-PROJECT" data-kind="jump" data-from="ACT-READ" data-to="DATA-PROJECT">
+    <rect x="514.0" y="426" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 441h19" class="jump" />
+    <text x="554.0" y="446" class="link">專案與本機儲存</text>
+    <text x="956.0" y="446" class="linkid" text-anchor="end">FIG-03#DATA-PROJECT</text>
+  </a>
+  <a href="#DATA-ZIP" data-kind="jump" data-from="ACT-READ" data-to="DATA-ZIP">
+    <rect x="978.0" y="426" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 441h19" class="jump" />
+    <text x="1018.0" y="446" class="link">ZIP 結構</text>
+    <text x="1420.0" y="446" class="linkid" text-anchor="end">FIG-03#DATA-ZIP</text>
+  </a>
+  <g id="STEP-D01" data-walk="D01">
+    <rect x="50" y="480" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="510" class="id">STEP-D01</text>
+    <text x="188" y="511" class="head" data-field="name">選擇多張圖片</text>
+    <path d="M72 531h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-IMPORT">
+      <text x="72" y="557" class="meta">操作前</text>
+      <text x="72" y="583" class="small" data-field="before">工作台｜圖層區</text>
+      <g transform="translate(72 596)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-IMPORT">
+          <circle cx="101" cy="72" r="10" class="focusring" />
+          <circle cx="101" cy="72" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="823" class="id">SCR-STUDIO  ·  ◎ OBJ-IMPORT</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-IMPORT" data-focus="OBJ-CANDIDATES">
+      <text x="524" y="557" class="meta">操作後</text>
+      <text x="524" y="583" class="small" data-field="after">匯入檢查｜候選清單</text>
+      <g transform="translate(524 596)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="126" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="130" width="20" height="20" rx="3" fill="#a57180" />
+        <text x="62" y="144" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">damaged.webp</text>
+        <text x="225" y="144" class="uis">圖片無法讀取</text>
+        <text x="407" y="144" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">有錯誤檔案｜確認停用</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="enabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="disabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="disabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">加入 3 個圖層</text>
+        </g>
+        <g data-focus-marker="OBJ-CANDIDATES">
+          <circle cx="207" cy="140" r="10" class="focusring" />
+          <circle cx="207" cy="140" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="823" class="id">SCR-IMPORT  ·  ◎ OBJ-CANDIDATES</text>
+    </g>
+    <path d="M512 662l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="562" class="caption">執行者</text>
+    <text x="1041" y="562" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="586" class="caption">觸發</text>
+    <text x="1041" y="586" class="small" data-field="trigger">在圖層區按「匯入多張圖片」並選檔</text>
+    <text x="980" y="610" class="caption">觀察</text>
+    <text x="1041" y="610" class="small" data-field="observe">核對檔名、預覽與放置方式</text>
+    <text x="980" y="634" class="caption">結果</text>
+    <text x="1041" y="634" class="small" data-field="result">完成初步檢查後開啟候選清單。</text>
+    <text x="980" y="658" class="caption">操作後</text>
+    <text x="1041" y="658" class="small" data-field="state">原工作副本尚未變更</text>
+    <text x="980" y="682" class="caption">規則</text>
+    <a href="#ACT-READ" data-rule-ref="ACT-READ">
+      <text x="1041" y="682" class="link" data-field="rule">ACT-READ</text>
+    </a>
+    <text x="980" y="705" class="caption">物件</text>
+    <a href="#OBJ-IMPORT" data-rule-ref="OBJ-IMPORT">
+      <text x="1041" y="705" class="link" data-field="object">OBJ-IMPORT</text>
+    </a>
+    <a href="#STEP-D02" data-kind="jump" data-from="STEP-D01" data-to="STEP-D02" data-step-next="D02">
+      <rect x="980" y="751" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 766h19" class="jump" />
+      <text x="1020" y="771" class="link" data-field="nexta">開啟候選清單 D02</text>
+      <text x="1398" y="771" class="linkid" text-anchor="end">FIG-03#STEP-D02</text>
+    </a>
+    <a href="#STEP-D01" data-kind="jump" data-from="STEP-D01" data-to="STEP-D01" data-step-next="D01">
+      <rect x="980" y="786" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 801h19" class="jump" />
+      <text x="1020" y="806" class="link" data-field="nextb">取消或整批超限，重新選檔 D01</text>
+      <text x="1398" y="806" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+    </a>
+  </g>
+  <g id="STEP-D02" data-walk="D02">
+    <rect x="50" y="863" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="893" class="id">STEP-D02</text>
+    <text x="188" y="894" class="head" data-field="name">檢查順序與放置</text>
+    <path d="M72 914h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-IMPORT" data-focus="OBJ-CANDIDATES">
+      <text x="72" y="940" class="meta">操作前</text>
+      <text x="72" y="966" class="small" data-field="before">匯入檢查｜檔案預覽</text>
+      <g transform="translate(72 979)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="126" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="130" width="20" height="20" rx="3" fill="#a57180" />
+        <text x="62" y="144" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">damaged.webp</text>
+        <text x="225" y="144" class="uis">圖片無法讀取</text>
+        <text x="407" y="144" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">有錯誤檔案｜確認停用</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="enabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="disabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="disabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">加入 3 個圖層</text>
+        </g>
+        <g data-focus-marker="OBJ-CANDIDATES">
+          <circle cx="207" cy="140" r="10" class="focusring" />
+          <circle cx="207" cy="140" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1206" class="id">SCR-IMPORT  ·  ◎ OBJ-CANDIDATES</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-IMPORT" data-focus="OBJ-COMMIT">
+      <text x="524" y="940" class="meta">操作後</text>
+      <text x="524" y="966" class="small" data-field="after">匯入檢查｜確認放置與順序</text>
+      <g transform="translate(524 979)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="126" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="130" width="20" height="20" rx="3" fill="#a57180" />
+        <text x="62" y="144" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">damaged.webp</text>
+        <text x="225" y="144" class="uis">圖片無法讀取</text>
+        <text x="407" y="144" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">有錯誤檔案｜確認停用</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="enabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="disabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="disabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">加入 3 個圖層</text>
+        </g>
+        <g data-focus-marker="OBJ-COMMIT">
+          <circle cx="414" cy="187" r="10" class="focusring" />
+          <circle cx="414" cy="187" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1206" class="id">SCR-IMPORT  ·  ◎ OBJ-COMMIT</text>
+    </g>
+    <path d="M512 1045l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="945" class="caption">執行者</text>
+    <text x="1041" y="945" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="969" class="caption">觸發</text>
+    <text x="1041" y="969" class="small" data-field="trigger">預覽並選放置方式，必要時調整順序</text>
+    <text x="980" y="993" class="caption">觀察</text>
+    <text x="1041" y="993" class="small" data-field="observe">核對最上層及確認鍵是否可用</text>
+    <text x="980" y="1017" class="caption">結果</text>
+    <text x="1041" y="1017" class="small" data-field="result">共用畫布需同尺寸，等比與原始尺寸皆置中。</text>
+    <text x="980" y="1041" class="caption">操作後</text>
+    <text x="1041" y="1041" class="small" data-field="state">有效清單可提交。此例需先排除錯誤。</text>
+    <text x="980" y="1065" class="caption">規則</text>
+    <a href="#ACT-REVIEW" data-rule-ref="ACT-REVIEW">
+      <text x="1041" y="1065" class="link" data-field="rule">ACT-REVIEW</text>
+    </a>
+    <text x="980" y="1088" class="caption">物件</text>
+    <a href="#OBJ-CANDIDATES" data-rule-ref="OBJ-CANDIDATES">
+      <text x="1041" y="1088" class="link" data-field="object">OBJ-CANDIDATES</text>
+    </a>
+    <a href="#STEP-D04" data-kind="jump" data-from="STEP-D02" data-to="STEP-D04" data-step-next="D04">
+      <rect x="980" y="1134" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1149h19" class="jump" />
+      <text x="1020" y="1154" class="link" data-field="nexta">全批可提交 D04</text>
+      <text x="1398" y="1154" class="linkid" text-anchor="end">FIG-03#STEP-D04</text>
+    </a>
+    <a href="#STEP-D03" data-kind="jump" data-from="STEP-D02" data-to="STEP-D03" data-step-next="D03">
+      <rect x="980" y="1169" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1184h19" class="jump" />
+      <text x="1020" y="1189" class="link" data-field="nextb">有檔案錯誤或尺寸不符 D03</text>
+      <text x="1398" y="1189" class="linkid" text-anchor="end">FIG-03#STEP-D03</text>
+    </a>
+  </g>
+  <g id="STEP-D03" data-walk="D03">
+    <rect x="50" y="1246" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="1276" class="id">STEP-D03</text>
+    <text x="188" y="1277" class="head" data-field="name">排除匯入錯誤</text>
+    <path d="M72 1297h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-IMPORT" data-focus="OBJ-CANDIDATES">
+      <text x="72" y="1323" class="meta">操作前</text>
+      <text x="72" y="1349" class="small" data-field="before">匯入檢查｜確認停用</text>
+      <g transform="translate(72 1362)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="126" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="130" width="20" height="20" rx="3" fill="#a57180" />
+        <text x="62" y="144" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">damaged.webp</text>
+        <text x="225" y="144" class="uis">圖片無法讀取</text>
+        <text x="407" y="144" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">有錯誤檔案｜確認停用</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="enabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="disabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="disabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">加入 3 個圖層</text>
+        </g>
+        <g data-focus-marker="OBJ-CANDIDATES">
+          <circle cx="207" cy="140" r="10" class="focusring" />
+          <circle cx="207" cy="140" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1589" class="id">SCR-IMPORT  ·  ◎ OBJ-CANDIDATES</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-IMPORT" data-focus="OBJ-COMMIT">
+      <text x="524" y="1323" class="meta">操作後</text>
+      <text x="524" y="1349" class="small" data-field="after">匯入檢查｜移除錯誤後</text>
+      <g transform="translate(524 1362)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uis" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">2 張 · 獨立圖片圖層</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="enabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="enabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="enabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">加入 2 個圖層</text>
+        </g>
+        <g data-focus-marker="OBJ-COMMIT">
+          <circle cx="414" cy="187" r="10" class="focusring" />
+          <circle cx="414" cy="187" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1589" class="id">SCR-IMPORT  ·  ◎ OBJ-COMMIT</text>
+    </g>
+    <path d="M512 1428l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="1328" class="caption">執行者</text>
+    <text x="1041" y="1328" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="1352" class="caption">觸發</text>
+    <text x="1041" y="1352" class="small" data-field="trigger">移除錯誤列或調整放置方式</text>
+    <text x="980" y="1376" class="caption">觀察</text>
+    <text x="1041" y="1376" class="small" data-field="observe">警示消失，合法清單重新可提交</text>
+    <text x="980" y="1400" class="caption">結果</text>
+    <text x="1041" y="1400" class="small" data-field="result">若清單清空，可取消並重選。</text>
+    <text x="980" y="1424" class="caption">操作後</text>
+    <text x="1041" y="1424" class="small" data-field="state">仍保留原工作副本</text>
+    <text x="980" y="1448" class="caption">規則</text>
+    <a href="#SCR-IMPORT" data-rule-ref="SCR-IMPORT">
+      <text x="1041" y="1448" class="link" data-field="rule">SCR-IMPORT</text>
+    </a>
+    <text x="980" y="1471" class="caption">物件</text>
+    <a href="#OBJ-COMMIT" data-rule-ref="OBJ-COMMIT">
+      <text x="1041" y="1471" class="link" data-field="object">OBJ-COMMIT</text>
+    </a>
+    <a href="#STEP-D02" data-kind="jump" data-from="STEP-D03" data-to="STEP-D02" data-step-next="D02">
+      <rect x="980" y="1517" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1532h19" class="jump" />
+      <text x="1020" y="1537" class="link" data-field="nexta">排除問題，重新檢查 D02</text>
+      <text x="1398" y="1537" class="linkid" text-anchor="end">FIG-03#STEP-D02</text>
+    </a>
+    <a href="#STEP-D01" data-kind="jump" data-from="STEP-D03" data-to="STEP-D01" data-step-next="D01">
+      <rect x="980" y="1552" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1567h19" class="jump" />
+      <text x="1020" y="1572" class="link" data-field="nextb">取消並重選檔案 D01</text>
+      <text x="1398" y="1572" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+    </a>
+  </g>
+  <g id="STEP-D04" data-walk="D04">
+    <rect x="50" y="1629" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="1659" class="id">STEP-D04</text>
+    <text x="188" y="1660" class="head" data-field="name">提交整批圖層</text>
+    <path d="M72 1680h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-IMPORT" data-focus="OBJ-COMMIT">
+      <text x="72" y="1706" class="meta">操作前</text>
+      <text x="72" y="1732" class="small" data-field="before">匯入檢查｜正在建立圖層</text>
+      <g transform="translate(72 1745)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="34" rx="7" class="appbar" />
+        <text x="14" y="23" class="uit" data-copy="SCR-IMPORT.name">圖片匯入檢查</text>
+        <text x="14" y="52" class="ui" data-copy="UI-IMPORT.placement">放置方式</text>
+        <text x="86" y="52" class="uis">等比縮放至畫布</text>
+        <text x="415" y="52" class="uis" data-copy="UI-IMPORT.order" text-anchor="end">清單由後往前排列</text>
+        <rect x="13" y="62" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="66" width="20" height="20" rx="3" fill="#be9bca" />
+        <text x="62" y="80" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">hairclip.png</text>
+        <text x="225" y="80" class="uis">1254 × 1254</text>
+        <text x="407" y="80" class="uidim" text-anchor="end">↑  ↓  ×</text>
+        <rect x="13" y="94" width="406" height="28" rx="6" class="surface" />
+        <rect x="25" y="98" width="20" height="20" rx="3" fill="#8678ba" />
+        <text x="62" y="112" class="uis" data-ui-ref="OBJ-CANDIDATES" data-state="visible">star.webp</text>
+        <text x="225" y="112" class="uis">800 × 800</text>
+        <text x="407" y="112" class="uidim" text-anchor="end">↑  ↓  ×</text>
+        <text x="14" y="183" class="uis">2 張 · 獨立圖片圖層</text>
+        <g>
+          <rect x="219" y="166" width="69" height="27" rx="5" class="disabled" />
+          <text x="253.5" y="184" class="uis" data-copy="UI-IMPORT.cancel" text-anchor="middle">取消</text>
+        </g>
+        <g data-ui-ref="OBJ-COMMIT" data-state="disabled">
+          <rect x="295" y="166" width="124" height="27" rx="5" class="disabled" />
+          <text x="357.0" y="184" class="uis" text-anchor="middle">正在建立圖層…</text>
+        </g>
+        <g data-focus-marker="OBJ-COMMIT">
+          <circle cx="414" cy="187" r="10" class="focusring" />
+          <circle cx="414" cy="187" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1972" class="id">SCR-IMPORT  ·  ◎ OBJ-COMMIT</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-CANDIDATES">
+      <text x="524" y="1706" class="meta">操作後</text>
+      <text x="524" y="1732" class="small" data-field="after">工作台｜新增圖層已出現</text>
+      <g transform="translate(524 1745)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">星飾</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">髮夾</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">前髮</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">臉部</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <rect x="119" y="146" width="193" height="22" rx="4" class="notice" />
+        <text x="215" y="161" class="uil" text-anchor="middle">已加入 2 個圖片圖層</text>
+        <g data-focus-marker="OBJ-CANDIDATES">
+          <circle cx="92" cy="90" r="10" class="focusring" />
+          <circle cx="92" cy="90" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1972" class="id">SCR-STUDIO  ·  ◎ OBJ-CANDIDATES</text>
+    </g>
+    <path d="M512 1811l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="1711" class="caption">執行者</text>
+    <text x="1041" y="1711" class="small" data-field="actor">編輯者／瀏覽器</text>
+    <text x="980" y="1735" class="caption">觸發</text>
+    <text x="1041" y="1735" class="small" data-field="trigger">按加入圖層，等待 PNG 轉換</text>
+    <text x="980" y="1759" class="caption">觀察</text>
+    <text x="1041" y="1759" class="small" data-field="observe">成功時回工作台，焦點所指為最後一張</text>
+    <text x="980" y="1783" class="caption">結果</text>
+    <text x="1041" y="1783" class="small" data-field="result">成功一次新增。失敗顯示原因且維持原圖層。</text>
+    <text x="980" y="1807" class="caption">操作後</text>
+    <text x="1041" y="1807" class="small" data-field="state">整批只建立一次復原紀錄</text>
+    <text x="980" y="1831" class="caption">規則</text>
+    <a href="#ACT-COMMIT" data-rule-ref="ACT-COMMIT">
+      <text x="1041" y="1831" class="link" data-field="rule">ACT-COMMIT</text>
+    </a>
+    <text x="980" y="1854" class="caption">物件</text>
+    <a href="#OBJ-COMMIT" data-rule-ref="OBJ-COMMIT">
+      <text x="1041" y="1854" class="link" data-field="object">OBJ-COMMIT</text>
+    </a>
+    <a href="#STEP-D05" data-kind="jump" data-from="STEP-D04" data-to="STEP-D05" data-step-next="D05">
+      <rect x="980" y="1900" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1915h19" class="jump" />
+      <text x="1020" y="1920" class="link" data-field="nexta">成功並檢查復原 D05</text>
+      <text x="1398" y="1920" class="linkid" text-anchor="end">FIG-03#STEP-D05</text>
+    </a>
+    <a href="#STEP-D02" data-kind="jump" data-from="STEP-D04" data-to="STEP-D02" data-step-next="D02">
+      <rect x="980" y="1935" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1950h19" class="jump" />
+      <text x="1020" y="1955" class="link" data-field="nextb">轉換失敗，修改清單或重試 D02</text>
+      <text x="1398" y="1955" class="linkid" text-anchor="end">FIG-03#STEP-D02</text>
+    </a>
+  </g>
+  <g id="STEP-D05" data-walk="D05">
+    <rect x="50" y="2012" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="2042" class="id">STEP-D05</text>
+    <text x="188" y="2043" class="head" data-field="name">復原整批匯入</text>
+    <path d="M72 2063h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-HISTORY">
+      <text x="72" y="2089" class="meta">操作前</text>
+      <text x="72" y="2115" class="small" data-field="before">工作台｜配件圖層已加入</text>
+      <g transform="translate(72 2128)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">星飾</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">髮夾</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">前髮</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">臉部</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <rect x="119" y="146" width="193" height="22" rx="4" class="notice" />
+        <text x="215" y="161" class="uil" text-anchor="middle">已加入 2 個圖片圖層</text>
+        <g data-focus-marker="OBJ-HISTORY">
+          <circle cx="264" cy="46" r="10" class="focusring" />
+          <circle cx="264" cy="46" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="2355" class="id">SCR-STUDIO  ·  ◎ OBJ-HISTORY</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-HISTORY">
+      <text x="524" y="2089" class="meta">操作後</text>
+      <text x="524" y="2115" class="small" data-field="after">工作台｜原圖層順序</text>
+      <g transform="translate(524 2128)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-HISTORY">
+          <circle cx="264" cy="46" r="10" class="focusring" />
+          <circle cx="264" cy="46" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="2355" class="id">SCR-STUDIO  ·  ◎ OBJ-HISTORY</text>
+    </g>
+    <path d="M512 2194l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2094" class="caption">執行者</text>
+    <text x="1041" y="2094" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="2118" class="caption">觸發</text>
+    <text x="1041" y="2118" class="small" data-field="trigger">按復原或使用 Ctrl／⌘ Z</text>
+    <text x="980" y="2142" class="caption">觀察</text>
+    <text x="1041" y="2142" class="small" data-field="observe">配件一併移除，原圖層仍在</text>
+    <text x="980" y="2166" class="caption">結果</text>
+    <text x="1041" y="2166" class="small" data-field="result">整批回到匯入前，可重做。</text>
+    <text x="980" y="2190" class="caption">操作後</text>
+    <text x="1041" y="2190" class="small" data-field="state">工作副本還原</text>
+    <text x="980" y="2214" class="caption">規則</text>
+    <a href="01-index.svg#REQ-LAYERS" data-rule-ref="REQ-LAYERS">
+      <text x="1041" y="2214" class="link" data-field="rule">REQ-LAYERS</text>
+    </a>
+    <text x="980" y="2237" class="caption">物件</text>
+    <a href="#OBJ-HISTORY" data-rule-ref="OBJ-HISTORY">
+      <text x="1041" y="2237" class="link" data-field="object">OBJ-HISTORY</text>
+    </a>
+    <a href="#STEP-P01" data-kind="jump" data-from="STEP-D05" data-to="STEP-P01" data-step-next="P01">
+      <rect x="980" y="2283" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2298h19" class="jump" />
+      <text x="1020" y="2303" class="link" data-field="nexta">繼續編輯角色 P01</text>
+      <text x="1398" y="2303" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+    </a>
+    <a href="#STEP-P04" data-kind="jump" data-from="STEP-D05" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="2318" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2333h19" class="jump" />
+      <text x="1020" y="2338" class="link" data-field="nextb">儲存或匯出 P04</text>
+      <text x="1398" y="2338" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <g id="STEP-P01" data-walk="P01">
+    <rect x="50" y="2395" width="1380" height="389" rx="15" class="panel" />
+    <text x="72" y="2425" class="id">STEP-P01</text>
+    <text x="188" y="2426" class="head" data-field="name">編輯角色、網格與光影</text>
+    <path d="M72 2446h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-GALLERY">
+      <text x="72" y="2472" class="meta">操作前</text>
+      <text x="72" y="2498" class="small" data-field="before">工作台｜角色製作</text>
+      <g transform="translate(72 2511)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-GALLERY">
+          <circle cx="332" cy="46" r="10" class="focusring" />
+          <circle cx="332" cy="46" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="2738" class="id">SCR-STUDIO  ·  ◎ OBJ-GALLERY</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-BIND">
+      <text x="524" y="2472" class="meta">操作後</text>
+      <text x="524" y="2498" class="small" data-field="after">工作台｜選取網格頂點</text>
+      <g transform="translate(524 2511)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <path d="M182 162L215 92L248 162ZM198 127H232M215 92V162" fill="none" stroke="#eecc85" stroke-width="1.3" />
+        <circle cx="182" cy="162" r="2.7" fill="#f1cc82" />
+        <circle cx="215" cy="92" r="2.7" fill="#f1cc82" />
+        <circle cx="248" cy="162" r="2.7" fill="#f1cc82" />
+        <circle cx="198" cy="127" r="2.7" fill="#f1cc82" />
+        <circle cx="232" cy="127" r="2.7" fill="#f1cc82" />
+        <circle cx="215" cy="127" r="2.7" fill="#f1cc82" />
+        <circle cx="215" cy="162" r="2.7" fill="#f1cc82" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-BIND">
+          <circle cx="229" cy="116" r="10" class="focusring" />
+          <circle cx="229" cy="116" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="2738" class="id">SCR-STUDIO  ·  ◎ OBJ-BIND</text>
+    </g>
+    <path d="M512 2577l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2477" class="caption">執行者</text>
+    <text x="1041" y="2477" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="2501" class="caption">觸發</text>
+    <text x="1041" y="2501" class="small" data-field="trigger">選取圖層、調整綁定或切換光影</text>
+    <text x="980" y="2525" class="caption">觀察</text>
+    <text x="1041" y="2525" class="small" data-field="observe">畫布即時反映控制值</text>
+    <text x="980" y="2549" class="caption">結果</text>
+    <text x="1041" y="2549" class="small" data-field="result">可切換角色範例並用復原回到原專案。</text>
+    <text x="980" y="2573" class="caption">操作後</text>
+    <text x="1041" y="2573" class="small" data-field="state">目前專案可繼續編輯</text>
+    <text x="980" y="2597" class="caption">規則</text>
+    <a href="#ACT-EDIT" data-rule-ref="ACT-EDIT">
+      <text x="1041" y="2597" class="link" data-field="rule">ACT-EDIT</text>
+    </a>
+    <text x="980" y="2620" class="caption">物件</text>
+    <a href="#OBJ-BIND" data-rule-ref="OBJ-BIND">
+      <text x="1041" y="2620" class="link" data-field="object">OBJ-BIND</text>
+    </a>
+    <a href="#STEP-P02" data-kind="jump" data-from="STEP-P01" data-to="STEP-P02" data-step-next="P02">
+      <rect x="980" y="2666" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2681h19" class="jump" />
+      <text x="1020" y="2686" class="link" data-field="nexta">編輯時間軸 P02</text>
+      <text x="1398" y="2686" class="linkid" text-anchor="end">FIG-03#STEP-P02</text>
+    </a>
+    <a href="#STEP-P03" data-kind="jump" data-from="STEP-P01" data-to="STEP-P03" data-step-next="P03">
+      <rect x="980" y="2701" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2716h19" class="jump" />
+      <text x="1020" y="2721" class="link" data-field="nextb">以麥克風控制嘴型 P03</text>
+      <text x="1398" y="2721" class="linkid" text-anchor="end">FIG-03#STEP-P03</text>
+    </a>
+    <a href="#STEP-P04" data-kind="jump" data-from="STEP-P01" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="2736" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2751h19" class="jump" />
+      <text x="1020" y="2756" class="link" data-field="nextc">儲存或匯出 P04</text>
+      <text x="1398" y="2756" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <g id="STEP-P02" data-walk="P02">
+    <rect x="50" y="2800" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="2830" class="id">STEP-P02</text>
+    <text x="188" y="2831" class="head" data-field="name">套用動畫與新增關鍵影格</text>
+    <path d="M72 2851h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-TRACK">
+      <text x="72" y="2877" class="meta">操作前</text>
+      <text x="72" y="2903" class="small" data-field="before">工作台｜自訂動畫</text>
+      <g transform="translate(72 2916)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-TRACK">
+          <circle cx="221" cy="188" r="10" class="focusring" />
+          <circle cx="221" cy="188" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="3143" class="id">SCR-STUDIO  ·  ◎ OBJ-TRACK</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-TRACK">
+      <text x="524" y="2877" class="meta">操作後</text>
+      <text x="524" y="2903" class="small" data-field="after">工作台｜時間軸含關鍵影格</text>
+      <g transform="translate(524 2916)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">揮手招呼</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="229.04000000000002" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">1.35 s</text>
+        <path d="M171 183l5 6-5 6-5-6Z" fill="#eed7ff" stroke="#4a3861" />
+        <path d="M225 183l5 6-5 6-5-6Z" fill="#eed7ff" stroke="#4a3861" />
+        <path d="M270 183l5 6-5 6-5-6Z" fill="#eed7ff" stroke="#4a3861" />
+        <g data-focus-marker="OBJ-TRACK">
+          <circle cx="221" cy="188" r="10" class="focusring" />
+          <circle cx="221" cy="188" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="3143" class="id">SCR-STUDIO  ·  ◎ OBJ-TRACK</text>
+    </g>
+    <path d="M512 2982l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2882" class="caption">執行者</text>
+    <text x="1041" y="2882" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="2906" class="caption">觸發</text>
+    <text x="1041" y="2906" class="small" data-field="trigger">選預設，暫停後跳轉並按參數旁菱形</text>
+    <text x="980" y="2930" class="caption">觀察</text>
+    <text x="1041" y="2930" class="small" data-field="observe">核對影格位置、參數軌道與播放時間</text>
+    <text x="980" y="2954" class="caption">結果</text>
+    <text x="1041" y="2954" class="small" data-field="result">新影格寫入目前參數。雙擊影格可移除。</text>
+    <text x="980" y="2978" class="caption">操作後</text>
+    <text x="1041" y="2978" class="small" data-field="state">時間軸與工作副本更新</text>
+    <text x="980" y="3002" class="caption">規則</text>
+    <a href="#ACT-ANIMATE" data-rule-ref="ACT-ANIMATE">
+      <text x="1041" y="3002" class="link" data-field="rule">ACT-ANIMATE</text>
+    </a>
+    <text x="980" y="3025" class="caption">物件</text>
+    <a href="#OBJ-TRACK" data-rule-ref="OBJ-TRACK">
+      <text x="1041" y="3025" class="link" data-field="object">OBJ-TRACK</text>
+    </a>
+    <a href="#STEP-P01" data-kind="jump" data-from="STEP-P02" data-to="STEP-P01" data-step-next="P01">
+      <rect x="980" y="3071" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3086h19" class="jump" />
+      <text x="1020" y="3091" class="link" data-field="nexta">調整其他角色控制 P01</text>
+      <text x="1398" y="3091" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+    </a>
+    <a href="#STEP-P04" data-kind="jump" data-from="STEP-P02" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="3106" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3121h19" class="jump" />
+      <text x="1020" y="3126" class="link" data-field="nextb">進入儲存或匯出 P04</text>
+      <text x="1398" y="3126" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <g id="STEP-P03" data-walk="P03">
+    <rect x="50" y="3183" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="3213" class="id">STEP-P03</text>
+    <text x="188" y="3214" class="head" data-field="name">啟用麥克風嘴型同步</text>
+    <path d="M72 3234h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-MIC">
+      <text x="72" y="3260" class="meta">操作前</text>
+      <text x="72" y="3286" class="small" data-field="before">工作台｜麥克風尚未啟用</text>
+      <g transform="translate(72 3299)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-MIC">
+          <circle cx="417" cy="139" r="10" class="focusring" />
+          <circle cx="417" cy="139" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="3526" class="id">SCR-STUDIO  ·  ◎ OBJ-MIC</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-MIC">
+      <text x="524" y="3260" class="meta">操作後</text>
+      <text x="524" y="3286" class="small" data-field="after">工作台｜音量即時驅動嘴型</text>
+      <g transform="translate(524 3299)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="100" class="uis">麥克風啟用</text>
+        <path d="M326 118h84" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="383.12" cy="118" r="4" fill="#d9bde9" />
+        <text x="325" y="146" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">停用麥克風</text>
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-MIC">
+          <circle cx="417" cy="139" r="10" class="focusring" />
+          <circle cx="417" cy="139" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="3526" class="id">SCR-STUDIO  ·  ◎ OBJ-MIC</text>
+    </g>
+    <path d="M512 3365l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="3265" class="caption">執行者</text>
+    <text x="1041" y="3265" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="3289" class="caption">觸發</text>
+    <text x="1041" y="3289" class="small" data-field="trigger">按麥克風按鈕並授權</text>
+    <text x="980" y="3313" class="caption">觀察</text>
+    <text x="1041" y="3313" class="small" data-field="observe">拒絕時會提示並解除等待</text>
+    <text x="980" y="3337" class="caption">結果</text>
+    <text x="1041" y="3337" class="small" data-field="result">播放暫停。停用時釋放音訊資源。</text>
+    <text x="980" y="3361" class="caption">操作後</text>
+    <text x="1041" y="3361" class="small" data-field="state">音訊只在瀏覽器處理</text>
+    <text x="980" y="3385" class="caption">規則</text>
+    <a href="#ACT-MIC" data-rule-ref="ACT-MIC">
+      <text x="1041" y="3385" class="link" data-field="rule">ACT-MIC</text>
+    </a>
+    <text x="980" y="3408" class="caption">物件</text>
+    <a href="#OBJ-MIC" data-rule-ref="OBJ-MIC">
+      <text x="1041" y="3408" class="link" data-field="object">OBJ-MIC</text>
+    </a>
+    <a href="#STEP-P03" data-kind="jump" data-from="STEP-P03" data-to="STEP-P03" data-step-next="P03">
+      <rect x="980" y="3454" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3469h19" class="jump" />
+      <text x="1020" y="3474" class="link" data-field="nexta">拒絕後檢查權限再試 P03</text>
+      <text x="1398" y="3474" class="linkid" text-anchor="end">FIG-03#STEP-P03</text>
+    </a>
+    <a href="#STEP-P01" data-kind="jump" data-from="STEP-P03" data-to="STEP-P01" data-step-next="P01">
+      <rect x="980" y="3489" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3504h19" class="jump" />
+      <text x="1020" y="3509" class="link" data-field="nextb">停用麥克風後繼續編輯 P01</text>
+      <text x="1398" y="3509" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+    </a>
+  </g>
+  <g id="STEP-P04" data-walk="P04">
+    <rect x="50" y="3566" width="1380" height="389" rx="15" class="panel" />
+    <text x="72" y="3596" class="id">STEP-P04</text>
+    <text x="188" y="3597" class="head" data-field="name">儲存與重新開啟可攜專案</text>
+    <path d="M72 3617h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-SAVE">
+      <text x="72" y="3643" class="meta">操作前</text>
+      <text x="72" y="3669" class="small" data-field="before">工作台｜目前工作副本</text>
+      <g transform="translate(72 3682)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-SAVE">
+          <circle cx="161" cy="17" r="10" class="focusring" />
+          <circle cx="161" cy="17" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="3909" class="id">SCR-STUDIO  ·  ◎ OBJ-SAVE</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-SAVE">
+      <text x="524" y="3643" class="meta">操作後</text>
+      <text x="524" y="3669" class="small" data-field="after">工作台｜可攜專案已下載</text>
+      <g transform="translate(524 3682)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <rect x="119" y="146" width="193" height="22" rx="4" class="notice" />
+        <text x="215" y="161" class="uil" text-anchor="middle">專案已下載 · 花音.mio.json</text>
+        <g data-focus-marker="OBJ-SAVE">
+          <circle cx="161" cy="17" r="10" class="focusring" />
+          <circle cx="161" cy="17" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="3909" class="id">SCR-STUDIO  ·  ◎ OBJ-SAVE</text>
+    </g>
+    <path d="M512 3748l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="3648" class="caption">執行者</text>
+    <text x="1041" y="3648" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="3672" class="caption">觸發</text>
+    <text x="1041" y="3672" class="small" data-field="trigger">按儲存專案，或選取現有專案檔</text>
+    <text x="980" y="3696" class="caption">觀察</text>
+    <text x="1041" y="3696" class="small" data-field="observe">核對下載副檔名，或開啟時的成功通知</text>
+    <text x="980" y="3720" class="caption">結果</text>
+    <text x="1041" y="3720" class="small" data-field="result">下載檔內嵌素材。無效檔提示且保留工作副本。</text>
+    <text x="980" y="3744" class="caption">操作後</text>
+    <text x="1041" y="3744" class="small" data-field="state">自動儲存與可攜下載分別執行</text>
+    <text x="980" y="3768" class="caption">規則</text>
+    <a href="#ACT-JSON" data-rule-ref="ACT-JSON">
+      <text x="1041" y="3768" class="link" data-field="rule">ACT-JSON</text>
+    </a>
+    <text x="980" y="3791" class="caption">物件</text>
+    <a href="#OBJ-SAVE" data-rule-ref="OBJ-SAVE">
+      <text x="1041" y="3791" class="link" data-field="object">OBJ-SAVE</text>
+    </a>
+    <a href="#STEP-P05" data-kind="jump" data-from="STEP-P04" data-to="STEP-P05" data-step-next="P05">
+      <rect x="980" y="3837" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3852h19" class="jump" />
+      <text x="1020" y="3857" class="link" data-field="nexta">下載 PNG P05</text>
+      <text x="1398" y="3857" class="linkid" text-anchor="end">FIG-03#STEP-P05</text>
+    </a>
+    <a href="#STEP-P06" data-kind="jump" data-from="STEP-P04" data-to="STEP-P06" data-step-next="P06">
+      <rect x="980" y="3872" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3887h19" class="jump" />
+      <text x="1020" y="3892" class="link" data-field="nextb">開啟網頁匯出 P06</text>
+      <text x="1398" y="3892" class="linkid" text-anchor="end">FIG-03#STEP-P06</text>
+    </a>
+    <a href="#STEP-P04" data-kind="jump" data-from="STEP-P04" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="3907" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 3922h19" class="jump" />
+      <text x="1020" y="3927" class="link" data-field="nextc">重新選檔或再次儲存 P04</text>
+      <text x="1398" y="3927" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <g id="STEP-P05" data-walk="P05">
+    <rect x="50" y="3971" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="4001" class="id">STEP-P05</text>
+    <text x="188" y="4002" class="head" data-field="name">下載透明 PNG</text>
+    <path d="M72 4022h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-PNG">
+      <text x="72" y="4048" class="meta">操作前</text>
+      <text x="72" y="4074" class="small" data-field="before">工作台｜已載入影格</text>
+      <g transform="translate(72 4087)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-PNG">
+          <circle cx="311" cy="70" r="10" class="focusring" />
+          <circle cx="311" cy="70" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="4314" class="id">SCR-STUDIO  ·  ◎ OBJ-PNG</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-PNG">
+      <text x="524" y="4048" class="meta">操作後</text>
+      <text x="524" y="4074" class="small" data-field="after">工作台｜PNG 下載通知</text>
+      <g transform="translate(524 4087)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <rect x="119" y="146" width="193" height="22" rx="4" class="notice" />
+        <text x="215" y="161" class="uil" text-anchor="middle">已下載透明背景角色 PNG</text>
+        <g data-focus-marker="OBJ-PNG">
+          <circle cx="311" cy="70" r="10" class="focusring" />
+          <circle cx="311" cy="70" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="4314" class="id">SCR-STUDIO  ·  ◎ OBJ-PNG</text>
+    </g>
+    <path d="M512 4153l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="4053" class="caption">執行者</text>
+    <text x="1041" y="4053" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="4077" class="caption">觸發</text>
+    <text x="1041" y="4077" class="small" data-field="trigger">按畫布工具列的匯出 PNG</text>
+    <text x="980" y="4101" class="caption">觀察</text>
+    <text x="1041" y="4101" class="small" data-field="observe">核對下載圖檔的 alpha 與當前姿勢</text>
+    <text x="980" y="4125" class="caption">結果</text>
+    <text x="1041" y="4125" class="small" data-field="result">擷取失敗提示檢查素材。</text>
+    <text x="980" y="4149" class="caption">操作後</text>
+    <text x="1041" y="4149" class="small" data-field="state">由播放器擷取目前影格</text>
+    <text x="980" y="4173" class="caption">規則</text>
+    <a href="#ACT-PNG" data-rule-ref="ACT-PNG">
+      <text x="1041" y="4173" class="link" data-field="rule">ACT-PNG</text>
+    </a>
+    <text x="980" y="4196" class="caption">物件</text>
+    <a href="#OBJ-PNG" data-rule-ref="OBJ-PNG">
+      <text x="1041" y="4196" class="link" data-field="object">OBJ-PNG</text>
+    </a>
+    <a href="#STEP-P05" data-kind="jump" data-from="STEP-P05" data-to="STEP-P05" data-step-next="P05">
+      <rect x="980" y="4242" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 4257h19" class="jump" />
+      <text x="1020" y="4262" class="link" data-field="nexta">素材恢復後重新擷取 P05</text>
+      <text x="1398" y="4262" class="linkid" text-anchor="end">FIG-03#STEP-P05</text>
+    </a>
+    <a href="#STEP-P06" data-kind="jump" data-from="STEP-P05" data-to="STEP-P06" data-step-next="P06">
+      <rect x="980" y="4277" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 4292h19" class="jump" />
+      <text x="1020" y="4297" class="link" data-field="nextb">需要播放器與素材包 P06</text>
+      <text x="1398" y="4297" class="linkid" text-anchor="end">FIG-03#STEP-P06</text>
+    </a>
+  </g>
+  <g id="STEP-P06" data-walk="P06">
+    <rect x="50" y="4354" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="4384" class="id">STEP-P06</text>
+    <text x="188" y="4385" class="head" data-field="name">送出網頁 ZIP 請求</text>
+    <path d="M72 4405h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-EXPORT" data-focus="OBJ-ZIP">
+      <text x="72" y="4431" class="meta">操作前</text>
+      <text x="72" y="4457" class="small" data-field="before">匯出網頁｜下載可用</text>
+      <g transform="translate(72 4470)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">把你的角色，帶到網頁。</text>
+        <text x="410" y="23" class="uis" text-anchor="end">×</text>
+        <rect x="13" y="46" width="406" height="90" rx="5" class="surface" />
+        <text x="23" y="63" class="uis">index.html · 互動展示頁</text>
+        <text x="23" y="83" class="uis">runtime.js · 可嵌入播放器</text>
+        <text x="23" y="103" class="uis">character.mio.json · 參數與動畫</text>
+        <text x="23" y="123" class="uis">assets/ · 透明 PNG 角色素材</text>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="13" y="145" width="212" height="27" rx="5" class="enabled" />
+          <text x="119.0" y="163" class="uis" data-copy="UI-EXPORT.download" text-anchor="middle">下載網頁播放包</text>
+        </g>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="232" y="145" width="187" height="27" rx="5" class="enabled" />
+          <text x="325.5" y="163" class="uis" data-copy="UI-EXPORT.alternate" text-anchor="middle">只下載專案 JSON</text>
+        </g>
+        <g data-focus-marker="OBJ-ZIP">
+          <circle cx="218" cy="158" r="10" class="focusring" />
+          <circle cx="218" cy="158" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="4697" class="id">SCR-EXPORT  ·  ◎ OBJ-ZIP</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-EXPORT" data-focus="OBJ-ZIP">
+      <text x="524" y="4431" class="meta">操作後</text>
+      <text x="524" y="4457" class="small" data-field="after">匯出網頁｜正在打包角色</text>
+      <g transform="translate(524 4470)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">把你的角色，帶到網頁。</text>
+        <text x="410" y="23" class="uis" text-anchor="end">×</text>
+        <rect x="13" y="46" width="406" height="90" rx="5" class="surface" />
+        <text x="23" y="63" class="uis">index.html · 互動展示頁</text>
+        <text x="23" y="83" class="uis">runtime.js · 可嵌入播放器</text>
+        <text x="23" y="103" class="uis">character.mio.json · 參數與動畫</text>
+        <text x="23" y="123" class="uis">assets/ · 透明 PNG 角色素材</text>
+        <g data-ui-ref="OBJ-ZIP" data-state="disabled">
+          <rect x="13" y="145" width="212" height="27" rx="5" class="disabled" />
+          <text x="119.0" y="163" class="uis" data-copy="UI-EXPORT.busy" text-anchor="middle">正在打包角色…</text>
+        </g>
+        <g data-ui-ref="OBJ-SAVE" data-state="disabled">
+          <rect x="232" y="145" width="187" height="27" rx="5" class="disabled" />
+          <text x="325.5" y="163" class="uis" data-copy="UI-EXPORT.alternate" text-anchor="middle">只下載專案 JSON</text>
+        </g>
+        <g data-focus-marker="OBJ-ZIP">
+          <circle cx="218" cy="158" r="10" class="focusring" />
+          <circle cx="218" cy="158" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="4697" class="id">SCR-EXPORT  ·  ◎ OBJ-ZIP</text>
+    </g>
+    <path d="M512 4536l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="4436" class="caption">執行者</text>
+    <text x="1041" y="4436" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="4460" class="caption">觸發</text>
+    <text x="1041" y="4460" class="small" data-field="trigger">開啟匯出網頁，按下載網頁播放包</text>
+    <text x="980" y="4484" class="caption">觀察</text>
+    <text x="1041" y="4484" class="small" data-field="observe">打包期間關閉與下載皆停用</text>
+    <text x="980" y="4508" class="caption">結果</text>
+    <text x="1041" y="4508" class="small" data-field="result">有端點才送出當前工作副本。</text>
+    <text x="980" y="4532" class="caption">操作後</text>
+    <text x="1041" y="4532" class="small" data-field="state">等待 Node API 回應</text>
+    <text x="980" y="4556" class="caption">規則</text>
+    <a href="#API-ZIP" data-rule-ref="API-ZIP">
+      <text x="1041" y="4556" class="link" data-field="rule">API-ZIP</text>
+    </a>
+    <text x="980" y="4579" class="caption">物件</text>
+    <a href="#OBJ-ZIP" data-rule-ref="OBJ-ZIP">
+      <text x="1041" y="4579" class="link" data-field="object">OBJ-ZIP</text>
+    </a>
+    <a href="#STEP-P07" data-kind="jump" data-from="STEP-P06" data-to="STEP-P07" data-step-next="P07">
+      <rect x="980" y="4625" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 4640h19" class="jump" />
+      <text x="1020" y="4645" class="link" data-field="nexta">收到 ZIP P07</text>
+      <text x="1398" y="4645" class="linkid" text-anchor="end">FIG-03#STEP-P07</text>
+    </a>
+    <a href="#STEP-P08" data-kind="jump" data-from="STEP-P06" data-to="STEP-P08" data-step-next="P08">
+      <rect x="980" y="4660" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 4675h19" class="jump" />
+      <text x="1020" y="4680" class="link" data-field="nextb">無端點、連線或建包失敗 P08</text>
+      <text x="1398" y="4680" class="linkid" text-anchor="end">FIG-03#STEP-P08</text>
+    </a>
+  </g>
+  <g id="STEP-P07" data-walk="P07">
+    <rect x="50" y="4737" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="4767" class="id">STEP-P07</text>
+    <text x="188" y="4768" class="head" data-field="name">下載並開啟網頁播放包</text>
+    <path d="M72 4788h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-ZIP">
+      <text x="72" y="4814" class="meta">操作前</text>
+      <text x="72" y="4840" class="small" data-field="before">工作台｜ZIP 已下載</text>
+      <g transform="translate(72 4853)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <rect x="119" y="146" width="193" height="22" rx="4" class="notice" />
+        <text x="215" y="161" class="uil" text-anchor="middle">網頁播放包已下載</text>
+        <g data-focus-marker="OBJ-ZIP">
+          <circle cx="418" cy="15" r="10" class="focusring" />
+          <circle cx="418" cy="15" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="5080" class="id">SCR-STUDIO  ·  ◎ OBJ-ZIP</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-WEB" data-focus="OBJ-WEBPLAY">
+      <text x="524" y="4814" class="meta">操作後</text>
+      <text x="524" y="4840" class="small" data-field="after">獨立網頁播放器｜角色就緒</text>
+      <g transform="translate(524 4853)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">花音 · 網頁播放包</text>
+        <rect x="13" y="45" width="222" height="149" rx="5" class="canvas" />
+        <circle cx="124" cy="117" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M92 156 Q98 129 113 129 H135 Q151 131 157 156Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M96 130 Q96 83 124 86 Q153 83 153 130Z" fill="#a68ac1" />
+        <circle cx="124" cy="114" r="16" fill="#f3d6c9" />
+        <path d="M108 110 Q110 91 124 92 Q141 94 142 113 Q132 112 124 103 Q116 113 108 110Z" fill="#5b3d72" />
+        <circle cx="118" cy="115" r="1.6" fill="#39254c" />
+        <circle cx="131" cy="115" r="1.6" fill="#39254c" />
+        <rect x="244" y="45" width="175" height="149" rx="5" class="surface" />
+        <text x="255" y="68" class="uit">角色控制</text>
+        <g data-ui-ref="OBJ-WEBPLAY" data-state="enabled">
+          <rect x="255" y="78" width="152" height="27" rx="5" class="enabled" />
+          <text x="331.0" y="96" class="uis" text-anchor="middle">暫停動畫</text>
+        </g>
+        <text x="255" y="129" class="uis">表情與姿態</text>
+        <path d="M255 144h145" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="305.75" cy="144" r="4" fill="#d9bde9" />
+        <text x="255" y="176" class="uis">光影與音量對嘴</text>
+        <g data-focus-marker="OBJ-WEBPLAY">
+          <circle cx="406" cy="94" r="10" class="focusring" />
+          <circle cx="406" cy="94" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="5080" class="id">SCR-WEB  ·  ◎ OBJ-WEBPLAY</text>
+    </g>
+    <path d="M512 4919l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="4819" class="caption">執行者</text>
+    <text x="1041" y="4819" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="4843" class="caption">觸發</text>
+    <text x="1041" y="4843" class="small" data-field="trigger">收到 ZIP，解壓並部署至靜態網站</text>
+    <text x="980" y="4867" class="caption">觀察</text>
+    <text x="1041" y="4867" class="small" data-field="observe">靜態頁載入同包的 JSON、JS 與 PNG</text>
+    <text x="980" y="4891" class="caption">結果</text>
+    <text x="1041" y="4891" class="small" data-field="result">依相對路徑載入隨包素材與播放器。</text>
+    <text x="980" y="4915" class="caption">操作後</text>
+    <text x="1041" y="4915" class="small" data-field="state">可在靜態 HTTP 網站播放</text>
+    <text x="980" y="4939" class="caption">規則</text>
+    <a href="#SCR-WEB" data-rule-ref="SCR-WEB">
+      <text x="1041" y="4939" class="link" data-field="rule">SCR-WEB</text>
+    </a>
+    <text x="980" y="4962" class="caption">物件</text>
+    <a href="#OBJ-WEBPLAY" data-rule-ref="OBJ-WEBPLAY">
+      <text x="1041" y="4962" class="link" data-field="object">OBJ-WEBPLAY</text>
+    </a>
+    <text x="980" y="5025" class="caption">終點</text>
+    <text x="1028" y="5025" class="small" data-field="end">成功交付並播放網頁包。保留解壓後的整個目錄。</text>
+  </g>
+  <g id="STEP-P08" data-walk="P08">
+    <rect x="50" y="5120" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="5150" class="id">STEP-P08</text>
+    <text x="188" y="5151" class="head" data-field="name">網頁 ZIP 失敗後重試</text>
+    <path d="M72 5171h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-EXPORT" data-focus="OBJ-ZIP">
+      <text x="72" y="5197" class="meta">操作前</text>
+      <text x="72" y="5223" class="small" data-field="before">匯出網頁｜等待回應</text>
+      <g transform="translate(72 5236)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">把你的角色，帶到網頁。</text>
+        <text x="410" y="23" class="uis" text-anchor="end">×</text>
+        <rect x="13" y="46" width="406" height="90" rx="5" class="surface" />
+        <text x="23" y="63" class="uis">index.html · 互動展示頁</text>
+        <text x="23" y="83" class="uis">runtime.js · 可嵌入播放器</text>
+        <text x="23" y="103" class="uis">character.mio.json · 參數與動畫</text>
+        <text x="23" y="123" class="uis">assets/ · 透明 PNG 角色素材</text>
+        <g data-ui-ref="OBJ-ZIP" data-state="disabled">
+          <rect x="13" y="145" width="212" height="27" rx="5" class="disabled" />
+          <text x="119.0" y="163" class="uis" data-copy="UI-EXPORT.busy" text-anchor="middle">正在打包角色…</text>
+        </g>
+        <g data-ui-ref="OBJ-SAVE" data-state="disabled">
+          <rect x="232" y="145" width="187" height="27" rx="5" class="disabled" />
+          <text x="325.5" y="163" class="uis" data-copy="UI-EXPORT.alternate" text-anchor="middle">只下載專案 JSON</text>
+        </g>
+        <g data-focus-marker="OBJ-ZIP">
+          <circle cx="218" cy="158" r="10" class="focusring" />
+          <circle cx="218" cy="158" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="5463" class="id">SCR-EXPORT  ·  ◎ OBJ-ZIP</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-EXPORT" data-focus="OBJ-ZIP">
+      <text x="524" y="5197" class="meta">操作後</text>
+      <text x="524" y="5223" class="small" data-field="after">匯出網頁｜錯誤與下載入口</text>
+      <g transform="translate(524 5236)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">把你的角色，帶到網頁。</text>
+        <text x="410" y="23" class="uis" text-anchor="end">×</text>
+        <rect x="13" y="46" width="406" height="90" rx="5" class="surface" />
+        <text x="23" y="63" class="uis">index.html · 互動展示頁</text>
+        <text x="23" y="83" class="uis">runtime.js · 可嵌入播放器</text>
+        <text x="23" y="103" class="uis">character.mio.json · 參數與動畫</text>
+        <text x="23" y="123" class="uis">assets/ · 透明 PNG 角色素材</text>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="13" y="145" width="212" height="27" rx="5" class="enabled" />
+          <text x="119.0" y="163" class="uis" data-copy="UI-EXPORT.download" text-anchor="middle">下載網頁播放包</text>
+        </g>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="232" y="145" width="187" height="27" rx="5" class="enabled" />
+          <text x="325.5" y="163" class="uis" data-copy="UI-EXPORT.alternate" text-anchor="middle">只下載專案 JSON</text>
+        </g>
+        <rect x="13" y="178" width="406" height="20" rx="4" class="alert" />
+        <text x="22" y="193" class="uil">匯出失敗 · 檢查 Node API 或專案素材</text>
+        <g data-focus-marker="OBJ-ZIP">
+          <circle cx="218" cy="158" r="10" class="focusring" />
+          <circle cx="218" cy="158" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="5463" class="id">SCR-EXPORT  ·  ◎ OBJ-ZIP</text>
+    </g>
+    <path d="M512 5302l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="5202" class="caption">執行者</text>
+    <text x="1041" y="5202" class="small" data-field="actor">編輯者</text>
+    <text x="980" y="5226" class="caption">觸發</text>
+    <text x="1041" y="5226" class="small" data-field="trigger">匯出請求失敗或沒有配置端點</text>
+    <text x="980" y="5250" class="caption">觀察</text>
+    <text x="1041" y="5250" class="small" data-field="observe">工作副本保留，下載再次可用</text>
+    <text x="980" y="5274" class="caption">結果</text>
+    <text x="1041" y="5274" class="small" data-field="result">修正素材、端點或服務後可重新下載。</text>
+    <text x="980" y="5298" class="caption">操作後</text>
+    <text x="1041" y="5298" class="small" data-field="state">仍可只下載專案 JSON</text>
+    <text x="980" y="5322" class="caption">規則</text>
+    <a href="#SCR-EXPORT" data-rule-ref="SCR-EXPORT">
+      <text x="1041" y="5322" class="link" data-field="rule">SCR-EXPORT</text>
+    </a>
+    <text x="980" y="5345" class="caption">物件</text>
+    <a href="#OBJ-ZIP" data-rule-ref="OBJ-ZIP">
+      <text x="1041" y="5345" class="link" data-field="object">OBJ-ZIP</text>
+    </a>
+    <a href="#STEP-P06" data-kind="jump" data-from="STEP-P08" data-to="STEP-P06" data-step-next="P06">
+      <rect x="980" y="5391" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 5406h19" class="jump" />
+      <text x="1020" y="5411" class="link" data-field="nexta">恢復服務或修正後再試 P06</text>
+      <text x="1398" y="5411" class="linkid" text-anchor="end">FIG-03#STEP-P06</text>
+    </a>
+    <a href="#STEP-P04" data-kind="jump" data-from="STEP-P08" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="5426" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 5441h19" class="jump" />
+      <text x="1020" y="5446" class="link" data-field="nextb">只下載專案 JSON P04</text>
+      <text x="1398" y="5446" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <text x="50" y="5539" class="section">HTTP 與資料契約</text>
+  <path d="M50 5554h1380" stroke="#d9d2e7" fill="none" />
+  <g id="API-ZIP">
+    <rect x="50.0" y="5571" width="682.0" height="415" rx="13" class="panel" />
+    <text x="69.0" y="5596" class="id">API-ZIP</text>
+    <text x="69.0" y="5628" class="head" data-field="name">網頁播放包 HTTP 契約</text>
+    <text x="69.0" y="5659" class="caption">版次</text>
+    <text x="167.0" y="5659" class="body" data-field="version">專案資料格式 v1。HTTP 路徑本身未以版號分段。</text>
+    <text x="69.0" y="5688" class="caption">請求</text>
+    <text x="167.0" y="5688" class="body" data-field="request"><tspan x="167.0" y="5688">POST /api/export · application/json · {project: </tspan><tspan x="167.0" y="5711">Project} · 請求 ≤48 MiB。</tspan></text>
+    <text x="69.0" y="5740" class="caption">服務權限</text>
+    <text x="167.0" y="5740" class="body" data-field="access"><tspan x="167.0" y="5740">本機 Node 預設綁定 127.0.0.1:4311；未實作登入。CORS 預設接受</tspan><tspan x="167.0" y="5763"> localhost／127.0.0.1 來源。</tspan></text>
+    <text x="69.0" y="5792" class="caption">成功</text>
+    <text x="167.0" y="5792" class="body" data-field="success"><tspan x="167.0" y="5792">200 application/zip，附 Content-Disposition。完整 ZIP </tspan><tspan x="167.0" y="5815">生成後才回應。</tspan></text>
+    <text x="69.0" y="5844" class="caption">錯誤</text>
+    <text x="167.0" y="5844" class="body" data-field="errors"><tspan x="167.0" y="5844">400 請求或素材無效、413 JSON 超過上限、500 建包失敗。錯誤本文</tspan><tspan x="167.0" y="5867">為 {error: string}。</tspan></text>
+    <text x="69.0" y="5896" class="caption">復原</text>
+    <text x="167.0" y="5896" class="body" data-field="recovery">失敗時解除忙碌，維持工作副本與對話框；修正資料或啟動服務後重新下載。</text>
+    <text x="69.0" y="5925" class="caption">健康檢查</text>
+    <text x="167.0" y="5925" class="body" data-field="health"><tspan x="167.0" y="5925">GET /api/health → 200 {ok:true, app:"mio-2d", </tspan><tspan x="167.0" y="5948">version:1}。未定義 API 路徑 → 404。</tspan></text>
+  </g>
+  <g id="DATA-PROJECT">
+    <rect x="748.0" y="5571" width="682.0" height="409" rx="13" class="panel" />
+    <text x="767.0" y="5596" class="id">DATA-PROJECT</text>
+    <text x="767.0" y="5628" class="head" data-field="name">Project v1 與本機儲存</text>
+    <text x="767.0" y="5659" class="caption">資料結構</text>
+    <text x="865.0" y="5659" class="body" data-field="schema"><tspan x="865.0" y="5659">Project 含 id、name、canvas、assets、parameters、</tspan><tspan x="865.0" y="5682">lighting、rig、layers、timeline、settings。</tspan></text>
+    <text x="767.0" y="5711" class="caption">限制</text>
+    <text x="865.0" y="5711" class="body" data-field="layout"><tspan x="865.0" y="5711">畫布寬高 64–8192；Layer 與 Track 各最多 100 個，ID 各自唯一。</tspan><tspan x="865.0" y="5734">mesh、poseRig 等欄位可省略。</tspan></text>
+    <text x="767.0" y="5763" class="caption">需求／來源</text>
+    <text x="865.0" y="5763" class="body" data-field="source"><tspan x="865.0" y="5763">完整型別、可選欄位與參數值域見 docs/FORMAT.md 及 </tspan><tspan x="865.0" y="5786">src/core/model.ts。</tspan></text>
+    <text x="767.0" y="5815" class="caption">儲存與鍵</text>
+    <text x="865.0" y="5815" class="body" data-field="storage"><tspan x="865.0" y="5815">IndexedDB mio-studio v1 → workspace，鍵 project。一次 </tspan><tspan x="865.0" y="5838">readwrite 交易保存整份 Project。</tspan></text>
+    <text x="767.0" y="5867" class="caption">備用方式</text>
+    <text x="865.0" y="5867" class="body" data-field="fallback"><tspan x="865.0" y="5867">約 700 ms 寫入防抖。小於 150 萬字元的序列化 JSON 另存 </tspan><tspan x="865.0" y="5890">localStorage。較大專案以 IndexedDB 為主。</tspan></text>
+    <text x="767.0" y="5919" class="caption">失敗／恢復</text>
+    <text x="865.0" y="5919" class="body" data-field="failure"><tspan x="865.0" y="5919">儲存未完成或失敗時保留目前編輯內容。小型備用資料與可攜 JSON 可協助</tspan><tspan x="865.0" y="5942">復原。</tspan></text>
+  </g>
+  <g id="DATA-ZIP">
+    <rect x="50.0" y="6000" width="682.0" height="230" rx="13" class="panel" />
+    <text x="69.0" y="6025" class="id">DATA-ZIP</text>
+    <text x="69.0" y="6057" class="head" data-field="name">網頁 ZIP 內容與容量</text>
+    <text x="69.0" y="6088" class="caption">成品</text>
+    <text x="167.0" y="6088" class="body" data-field="files"><tspan x="167.0" y="6088">index.html、runtime.js、character.mio.json、README.md、</tspan><tspan x="167.0" y="6111">assets/*.png。</tspan></text>
+    <text x="69.0" y="6140" class="caption">素材</text>
+    <text x="167.0" y="6140" class="body" data-field="assets"><tspan x="167.0" y="6140">內嵌 PNG 或 public/assets 內的合法檔案。每張 ≤12 MiB、素材</tspan><tspan x="167.0" y="6163">合計 ≤32 MiB，ZIP ≤48 MiB。</tspan></text>
+    <text x="69.0" y="6192" class="caption">輸出</text>
+    <text x="167.0" y="6192" class="body" data-field="output">依 PNG 摘要去重，重寫成相對 assets 路徑；解壓後需保留整個目錄。</text>
+  </g>
+  <g id="SCR-WEB">
+    <rect x="748.0" y="6000" width="682.0" height="178" rx="13" class="panel" />
+    <text x="767.0" y="6025" class="id">SCR-WEB</text>
+    <text x="767.0" y="6057" class="head" data-field="name">獨立網頁播放器</text>
+    <text x="767.0" y="6088" class="caption">產品入口</text>
+    <text x="865.0" y="6088" class="body" data-field="route">解壓 ZIP，整個目錄放在靜態 HTTP 網站，再開啟 index.html。</text>
+    <text x="767.0" y="6117" class="caption">操作後</text>
+    <text x="865.0" y="6117" class="body" data-field="state"><tspan x="865.0" y="6117">以 runtime.js 載入 character.mio.json 及相對 assets。可</tspan><tspan x="865.0" y="6140">動畫專案顯示播放控制，舊式插畫保留光影。</tspan></text>
+  </g>
+  <text x="50" y="6274" class="section">畫面、物件與事件規則</text>
+  <path d="M50 6289h1380" stroke="#d9d2e7" fill="none" />
+  <g id="SCR-IMPORT">
+    <rect x="50.0" y="6306" width="682.0" height="213" rx="13" class="panel" />
+    <text x="69.0" y="6331" class="id">SCR-IMPORT</text>
+    <text x="69.0" y="6363" class="head" data-field="name">圖片匯入檢查</text>
+    <text x="69.0" y="6394" class="caption">產品入口</text>
+    <text x="167.0" y="6394" class="body" data-field="route">工作台圖層區的「匯入多張圖片」 → 選檔 → 檢查對話框。</text>
+    <text x="69.0" y="6423" class="caption">載入／處理中</text>
+    <text x="167.0" y="6423" class="body" data-field="loading">檢查檔案時入口停用。建立圖層時清單、選項、取消及確認停用。</text>
+    <text x="69.0" y="6452" class="caption">就緒</text>
+    <text x="167.0" y="6452" class="body" data-field="ready">可預覽、排序、移除及選擇放置方式，合法清單才可加入。</text>
+    <text x="69.0" y="6481" class="caption">失敗／恢復</text>
+    <text x="167.0" y="6481" class="body" data-field="failure">問題列或對話框顯示原因。可排除問題、取消或重新確認。</text>
+  </g>
+  <g id="SCR-EXPORT">
+    <rect x="748.0" y="6306" width="682.0" height="213" rx="13" class="panel" />
+    <text x="767.0" y="6331" class="id">SCR-EXPORT</text>
+    <text x="767.0" y="6363" class="head" data-field="name">匯出網頁</text>
+    <text x="767.0" y="6394" class="caption">產品入口</text>
+    <text x="865.0" y="6394" class="body" data-field="route">工作台工具列「匯出網頁」開啟匯出對話框。</text>
+    <text x="767.0" y="6423" class="caption">載入／處理中</text>
+    <text x="865.0" y="6423" class="body" data-field="loading">顯示「正在打包角色…」，下載與關閉控制暫時停用。</text>
+    <text x="767.0" y="6452" class="caption">就緒</text>
+    <text x="865.0" y="6452" class="body" data-field="ready">可下載網頁播放包或只下載專案 JSON。</text>
+    <text x="767.0" y="6481" class="caption">失敗／恢復</text>
+    <text x="865.0" y="6481" class="body" data-field="failure">錯誤通知出現，對話框仍開啟且可重試。</text>
+  </g>
+  <g id="UI-IMPORT">
+    <rect x="50.0" y="6533" width="682.0" height="213" rx="13" class="panel" />
+    <text x="69.0" y="6558" class="id">UI-IMPORT</text>
+    <text x="69.0" y="6590" class="head" data-field="name">匯入對話框</text>
+    <text x="69.0" y="6621" class="caption">所屬畫面</text>
+    <text x="167.0" y="6621" class="body" data-field="screen">SCR-IMPORT</text>
+    <text x="69.0" y="6650" class="caption">順序</text>
+    <text x="167.0" y="6650" class="body" data-field="order">清單由後往前排列</text>
+    <text x="69.0" y="6679" class="caption">放置</text>
+    <text x="167.0" y="6679" class="body" data-field="placement">放置方式</text>
+    <text x="69.0" y="6708" class="caption">取消</text>
+    <text x="167.0" y="6708" class="body" data-field="cancel">取消</text>
+  </g>
+  <g id="UI-EXPORT">
+    <rect x="748.0" y="6533" width="682.0" height="213" rx="13" class="panel" />
+    <text x="767.0" y="6558" class="id">UI-EXPORT</text>
+    <text x="767.0" y="6590" class="head" data-field="name">網頁匯出對話框</text>
+    <text x="767.0" y="6621" class="caption">所屬畫面</text>
+    <text x="865.0" y="6621" class="body" data-field="screen">SCR-EXPORT</text>
+    <text x="767.0" y="6650" class="caption">下載</text>
+    <text x="865.0" y="6650" class="body" data-field="download">下載網頁播放包</text>
+    <text x="767.0" y="6679" class="caption">忙碌</text>
+    <text x="865.0" y="6679" class="body" data-field="busy">正在打包角色…</text>
+    <text x="767.0" y="6708" class="caption">其他輸出</text>
+    <text x="865.0" y="6708" class="body" data-field="alternate">只下載專案 JSON</text>
+  </g>
+  <g id="OBJ-IMPORT">
+    <rect x="50.0" y="6760" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="6785" class="id">OBJ-IMPORT</text>
+    <text x="69.0" y="6817" class="head" data-field="name">匯入多張圖片</text>
+    <text x="69.0" y="6848" class="caption">所屬畫面</text>
+    <text x="167.0" y="6848" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="6877" class="caption">初始狀態</text>
+    <text x="167.0" y="6877" class="body" data-field="initial">可用</text>
+    <text x="69.0" y="6906" class="caption">控制條件</text>
+    <text x="167.0" y="6906" class="body" data-field="guard">未處理另一批且匯入檢查未開啟。</text>
+  </g>
+  <g id="OBJ-CANDIDATES">
+    <rect x="748.0" y="6760" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="6785" class="id">OBJ-CANDIDATES</text>
+    <text x="767.0" y="6817" class="head" data-field="name">待匯入圖片順序</text>
+    <text x="767.0" y="6848" class="caption">所屬畫面</text>
+    <text x="865.0" y="6848" class="body" data-field="screen">SCR-IMPORT</text>
+    <text x="767.0" y="6877" class="caption">初始狀態</text>
+    <text x="865.0" y="6877" class="body" data-field="initial">依選檔順序</text>
+    <text x="767.0" y="6906" class="caption">控制條件</text>
+    <text x="865.0" y="6906" class="body" data-field="guard">可移除錯誤列、移動前後順序。共用畫布要求各圖尺寸與專案畫布相同。</text>
+  </g>
+  <g id="OBJ-COMMIT">
+    <rect x="50.0" y="6958" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="6983" class="id">OBJ-COMMIT</text>
+    <text x="69.0" y="7015" class="head" data-field="name">加入圖層</text>
+    <text x="69.0" y="7046" class="caption">所屬畫面</text>
+    <text x="167.0" y="7046" class="body" data-field="screen">SCR-IMPORT</text>
+    <text x="69.0" y="7075" class="caption">初始狀態</text>
+    <text x="167.0" y="7075" class="body" data-field="initial">有錯誤、空清單或忙碌時停用</text>
+    <text x="69.0" y="7104" class="caption">控制條件</text>
+    <text x="167.0" y="7104" class="body" data-field="guard">全批可解碼、放置有效、容量足夠，且轉換期間目前工作副本未變更。</text>
+  </g>
+  <g id="OBJ-HISTORY">
+    <rect x="748.0" y="6958" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="6983" class="id">OBJ-HISTORY</text>
+    <text x="767.0" y="7015" class="head" data-field="name">復原</text>
+    <text x="767.0" y="7046" class="caption">所屬畫面</text>
+    <text x="865.0" y="7046" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="7075" class="caption">初始狀態</text>
+    <text x="865.0" y="7075" class="body" data-field="initial">沒有歷史時停用</text>
+    <text x="767.0" y="7104" class="caption">控制條件</text>
+    <text x="865.0" y="7104" class="body" data-field="guard">可復原匯入、範例切換及其他可追蹤編輯。</text>
+  </g>
+  <g id="OBJ-BIND">
+    <rect x="50.0" y="7156" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="7181" class="id">OBJ-BIND</text>
+    <text x="69.0" y="7213" class="head" data-field="name">網格綁定</text>
+    <text x="69.0" y="7244" class="caption">所屬畫面</text>
+    <text x="167.0" y="7244" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="7273" class="caption">初始狀態</text>
+    <text x="167.0" y="7273" class="body" data-field="initial">可編輯模式可用</text>
+    <text x="69.0" y="7302" class="caption">控制條件</text>
+    <text x="167.0" y="7302" class="body" data-field="guard">選取工具下拖曳頂點，或用滑桿校正眼睛與嘴型遮罩。</text>
+  </g>
+  <g id="OBJ-LIGHT">
+    <rect x="748.0" y="7156" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="7181" class="id">OBJ-LIGHT</text>
+    <text x="767.0" y="7213" class="head" data-field="name">光影</text>
+    <text x="767.0" y="7244" class="caption">所屬畫面</text>
+    <text x="865.0" y="7244" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="7273" class="caption">初始狀態</text>
+    <text x="865.0" y="7273" class="body" data-field="initial">可用</text>
+    <text x="767.0" y="7302" class="caption">控制條件</text>
+    <text x="865.0" y="7302" class="body" data-field="guard">調整強度、方向、曝光、色溫、陰影與高光，即時同步至畫布。</text>
+  </g>
+  <g id="OBJ-TRACK">
+    <rect x="50.0" y="7354" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="7379" class="id">OBJ-TRACK</text>
+    <text x="69.0" y="7411" class="head" data-field="name">動畫預設</text>
+    <text x="69.0" y="7442" class="caption">所屬畫面</text>
+    <text x="167.0" y="7442" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="7471" class="caption">初始狀態</text>
+    <text x="167.0" y="7471" class="body" data-field="initial">自訂動畫</text>
+    <text x="69.0" y="7500" class="caption">控制條件</text>
+    <text x="167.0" y="7500" class="body" data-field="guard">具時間軸的專案可套用預設、播放、暫停、跳轉與編輯關鍵影格。</text>
+  </g>
+  <g id="OBJ-SAVE">
+    <rect x="748.0" y="7354" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="7379" class="id">OBJ-SAVE</text>
+    <text x="767.0" y="7411" class="head" data-field="name">儲存專案</text>
+    <text x="767.0" y="7442" class="caption">所屬畫面</text>
+    <text x="865.0" y="7442" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="7471" class="caption">初始狀態</text>
+    <text x="865.0" y="7471" class="body" data-field="initial">可用</text>
+    <text x="767.0" y="7500" class="caption">控制條件</text>
+    <text x="865.0" y="7500" class="body" data-field="guard">必須可以取得所有素材。JSON 另可透過開啟專案進行重匯入。</text>
+  </g>
+  <g id="OBJ-PNG">
+    <rect x="50.0" y="7552" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="7577" class="id">OBJ-PNG</text>
+    <text x="69.0" y="7609" class="head" data-field="name">匯出 PNG</text>
+    <text x="69.0" y="7640" class="caption">所屬畫面</text>
+    <text x="167.0" y="7640" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="7669" class="caption">初始狀態</text>
+    <text x="167.0" y="7669" class="body" data-field="initial">工具列顯示</text>
+    <text x="69.0" y="7698" class="caption">控制條件</text>
+    <text x="167.0" y="7698" class="body" data-field="guard">使用目前可渲染影格產生透明背景 PNG。Demo 的下載在 ready 才可用。</text>
+  </g>
+  <g id="OBJ-ZIP">
+    <rect x="748.0" y="7552" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="7577" class="id">OBJ-ZIP</text>
+    <text x="767.0" y="7609" class="head" data-field="name">下載網頁播放包</text>
+    <text x="767.0" y="7640" class="caption">所屬畫面</text>
+    <text x="865.0" y="7640" class="body" data-field="screen">SCR-EXPORT</text>
+    <text x="767.0" y="7669" class="caption">初始狀態</text>
+    <text x="865.0" y="7669" class="body" data-field="initial">閒置時可用</text>
+    <text x="767.0" y="7698" class="caption">控制條件</text>
+    <text x="865.0" y="7698" class="body" data-field="guard">待 API 回應時停用。嵌入端未配置匯出端點時顯示提示。</text>
+  </g>
+  <g id="OBJ-WEBPLAY">
+    <rect x="50.0" y="7750" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="7775" class="id">OBJ-WEBPLAY</text>
+    <text x="69.0" y="7807" class="head" data-field="name">獨立角色播放</text>
+    <text x="69.0" y="7838" class="caption">所屬畫面</text>
+    <text x="167.0" y="7838" class="body" data-field="screen">SCR-WEB</text>
+    <text x="69.0" y="7867" class="caption">初始狀態</text>
+    <text x="167.0" y="7867" class="body" data-field="initial">讀取匯出專案</text>
+    <text x="69.0" y="7896" class="caption">控制條件</text>
+    <text x="167.0" y="7896" class="body" data-field="guard">檔案與 assets 位於同一部署目錄。</text>
+  </g>
+  <g id="OBJ-MIC">
+    <rect x="748.0" y="7750" width="682.0" height="207" rx="13" class="panel" />
+    <text x="767.0" y="7775" class="id">OBJ-MIC</text>
+    <text x="767.0" y="7807" class="head" data-field="name">麥克風嘴型同步</text>
+    <text x="767.0" y="7838" class="caption">所屬畫面</text>
+    <text x="865.0" y="7838" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="7867" class="caption">初始狀態</text>
+    <text x="865.0" y="7867" class="body" data-field="initial">未啟用</text>
+    <text x="767.0" y="7896" class="caption">控制條件</text>
+    <text x="865.0" y="7896" class="body" data-field="guard"><tspan x="865.0" y="7896">localhost 或 HTTPS、瀏覽器支援音訊且使用者授權。等待授權時停用</tspan><tspan x="865.0" y="7919">重複點擊。</tspan></text>
+  </g>
+  <g id="ACT-READ">
+    <rect x="50.0" y="7971" width="682.0" height="265" rx="13" class="panel" />
+    <text x="69.0" y="7996" class="id">ACT-READ</text>
+    <text x="69.0" y="8028" class="head" data-field="name">驗證選入圖片</text>
+    <text x="69.0" y="8059" class="caption">執行者</text>
+    <text x="167.0" y="8059" class="body" data-field="actor">編輯者 → 瀏覽器</text>
+    <text x="69.0" y="8088" class="caption">觸發</text>
+    <text x="167.0" y="8088" class="body" data-field="trigger">檔案選擇器傳回 File[]</text>
+    <text x="69.0" y="8117" class="caption">輸入</text>
+    <text x="167.0" y="8117" class="body" data-field="input"><tspan x="167.0" y="8117">靜態 PNG／JPEG／WebP，最多 20 張，每張 ≤10 MiB，合計 ≤30 </tspan><tspan x="167.0" y="8140">MiB。</tspan></text>
+    <text x="69.0" y="8169" class="caption">限制</text>
+    <text x="167.0" y="8169" class="body" data-field="limit">每張 ≤4096×4096，整批解碼 ≤40 MP。檢查內容標頭與實際解碼。</text>
+    <text x="69.0" y="8198" class="caption">回應</text>
+    <text x="167.0" y="8198" class="body" data-field="response">全批大小超限顯示通知；單張讀取錯誤在檢查清單顯示。重選檔案可重新檢查。</text>
+  </g>
+  <g id="ACT-REVIEW">
+    <rect x="748.0" y="7971" width="682.0" height="242" rx="13" class="panel" />
+    <text x="767.0" y="7996" class="id">ACT-REVIEW</text>
+    <text x="767.0" y="8028" class="head" data-field="name">預覽、排序與放置</text>
+    <text x="767.0" y="8059" class="caption">執行者</text>
+    <text x="865.0" y="8059" class="body" data-field="actor">編輯者 → ImageImportDialog</text>
+    <text x="767.0" y="8088" class="caption">觸發</text>
+    <text x="865.0" y="8088" class="body" data-field="trigger">選檔完成並開啟檢查</text>
+    <text x="767.0" y="8117" class="caption">輸入</text>
+    <text x="865.0" y="8117" class="body" data-field="input">共用畫布、等比縮放至畫布、原始尺寸置中。清單最後一張在最前方。</text>
+    <text x="767.0" y="8146" class="caption">回應</text>
+    <text x="865.0" y="8146" class="body" data-field="response">不合條件停用確認。可更換放置方式、移除錯誤列或取消後重選。</text>
+    <text x="767.0" y="8175" class="caption">重複觸發</text>
+    <text x="865.0" y="8175" class="body" data-field="repeat">重新排序只改檢查清單。取消時工作副本保持原值。</text>
+  </g>
+  <g id="ACT-COMMIT">
+    <rect x="50.0" y="8250" width="682.0" height="265" rx="13" class="panel" />
+    <text x="69.0" y="8275" class="id">ACT-COMMIT</text>
+    <text x="69.0" y="8307" class="head" data-field="name">整批提交圖層</text>
+    <text x="69.0" y="8338" class="caption">執行者</text>
+    <text x="167.0" y="8338" class="body" data-field="actor">編輯者 → App</text>
+    <text x="69.0" y="8367" class="caption">觸發</text>
+    <text x="167.0" y="8367" class="body" data-field="trigger">按「加入 N 個圖層」</text>
+    <text x="69.0" y="8396" class="caption">輸入</text>
+    <text x="167.0" y="8396" class="body" data-field="input">合法候選、放置規則、目前畫布和一份工作副本快照。</text>
+    <text x="69.0" y="8425" class="caption">回應</text>
+    <text x="167.0" y="8425" class="body" data-field="response"><tspan x="167.0" y="8425">正規化為 PNG，再新增 custom 圖層；確認期間專案改變、容量或轉換失</tspan><tspan x="167.0" y="8448">敗時保留工作副本。</tspan></text>
+    <text x="69.0" y="8477" class="caption">重複觸發</text>
+    <text x="167.0" y="8477" class="body" data-field="repeat">忙碌時禁止再提交。成功後關閉對話框，整批僅記一次復原。</text>
+  </g>
+  <g id="ACT-EDIT">
+    <rect x="748.0" y="8250" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="8275" class="id">ACT-EDIT</text>
+    <text x="767.0" y="8307" class="head" data-field="name">修改角色、網格與光影</text>
+    <text x="767.0" y="8338" class="caption">觸發</text>
+    <text x="865.0" y="8338" class="body" data-field="trigger">切換範例、選取圖層、拖曳滑桿或網格</text>
+    <text x="767.0" y="8367" class="caption">接收端</text>
+    <text x="865.0" y="8367" class="body" data-field="recipient">App 更新 Project；CharacterPlayer 重新使用圖層與參數。</text>
+    <text x="767.0" y="8396" class="caption">回應</text>
+    <text x="865.0" y="8396" class="body" data-field="response">鎖定圖層限制屬性操作。滑桿調整會暫停動畫。範例切換可復原。</text>
+  </g>
+  <g id="ACT-ANIMATE">
+    <rect x="50.0" y="8529" width="682.0" height="259" rx="13" class="panel" />
+    <text x="69.0" y="8554" class="id">ACT-ANIMATE</text>
+    <text x="69.0" y="8586" class="head" data-field="name">播放、跳轉與寫入影格</text>
+    <text x="69.0" y="8617" class="caption">觸發</text>
+    <text x="167.0" y="8617" class="body" data-field="trigger">選動畫預設、按播放、點時間尺或參數旁菱形</text>
+    <text x="69.0" y="8646" class="caption">接收端</text>
+    <text x="167.0" y="8646" class="body" data-field="recipient"><tspan x="167.0" y="8646">App 與 CharacterPlayer。預設套用軌道並從 0 秒播放；點時間尺暫</tspan><tspan x="167.0" y="8669">停並跳轉。</tspan></text>
+    <text x="69.0" y="8698" class="caption">回應</text>
+    <text x="167.0" y="8698" class="body" data-field="response">新增影格取目前參數值與秒數，鄰近影格可被替換。可雙擊刪除影格。</text>
+    <text x="69.0" y="8727" class="caption">時間</text>
+    <text x="167.0" y="8727" class="body" data-field="time"><tspan x="167.0" y="8727">播放位置以秒計，範圍 0 到 duration。逐格使用專案 </tspan><tspan x="167.0" y="8750">timeline.fps。</tspan></text>
+  </g>
+  <g id="ACT-MIC">
+    <rect x="748.0" y="8529" width="682.0" height="236" rx="13" class="panel" />
+    <text x="767.0" y="8554" class="id">ACT-MIC</text>
+    <text x="767.0" y="8586" class="head" data-field="name">本機音量對嘴</text>
+    <text x="767.0" y="8617" class="caption">觸發</text>
+    <text x="865.0" y="8617" class="body" data-field="trigger">啟用／停用麥克風</text>
+    <text x="767.0" y="8646" class="caption">接收端</text>
+    <text x="865.0" y="8646" class="body" data-field="recipient">瀏覽器 getUserMedia 與 AudioContext</text>
+    <text x="767.0" y="8675" class="caption">回應</text>
+    <text x="865.0" y="8675" class="body" data-field="response"><tspan x="865.0" y="8675">授權後暫停播放，用即時音量控制嘴型。拒絕或不支援時顯示通知，可再試。</tspan><tspan x="865.0" y="8698">音訊留在瀏覽器。</tspan></text>
+    <text x="767.0" y="8727" class="caption">重複觸發</text>
+    <text x="865.0" y="8727" class="body" data-field="repeat">停止時釋放麥克風軌道。重複啟用在等待授權時受阻。</text>
+  </g>
+  <g id="ACT-JSON">
+    <rect x="50.0" y="8802" width="682.0" height="236" rx="13" class="panel" />
+    <text x="69.0" y="8827" class="id">ACT-JSON</text>
+    <text x="69.0" y="8859" class="head" data-field="name">保存與重新開啟 JSON</text>
+    <text x="69.0" y="8890" class="caption">觸發</text>
+    <text x="167.0" y="8890" class="body" data-field="trigger">儲存專案／開啟專案</text>
+    <text x="69.0" y="8919" class="caption">接收端</text>
+    <text x="167.0" y="8919" class="body" data-field="recipient">App 驗證 version 1 的 Project。</text>
+    <text x="69.0" y="8948" class="caption">回應</text>
+    <text x="167.0" y="8948" class="body" data-field="response"><tspan x="167.0" y="8948">儲存時內嵌圖片並下載。重匯入超過 60 MiB、JSON 或結構無效時提示，</tspan><tspan x="167.0" y="8971">保留目前專案。</tspan></text>
+    <text x="69.0" y="9000" class="caption">重複觸發</text>
+    <text x="167.0" y="9000" class="body" data-field="repeat">仍可重新選檔或於素材恢復後再下載。</text>
+  </g>
+  <g id="ACT-PNG">
+    <rect x="748.0" y="8802" width="682.0" height="213" rx="13" class="panel" />
+    <text x="767.0" y="8827" class="id">ACT-PNG</text>
+    <text x="767.0" y="8859" class="head" data-field="name">擷取目前影格</text>
+    <text x="767.0" y="8890" class="caption">觸發</text>
+    <text x="865.0" y="8890" class="body" data-field="trigger">工作台匯出 PNG 或 Demo 下載透明 PNG</text>
+    <text x="767.0" y="8919" class="caption">接收端</text>
+    <text x="865.0" y="8919" class="body" data-field="recipient">CharacterPlayer.capture</text>
+    <text x="767.0" y="8948" class="caption">回應</text>
+    <text x="865.0" y="8948" class="body" data-field="response">下載含 alpha 的 PNG。擷取失敗顯示通知，可待素材就緒再試。</text>
+    <text x="767.0" y="8977" class="caption">重複觸發</text>
+    <text x="865.0" y="8977" class="body" data-field="repeat">Demo 產生 PNG 時停用下載鍵。工作台 PNG 匯出不需 API。</text>
+  </g>
+  <text x="50" y="9088" class="caption">Mio Studio  ·  FIG-03  ·  文件修訂 1.0</text>
+</svg>

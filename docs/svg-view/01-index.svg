@@ -1,0 +1,746 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:v="urn:visual-ai-dev:1" id="FIG-01" viewBox="0 0 1480 4169" width="1480" height="4169" role="document" aria-labelledby="svg-title svg-desc" lang="zh-Hant">
+  <title id="svg-title">Mio Studio｜專案索引與圖例</title>
+  <desc id="svg-desc">從工作台或公開 Demo 進入，查找功能、驗收和資料契約。</desc>
+  <metadata>
+    <v:markdown revision="1.0" xml:space="preserve" digest="sha256:2067a796b18160d8afdf71db18a9e273196daac255aaac3c943c7e2d89eedf4e"># FIG-01 專案索引與圖例
+
+## DOC-MIO
+- name: 文件控制
+- version: Mio Studio 工作區｜文件修訂 1.0 · 2026-12-07
+- standard: VADE-SPEC-0001 · 1.4.0 Draft 01 · 交換格式 1 · static-project
+- scope: DOC · 現況規格 · 本機工作台、靜態 Demo、SDK 邊界與 ZIP API
+- extensions: 使用核心 SVG 設定檔。選用 DFD、BOARD、DELIVERY 未採用。
+- record: 初版，記錄工作區現有行為。受影響識別碼為本套件新增的全部節點。
+
+## SCR-START
+- name: 瀏覽器入口
+- route: 本機工作台使用 Vite 或 Node 網址。公開 Demo 使用 Pages 的部署根路徑。
+- object: OBJ-ENTRY
+- state: 工作台與 Demo 可直接開啟。角色素材的載入狀態在圖 02 定義。
+
+## OBJ-ENTRY
+- name: 開啟入口網址
+- initial: 瀏覽器網址列可輸入
+- guard: 開啟與目標環境相符的網址
+
+## OBJ-GALLERY
+- name: 角色範例
+- screen: SCR-STUDIO
+- initial: 工作台按鈕可用
+- guard: 選擇任一範例即替換目前工作副本，復原可返回前一份。
+
+## OBJ-CHARACTER
+- name: 選擇角色
+- screen: SCR-DEMO
+- initial: 花音
+- guard: 切換角色重建播放器。素材載入後啟用動作與透明 PNG。
+
+## UI-ENTRY
+- name: 工作台與公開 Demo
+- screen: SCR-START
+- studio: 本機工作台
+- demo: 公開 Demo
+
+## SYMBOLS
+- name: 線型與狀態圖例
+- flow: 實線與實心三角｜執行順序
+- window: 長虛線與雙箭頭｜開啟畫面
+- jump: 點線與空心菱形｜查閱圖面片段
+- focus: 雙圈標示各步的畫面焦點
+- control: 實框可操作、虛框停用。載入中、錯誤、成功皆有文字。
+
+## REQ-INIT
+- name: 初始化與故障復原
+- rule: 工作台與 Demo 提供可辨識載入狀態、錯誤與重試。
+- acceptance: AC-INIT
+
+## AC-INIT
+- name: 驗收｜初始化與故障復原
+- source: REQ-INIT
+- expected: 正常載入顯示角色。阻斷素材後，Demo 重試成功且動作與 PNG 重新可用。
+- evidence: tests/demo/demo.spec.ts、tests/demo/object-layers.spec.ts
+
+## REQ-LAYERS
+- name: 範例、圖層與批次匯入
+- rule: 可獨立操作圖層。多檔在預覽與驗證後一次加入，支援整批復原。
+- acceptance: AC-LAYERS
+
+## AC-LAYERS
+- name: 驗收｜範例、圖層與批次匯入
+- source: REQ-LAYERS
+- expected: 混合合法與損毀檔案，確認停用、移除、排序、一次提交與一次復原。
+- evidence: tests/enterprise-import.spec.ts、src/core/image-import.test.ts
+
+## REQ-PLAY
+- name: 動作、網格與光影
+- rule: 可編輯角色的綁定、動作、關鍵影格及光影。Demo 可操作播放與手動表情。
+- acceptance: AC-PLAY
+
+## AC-PLAY
+- name: 驗收｜動作、網格與光影
+- source: REQ-PLAY
+- expected: 套用預設、跳轉及加入影格，核對畫布和時間軸。單獨測試 Demo 的播放與 PNG。
+- evidence: tests/studio.spec.ts、tests/demo/demo.spec.ts
+
+## REQ-SAVE
+- name: 持久資料與可攜 JSON
+- rule: 本機變更自動儲存。可下載含素材的版本 1 專案並重新匯入。
+- acceptance: AC-SAVE
+
+## AC-SAVE
+- name: 驗收｜持久資料與可攜 JSON
+- source: REQ-SAVE
+- expected: 修改圖層後重載頁面，再從下載的 JSON 還原。無效檔保留目前工作副本。
+- evidence: tests/studio.spec.ts、src/core/model.test.ts
+
+## REQ-EXPORT
+- name: 透明 PNG 與網頁播放包
+- rule: 直接下載透明 PNG。連接 Node API 時可輸出獨立靜態播放包。
+- acceptance: AC-EXPORT
+
+## AC-EXPORT
+- name: 驗收｜透明 PNG 與網頁播放包
+- source: REQ-EXPORT
+- expected: 核對透明 PNG、ZIP 成員與素材連結；測試合法請求及拒絕的 API 輸入。
+- evidence: tests/studio.spec.ts、server/export.test.ts、tests/demo/demo.spec.ts
+
+## REQ-RWD
+- name: 響應式與鍵盤操作
+- rule: 工作台與 Demo 在不同寬度保留主要控制，並支援鍵盤與減少動態效果。
+- acceptance: AC-RWD
+
+## AC-RWD
+- name: 驗收｜響應式與鍵盤操作
+- source: REQ-RWD
+- expected: 操作 320、390、768、1440 px 工作台，以及 390、768 px Demo，檢查溢位、焦點及可用性。
+- evidence: tests/enterprise-responsive.spec.ts、tests/demo/responsive.spec.ts
+
+## REQ-SDK
+- name: 嵌入式編輯器與控制器
+- rule: 供主程式透過 ESM 使用 MioEditor 或 MotionController。
+- acceptance: AC-SDK
+
+## AC-SDK
+- name: 驗收｜嵌入式編輯器與控制器
+- source: REQ-SDK
+- expected: 安裝 tarball 後載入編輯器與播放器，驗證動作、透明 PNG 與釋放資源。
+- evidence: tests/enterprise-sdk.spec.ts、src/core/sdk.test.ts
+
+## TERM-PROJECT
+- name: 工作副本
+- source: REQ-SAVE
+- meaning: 目前開啟的版本 1 Project 結構。獨立 .mio.json 內嵌圖片，ZIP 內的 JSON 使用相對素材路徑。
+
+## TERM-PLAYER
+- name: 角色播放器
+- source: REQ-PLAY
+- meaning: CharacterPlayer 共用於工作台、Demo 與 SDK。支援 Canvas 2D、GPU 網格及 Canvas fallback。
+
+## TERM-LAYER
+- name: 圖層順序
+- source: REQ-LAYERS
+- meaning: 專案陣列由後往前，工作台列表反向呈現。匯入檢查最後一張在最前方。
+
+## VERIFY-MIO
+- name: 驗證紀錄
+- date: 2026-12-07
+- structure: 通過：3 圖、87 節點、21 組成對步驟、7 組需求／驗收。XML、XSD、摘要、綁定、連線與四項拒絕測試皆通過。
+- render: 通過：Chromium 1480×970，檢視三圖、焦點與灰階線型。六次離線圖內及跨圖跳轉成功。
+- boundary: 通過：工作台 700／701、1100／1101 px；Demo 720／721、1000／1001 px。排列符合圖 02，沒有水平溢位。
+- products: 通過：7 項匯入及工作台響應式測試、5 項 Demo 瀏覽器測試、5 項匯出服務測試、1 項工作台完整操作測試。
+- evidence: 產品測試來源見各 AC 節點；既有 SDK 與其他驗收紀錄見 docs/qa/enterprise/validation.json。
+- limits: 本輪評估文件結構、操作流程與對應行為。跨工具互通性依附錄 B 記為未評估。
+
+## STEP-L01
+- name: 開啟工作台或公開 Demo
+- actor: 使用者
+- trigger: 在瀏覽器開啟適用網址
+- before: 瀏覽器｜選擇入口
+- after: 工作台｜準備角色
+- observe: 核對網址及載入文字
+- result: 工作台進入編輯，公開 Demo 進入互動體驗。
+- state: 開始讀取角色
+- rule: SCR-START
+- object: OBJ-ENTRY
+- nexta: 開啟工作台 I01
+- nextb: 開啟公開 Demo I04
+</v:markdown>
+  </metadata>
+  <defs>
+    <style>
+text{font-family:'PingFang TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;fill:#23203b}
+.meta{font-weight:700;font-size:13px;letter-spacing:1px;fill:#66518e}
+.display{font-weight:750;font-size:48px}.sub{font-size:19px;fill:#524a66}
+.section{font-size:27px;font-weight:740}.id{font-family:ui-monospace,monospace;font-size:13px;font-weight:700;fill:#60488b}
+.head{font-size:24px;font-weight:730}.body{font-size:16px}.caption{font-size:13px;font-weight:700;fill:#625875}
+.small{font-size:14px}.link{font-size:14px;font-weight:680;fill:#493279;text-decoration:underline}
+.linkid{font-family:ui-monospace,monospace;font-size:11px;fill:#493279}
+.ui{font-size:14px;fill:#f5edfc}.uis{font-size:12px;fill:#ebe1f8}.uit{font-weight:700;font-size:16px;fill:#fff8ff}
+.uidim{font-size:12px;fill:#b9afc6}.muted{fill:#696079}.uil{font-size:13px;fill:#30233e}
+.panel{fill:#fff;stroke:#d8d2e4}.chip{fill:#f3effa;stroke:#d7cce8}
+.appframe{fill:#292435;stroke:#514763}.appbar{fill:#382f47}
+.surface{fill:#382e47;stroke:#665778}.canvas{fill:#211d2c;stroke:#665778}
+.enabled{fill:#5d4586;stroke:#bb9ddf}.disabled{fill:#3d3747;stroke:#a49bb4;stroke-dasharray:5 4}
+.notice{fill:#f7effa;stroke:#9981b4}.alert{fill:#fbe9e6;stroke:#b17278}
+.flow,.window,.jump{fill:none;stroke:#494055;stroke-width:2}
+.flow{marker-end:url(#arrow-flow)}.window{stroke-dasharray:11 7;marker-end:url(#arrow-window)}
+.jump{stroke-dasharray:1 6;stroke-linecap:round;marker-end:url(#arrow-jump)}
+.focusring{fill:none;stroke:#f1c273;stroke-width:1.8}.focusdot{fill:#f1c273;stroke:#34274e;stroke-width:1}
+:target&gt;rect:first-of-type{stroke:#7e56af;stroke-width:2.8}
+a:hover .chip,a:focus .chip{fill:#e7daf6;stroke:#6c4f96}
+</style>
+    <marker id="arrow-flow" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L9 4.5 0 9Z" fill="#494055" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-window" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1l4 3.5L0 8m4-7l4 3.5L4 8" fill="none" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-jump" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 4.5L4.5 0 9 4.5 4.5 9Z" fill="#f8f5fc" stroke="#494055" stroke-width="1" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="4169" rx="0" fill="#f7f4fa" />
+  <rect x="0" y="0" width="1480" height="153" rx="0" fill="#eee6f7" />
+  <rect x="0" y="0" width="11" height="153" rx="0" fill="#6e4d98" />
+  <text x="50" y="36" class="meta">MIO STUDIO     /     FIG-01</text>
+  <text x="50" y="94" class="display">專案索引與圖例</text>
+  <text x="50" y="129" class="sub">從工作台或公開 Demo 進入，查找功能、驗收和資料契約。</text>
+  <text x="1430" y="35" class="meta" text-anchor="end">VADE 1   ·   2026-12-07</text>
+  <g id="STEP-L01" data-walk="L01">
+    <rect x="50" y="197" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="227" class="id">STEP-L01</text>
+    <text x="188" y="228" class="head" data-field="name">開啟工作台或公開 Demo</text>
+    <path d="M72 248h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-START" data-focus="OBJ-ENTRY">
+      <text x="72" y="274" class="meta">操作前</text>
+      <text x="72" y="300" class="small" data-field="before">瀏覽器｜選擇入口</text>
+      <g transform="translate(72 313)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">瀏覽器</text>
+        <rect x="94" y="5" width="326" height="25" rx="5" class="surface" />
+        <text x="105" y="23" class="uis" data-ui-ref="OBJ-ENTRY" data-state="visible">輸入工作台或 Demo 網址</text>
+        <rect x="14" y="48" width="404" height="144" rx="5" class="canvas" />
+        <text x="31" y="78" class="ui" data-copy="UI-ENTRY.studio">本機工作台</text>
+        <text x="31" y="101" class="uis">Vite localhost:5173 ／ Node localhost:4311</text>
+        <text x="31" y="139" class="ui" data-copy="UI-ENTRY.demo">公開 Demo</text>
+        <text x="31" y="162" class="uis">GitHub Pages · /new-2d/</text>
+        <g data-focus-marker="OBJ-ENTRY">
+          <circle cx="404" cy="17" r="10" class="focusring" />
+          <circle cx="404" cy="17" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="540" class="id">SCR-START  ·  ◎ OBJ-ENTRY</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="524" y="274" class="meta">操作後</text>
+      <text x="524" y="300" class="small" data-field="after">工作台｜準備角色</text>
+      <g transform="translate(524 313)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="119" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" data-copy="OBJ-LOAD.initial" text-anchor="middle">正在準備角色素材…</text>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="540" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <path d="M512 379l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="279" class="caption">執行者</text>
+    <text x="1041" y="279" class="small" data-field="actor">使用者</text>
+    <text x="980" y="303" class="caption">觸發</text>
+    <text x="1041" y="303" class="small" data-field="trigger">在瀏覽器開啟適用網址</text>
+    <text x="980" y="327" class="caption">觀察</text>
+    <text x="1041" y="327" class="small" data-field="observe">核對網址及載入文字</text>
+    <text x="980" y="351" class="caption">結果</text>
+    <text x="1041" y="351" class="small" data-field="result">工作台進入編輯，公開 Demo 進入互動體驗。</text>
+    <text x="980" y="375" class="caption">操作後</text>
+    <text x="1041" y="375" class="small" data-field="state">開始讀取角色</text>
+    <text x="980" y="399" class="caption">規則</text>
+    <a href="#SCR-START" data-rule-ref="SCR-START">
+      <text x="1041" y="399" class="link" data-field="rule">SCR-START</text>
+    </a>
+    <text x="980" y="422" class="caption">物件</text>
+    <a href="#OBJ-ENTRY" data-rule-ref="OBJ-ENTRY">
+      <text x="1041" y="422" class="link" data-field="object">OBJ-ENTRY</text>
+    </a>
+    <a href="02-init.svg#STEP-I01" data-kind="jump" data-from="STEP-L01" data-to="STEP-I01" data-step-next="I01">
+      <rect x="980" y="468" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 483h19" class="jump" />
+      <text x="1020" y="488" class="link" data-field="nexta">開啟工作台 I01</text>
+      <text x="1398" y="488" class="linkid" text-anchor="end">FIG-02#STEP-I01</text>
+    </a>
+    <a href="02-init.svg#STEP-I04" data-kind="jump" data-from="STEP-L01" data-to="STEP-I04" data-step-next="I04">
+      <rect x="980" y="503" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 518h19" class="jump" />
+      <text x="1020" y="523" class="link" data-field="nextb">開啟公開 Demo I04</text>
+      <text x="1398" y="523" class="linkid" text-anchor="end">FIG-02#STEP-I04</text>
+    </a>
+  </g>
+  <text x="50" y="610" class="section">圖面導覽</text>
+  <path d="M50 625h1380" stroke="#d9d2e7" fill="none" />
+  <a href="02-init.svg#STEP-I01" data-kind="jump" data-from="DOC-MIO" data-to="STEP-I01">
+    <rect x="50.0" y="642" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 657h19" class="jump" />
+    <text x="90.0" y="662" class="link">初始化與重試</text>
+    <text x="492.0" y="662" class="linkid" text-anchor="end">FIG-02#STEP-I01</text>
+  </a>
+  <a href="02-init.svg#SYS-RWD" data-kind="jump" data-from="DOC-MIO" data-to="SYS-RWD">
+    <rect x="514.0" y="642" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 657h19" class="jump" />
+    <text x="554.0" y="662" class="link">工作區版面</text>
+    <text x="956.0" y="662" class="linkid" text-anchor="end">FIG-02#SYS-RWD</text>
+  </a>
+  <a href="02-init.svg#SYS-SDK" data-kind="jump" data-from="DOC-MIO" data-to="SYS-SDK">
+    <rect x="978.0" y="642" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 657h19" class="jump" />
+    <text x="1018.0" y="662" class="link">SDK 整合</text>
+    <text x="1420.0" y="662" class="linkid" text-anchor="end">FIG-02#SYS-SDK</text>
+  </a>
+  <a href="03-actions.svg#STEP-D01" data-kind="jump" data-from="DOC-MIO" data-to="STEP-D01">
+    <rect x="50.0" y="680" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 695h19" class="jump" />
+    <text x="90.0" y="700" class="link">選檔、檢查與提交</text>
+    <text x="492.0" y="700" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+  </a>
+  <a href="03-actions.svg#STEP-P01" data-kind="jump" data-from="DOC-MIO" data-to="STEP-P01">
+    <rect x="514.0" y="680" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 695h19" class="jump" />
+    <text x="554.0" y="700" class="link">角色編輯與動畫</text>
+    <text x="956.0" y="700" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+  </a>
+  <a href="03-actions.svg#STEP-P04" data-kind="jump" data-from="DOC-MIO" data-to="STEP-P04">
+    <rect x="978.0" y="680" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 695h19" class="jump" />
+    <text x="1018.0" y="700" class="link">儲存與檔案匯出</text>
+    <text x="1420.0" y="700" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+  </a>
+  <a href="03-actions.svg#API-ZIP" data-kind="jump" data-from="DOC-MIO" data-to="API-ZIP">
+    <rect x="50.0" y="718" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 733h19" class="jump" />
+    <text x="90.0" y="738" class="link">匯出 API</text>
+    <text x="492.0" y="738" class="linkid" text-anchor="end">FIG-03#API-ZIP</text>
+  </a>
+  <a href="03-actions.svg#DATA-PROJECT" data-kind="jump" data-from="DOC-MIO" data-to="DATA-PROJECT">
+    <rect x="514.0" y="718" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 733h19" class="jump" />
+    <text x="554.0" y="738" class="link">專案與儲存資料</text>
+    <text x="956.0" y="738" class="linkid" text-anchor="end">FIG-03#DATA-PROJECT</text>
+  </a>
+  <a href="#VERIFY-MIO" data-kind="jump" data-from="DOC-MIO" data-to="VERIFY-MIO">
+    <rect x="978.0" y="718" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 733h19" class="jump" />
+    <text x="1018.0" y="738" class="link">驗證紀錄</text>
+    <text x="1420.0" y="738" class="linkid" text-anchor="end">FIG-01#VERIFY-MIO</text>
+  </a>
+  <g id="SYMBOLS">
+    <rect x="50" y="780" width="1380" height="149" rx="13" class="panel" />
+    <text x="70" y="808" class="id">SYMBOLS</text>
+    <text x="70" y="834" class="head" data-field="name">線型與狀態圖例</text>
+    <path d="M73 868h65" class="flow" />
+    <text x="160" y="874" class="body" data-field="flow">實線與實心三角｜執行順序</text>
+    <path d="M521 868h65" class="window" />
+    <text x="608" y="874" class="body" data-field="window">長虛線與雙箭頭｜開啟畫面</text>
+    <path d="M969 868h65" class="jump" />
+    <text x="1056" y="874" class="body" data-field="jump">點線與空心菱形｜查閱圖面片段</text>
+    <g data-focus-marker="SYMBOLS">
+      <circle cx="84" cy="903" r="10" class="focusring" />
+      <circle cx="84" cy="903" r="6" class="focusdot" />
+    </g>
+    <text x="104" y="909" class="body" data-field="focus">雙圈標示各步的畫面焦點</text>
+    <rect x="570" y="891" width="47" height="21" rx="4" class="disabled" />
+    <text x="631" y="909" class="body" data-field="control">實框可操作、虛框停用。載入中、錯誤、成功皆有文字。</text>
+  </g>
+  <text x="50" y="978" class="section">需求與驗收</text>
+  <path d="M50 993h1380" stroke="#d9d2e7" fill="none" />
+  <g id="REQ-INIT">
+    <rect x="50.0" y="1009" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="1034" class="id">REQ-INIT</text>
+    <text x="69.0" y="1066" class="head" data-field="name">初始化與故障復原</text>
+    <text x="69.0" y="1097" class="caption">規則</text>
+    <text x="167.0" y="1097" class="body" data-field="rule">工作台與 Demo 提供可辨識載入狀態、錯誤與重試。</text>
+    <text x="69.0" y="1126" class="caption">驗收節點</text>
+    <text x="167.0" y="1126" class="body" data-field="acceptance">AC-INIT</text>
+    <a href="#AC-INIT" data-kind="jump" data-from="REQ-INIT" data-to="AC-INIT">
+      <rect x="69.0" y="1153" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 1168h19" class="jump" />
+      <text x="109.0" y="1173" class="link">查閱</text>
+      <text x="703.0" y="1173" class="linkid" text-anchor="end">FIG-01#AC-INIT</text>
+    </a>
+  </g>
+  <g id="AC-INIT">
+    <rect x="748.0" y="1009" width="682.0" height="240" rx="13" class="panel" />
+    <text x="767.0" y="1034" class="id">AC-INIT</text>
+    <text x="767.0" y="1066" class="head" data-field="name">驗收｜初始化與故障復原</text>
+    <text x="767.0" y="1097" class="caption">需求／來源</text>
+    <text x="865.0" y="1097" class="body" data-field="source">REQ-INIT</text>
+    <text x="767.0" y="1126" class="caption">驗收判準</text>
+    <text x="865.0" y="1126" class="body" data-field="expected">正常載入顯示角色。阻斷素材後，Demo 重試成功且動作與 PNG 重新可用。</text>
+    <text x="767.0" y="1155" class="caption">測試來源</text>
+    <text x="865.0" y="1155" class="body" data-field="evidence"><tspan x="865.0" y="1155">tests/demo/demo.spec.ts、</tspan><tspan x="865.0" y="1178">tests/demo/object-layers.spec.ts</tspan></text>
+    <a href="02-init.svg#STEP-I01" data-kind="jump" data-from="AC-INIT" data-to="STEP-I01">
+      <rect x="767.0" y="1205" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 1220h19" class="jump" />
+      <text x="807.0" y="1225" class="link">查閱</text>
+      <text x="1401.0" y="1225" class="linkid" text-anchor="end">FIG-02#STEP-I01</text>
+    </a>
+  </g>
+  <g id="REQ-LAYERS">
+    <rect x="50.0" y="1263" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="1288" class="id">REQ-LAYERS</text>
+    <text x="69.0" y="1320" class="head" data-field="name">範例、圖層與批次匯入</text>
+    <text x="69.0" y="1351" class="caption">規則</text>
+    <text x="167.0" y="1351" class="body" data-field="rule">可獨立操作圖層。多檔在預覽與驗證後一次加入，支援整批復原。</text>
+    <text x="69.0" y="1380" class="caption">驗收節點</text>
+    <text x="167.0" y="1380" class="body" data-field="acceptance">AC-LAYERS</text>
+    <a href="#AC-LAYERS" data-kind="jump" data-from="REQ-LAYERS" data-to="AC-LAYERS">
+      <rect x="69.0" y="1407" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 1422h19" class="jump" />
+      <text x="109.0" y="1427" class="link">查閱</text>
+      <text x="703.0" y="1427" class="linkid" text-anchor="end">FIG-01#AC-LAYERS</text>
+    </a>
+  </g>
+  <g id="AC-LAYERS">
+    <rect x="748.0" y="1263" width="682.0" height="240" rx="13" class="panel" />
+    <text x="767.0" y="1288" class="id">AC-LAYERS</text>
+    <text x="767.0" y="1320" class="head" data-field="name">驗收｜範例、圖層與批次匯入</text>
+    <text x="767.0" y="1351" class="caption">需求／來源</text>
+    <text x="865.0" y="1351" class="body" data-field="source">REQ-LAYERS</text>
+    <text x="767.0" y="1380" class="caption">驗收判準</text>
+    <text x="865.0" y="1380" class="body" data-field="expected">混合合法與損毀檔案，確認停用、移除、排序、一次提交與一次復原。</text>
+    <text x="767.0" y="1409" class="caption">測試來源</text>
+    <text x="865.0" y="1409" class="body" data-field="evidence"><tspan x="865.0" y="1409">tests/enterprise-import.spec.ts、</tspan><tspan x="865.0" y="1432">src/core/image-import.test.ts</tspan></text>
+    <a href="03-actions.svg#STEP-D01" data-kind="jump" data-from="AC-LAYERS" data-to="STEP-D01">
+      <rect x="767.0" y="1459" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 1474h19" class="jump" />
+      <text x="807.0" y="1479" class="link">查閱</text>
+      <text x="1401.0" y="1479" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+    </a>
+  </g>
+  <g id="REQ-PLAY">
+    <rect x="50.0" y="1517" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="1542" class="id">REQ-PLAY</text>
+    <text x="69.0" y="1574" class="head" data-field="name">動作、網格與光影</text>
+    <text x="69.0" y="1605" class="caption">規則</text>
+    <text x="167.0" y="1605" class="body" data-field="rule">可編輯角色的綁定、動作、關鍵影格及光影。Demo 可操作播放與手動表情。</text>
+    <text x="69.0" y="1634" class="caption">驗收節點</text>
+    <text x="167.0" y="1634" class="body" data-field="acceptance">AC-PLAY</text>
+    <a href="#AC-PLAY" data-kind="jump" data-from="REQ-PLAY" data-to="AC-PLAY">
+      <rect x="69.0" y="1661" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 1676h19" class="jump" />
+      <text x="109.0" y="1681" class="link">查閱</text>
+      <text x="703.0" y="1681" class="linkid" text-anchor="end">FIG-01#AC-PLAY</text>
+    </a>
+  </g>
+  <g id="AC-PLAY">
+    <rect x="748.0" y="1517" width="682.0" height="240" rx="13" class="panel" />
+    <text x="767.0" y="1542" class="id">AC-PLAY</text>
+    <text x="767.0" y="1574" class="head" data-field="name">驗收｜動作、網格與光影</text>
+    <text x="767.0" y="1605" class="caption">需求／來源</text>
+    <text x="865.0" y="1605" class="body" data-field="source">REQ-PLAY</text>
+    <text x="767.0" y="1634" class="caption">驗收判準</text>
+    <text x="865.0" y="1634" class="body" data-field="expected"><tspan x="865.0" y="1634">套用預設、跳轉及加入影格，核對畫布和時間軸。單獨測試 Demo 的播放與</tspan><tspan x="865.0" y="1657"> PNG。</tspan></text>
+    <text x="767.0" y="1686" class="caption">測試來源</text>
+    <text x="865.0" y="1686" class="body" data-field="evidence">tests/studio.spec.ts、tests/demo/demo.spec.ts</text>
+    <a href="03-actions.svg#STEP-P02" data-kind="jump" data-from="AC-PLAY" data-to="STEP-P02">
+      <rect x="767.0" y="1713" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 1728h19" class="jump" />
+      <text x="807.0" y="1733" class="link">查閱</text>
+      <text x="1401.0" y="1733" class="linkid" text-anchor="end">FIG-03#STEP-P02</text>
+    </a>
+  </g>
+  <g id="REQ-SAVE">
+    <rect x="50.0" y="1771" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="1796" class="id">REQ-SAVE</text>
+    <text x="69.0" y="1828" class="head" data-field="name">持久資料與可攜 JSON</text>
+    <text x="69.0" y="1859" class="caption">規則</text>
+    <text x="167.0" y="1859" class="body" data-field="rule">本機變更自動儲存。可下載含素材的版本 1 專案並重新匯入。</text>
+    <text x="69.0" y="1888" class="caption">驗收節點</text>
+    <text x="167.0" y="1888" class="body" data-field="acceptance">AC-SAVE</text>
+    <a href="#AC-SAVE" data-kind="jump" data-from="REQ-SAVE" data-to="AC-SAVE">
+      <rect x="69.0" y="1915" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 1930h19" class="jump" />
+      <text x="109.0" y="1935" class="link">查閱</text>
+      <text x="703.0" y="1935" class="linkid" text-anchor="end">FIG-01#AC-SAVE</text>
+    </a>
+  </g>
+  <g id="AC-SAVE">
+    <rect x="748.0" y="1771" width="682.0" height="217" rx="13" class="panel" />
+    <text x="767.0" y="1796" class="id">AC-SAVE</text>
+    <text x="767.0" y="1828" class="head" data-field="name">驗收｜持久資料與可攜 JSON</text>
+    <text x="767.0" y="1859" class="caption">需求／來源</text>
+    <text x="865.0" y="1859" class="body" data-field="source">REQ-SAVE</text>
+    <text x="767.0" y="1888" class="caption">驗收判準</text>
+    <text x="865.0" y="1888" class="body" data-field="expected">修改圖層後重載頁面，再從下載的 JSON 還原。無效檔保留目前工作副本。</text>
+    <text x="767.0" y="1917" class="caption">測試來源</text>
+    <text x="865.0" y="1917" class="body" data-field="evidence">tests/studio.spec.ts、src/core/model.test.ts</text>
+    <a href="03-actions.svg#ACT-JSON" data-kind="jump" data-from="AC-SAVE" data-to="ACT-JSON">
+      <rect x="767.0" y="1944" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 1959h19" class="jump" />
+      <text x="807.0" y="1964" class="link">查閱</text>
+      <text x="1401.0" y="1964" class="linkid" text-anchor="end">FIG-03#ACT-JSON</text>
+    </a>
+  </g>
+  <g id="REQ-EXPORT">
+    <rect x="50.0" y="2002" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="2027" class="id">REQ-EXPORT</text>
+    <text x="69.0" y="2059" class="head" data-field="name">透明 PNG 與網頁播放包</text>
+    <text x="69.0" y="2090" class="caption">規則</text>
+    <text x="167.0" y="2090" class="body" data-field="rule">直接下載透明 PNG。連接 Node API 時可輸出獨立靜態播放包。</text>
+    <text x="69.0" y="2119" class="caption">驗收節點</text>
+    <text x="167.0" y="2119" class="body" data-field="acceptance">AC-EXPORT</text>
+    <a href="#AC-EXPORT" data-kind="jump" data-from="REQ-EXPORT" data-to="AC-EXPORT">
+      <rect x="69.0" y="2146" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 2161h19" class="jump" />
+      <text x="109.0" y="2166" class="link">查閱</text>
+      <text x="703.0" y="2166" class="linkid" text-anchor="end">FIG-01#AC-EXPORT</text>
+    </a>
+  </g>
+  <g id="AC-EXPORT">
+    <rect x="748.0" y="2002" width="682.0" height="240" rx="13" class="panel" />
+    <text x="767.0" y="2027" class="id">AC-EXPORT</text>
+    <text x="767.0" y="2059" class="head" data-field="name">驗收｜透明 PNG 與網頁播放包</text>
+    <text x="767.0" y="2090" class="caption">需求／來源</text>
+    <text x="865.0" y="2090" class="body" data-field="source">REQ-EXPORT</text>
+    <text x="767.0" y="2119" class="caption">驗收判準</text>
+    <text x="865.0" y="2119" class="body" data-field="expected">核對透明 PNG、ZIP 成員與素材連結；測試合法請求及拒絕的 API 輸入。</text>
+    <text x="767.0" y="2148" class="caption">測試來源</text>
+    <text x="865.0" y="2148" class="body" data-field="evidence"><tspan x="865.0" y="2148">tests/studio.spec.ts、server/export.test.ts、</tspan><tspan x="865.0" y="2171">tests/demo/demo.spec.ts</tspan></text>
+    <a href="03-actions.svg#API-ZIP" data-kind="jump" data-from="AC-EXPORT" data-to="API-ZIP">
+      <rect x="767.0" y="2198" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 2213h19" class="jump" />
+      <text x="807.0" y="2218" class="link">查閱</text>
+      <text x="1401.0" y="2218" class="linkid" text-anchor="end">FIG-03#API-ZIP</text>
+    </a>
+  </g>
+  <g id="REQ-RWD">
+    <rect x="50.0" y="2256" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="2281" class="id">REQ-RWD</text>
+    <text x="69.0" y="2313" class="head" data-field="name">響應式與鍵盤操作</text>
+    <text x="69.0" y="2344" class="caption">規則</text>
+    <text x="167.0" y="2344" class="body" data-field="rule">工作台與 Demo 在不同寬度保留主要控制，並支援鍵盤與減少動態效果。</text>
+    <text x="69.0" y="2373" class="caption">驗收節點</text>
+    <text x="167.0" y="2373" class="body" data-field="acceptance">AC-RWD</text>
+    <a href="#AC-RWD" data-kind="jump" data-from="REQ-RWD" data-to="AC-RWD">
+      <rect x="69.0" y="2400" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 2415h19" class="jump" />
+      <text x="109.0" y="2420" class="link">查閱</text>
+      <text x="703.0" y="2420" class="linkid" text-anchor="end">FIG-01#AC-RWD</text>
+    </a>
+  </g>
+  <g id="AC-RWD">
+    <rect x="748.0" y="2256" width="682.0" height="263" rx="13" class="panel" />
+    <text x="767.0" y="2281" class="id">AC-RWD</text>
+    <text x="767.0" y="2313" class="head" data-field="name">驗收｜響應式與鍵盤操作</text>
+    <text x="767.0" y="2344" class="caption">需求／來源</text>
+    <text x="865.0" y="2344" class="body" data-field="source">REQ-RWD</text>
+    <text x="767.0" y="2373" class="caption">驗收判準</text>
+    <text x="865.0" y="2373" class="body" data-field="expected"><tspan x="865.0" y="2373">操作 320、390、768、1440 px 工作台，以及 390、768 px Demo，</tspan><tspan x="865.0" y="2396">檢查溢位、焦點及可用性。</tspan></text>
+    <text x="767.0" y="2425" class="caption">測試來源</text>
+    <text x="865.0" y="2425" class="body" data-field="evidence"><tspan x="865.0" y="2425">tests/enterprise-responsive.spec.ts、</tspan><tspan x="865.0" y="2448">tests/demo/responsive.spec.ts</tspan></text>
+    <a href="02-init.svg#SYS-RWD" data-kind="jump" data-from="AC-RWD" data-to="SYS-RWD">
+      <rect x="767.0" y="2475" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 2490h19" class="jump" />
+      <text x="807.0" y="2495" class="link">查閱</text>
+      <text x="1401.0" y="2495" class="linkid" text-anchor="end">FIG-02#SYS-RWD</text>
+    </a>
+  </g>
+  <g id="REQ-SDK">
+    <rect x="50.0" y="2533" width="682.0" height="188" rx="13" class="panel" />
+    <text x="69.0" y="2558" class="id">REQ-SDK</text>
+    <text x="69.0" y="2590" class="head" data-field="name">嵌入式編輯器與控制器</text>
+    <text x="69.0" y="2621" class="caption">規則</text>
+    <text x="167.0" y="2621" class="body" data-field="rule">供主程式透過 ESM 使用 MioEditor 或 MotionController。</text>
+    <text x="69.0" y="2650" class="caption">驗收節點</text>
+    <text x="167.0" y="2650" class="body" data-field="acceptance">AC-SDK</text>
+    <a href="#AC-SDK" data-kind="jump" data-from="REQ-SDK" data-to="AC-SDK">
+      <rect x="69.0" y="2677" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M79.0 2692h19" class="jump" />
+      <text x="109.0" y="2697" class="link">查閱</text>
+      <text x="703.0" y="2697" class="linkid" text-anchor="end">FIG-01#AC-SDK</text>
+    </a>
+  </g>
+  <g id="AC-SDK">
+    <rect x="748.0" y="2533" width="682.0" height="240" rx="13" class="panel" />
+    <text x="767.0" y="2558" class="id">AC-SDK</text>
+    <text x="767.0" y="2590" class="head" data-field="name">驗收｜嵌入式編輯器與控制器</text>
+    <text x="767.0" y="2621" class="caption">需求／來源</text>
+    <text x="865.0" y="2621" class="body" data-field="source">REQ-SDK</text>
+    <text x="767.0" y="2650" class="caption">驗收判準</text>
+    <text x="865.0" y="2650" class="body" data-field="expected"><tspan x="865.0" y="2650">安裝 tarball 後載入編輯器與播放器，驗證動作、透明 PNG 與釋放資</tspan><tspan x="865.0" y="2673">源。</tspan></text>
+    <text x="767.0" y="2702" class="caption">測試來源</text>
+    <text x="865.0" y="2702" class="body" data-field="evidence">tests/enterprise-sdk.spec.ts、src/core/sdk.test.ts</text>
+    <a href="02-init.svg#SYS-SDK" data-kind="jump" data-from="AC-SDK" data-to="SYS-SDK">
+      <rect x="767.0" y="2729" width="644.0" height="30" rx="6" class="chip" />
+      <path d="M777.0 2744h19" class="jump" />
+      <text x="807.0" y="2749" class="link">查閱</text>
+      <text x="1401.0" y="2749" class="linkid" text-anchor="end">FIG-02#SYS-SDK</text>
+    </a>
+  </g>
+  <text x="50" y="2817" class="section">名詞與文件資訊</text>
+  <path d="M50 2832h1380" stroke="#d9d2e7" fill="none" />
+  <g id="TERM-PROJECT">
+    <rect x="50.0" y="2848" width="682.0" height="178" rx="13" class="panel" />
+    <text x="69.0" y="2873" class="id">TERM-PROJECT</text>
+    <text x="69.0" y="2905" class="head" data-field="name">工作副本</text>
+    <text x="69.0" y="2936" class="caption">需求／來源</text>
+    <text x="167.0" y="2936" class="body" data-field="source">REQ-SAVE</text>
+    <text x="69.0" y="2965" class="caption">定義</text>
+    <text x="167.0" y="2965" class="body" data-field="meaning"><tspan x="167.0" y="2965">目前開啟的版本 1 Project 結構。獨立 .mio.json 內嵌圖片，ZIP </tspan><tspan x="167.0" y="2988">內的 JSON 使用相對素材路徑。</tspan></text>
+  </g>
+  <g id="TERM-PLAYER">
+    <rect x="748.0" y="2848" width="682.0" height="178" rx="13" class="panel" />
+    <text x="767.0" y="2873" class="id">TERM-PLAYER</text>
+    <text x="767.0" y="2905" class="head" data-field="name">角色播放器</text>
+    <text x="767.0" y="2936" class="caption">需求／來源</text>
+    <text x="865.0" y="2936" class="body" data-field="source">REQ-PLAY</text>
+    <text x="767.0" y="2965" class="caption">定義</text>
+    <text x="865.0" y="2965" class="body" data-field="meaning"><tspan x="865.0" y="2965">CharacterPlayer 共用於工作台、Demo 與 SDK。支援 Canvas 2D、</tspan><tspan x="865.0" y="2988">GPU 網格及 Canvas fallback。</tspan></text>
+  </g>
+  <g id="TERM-LAYER">
+    <rect x="50.0" y="3040" width="682.0" height="155" rx="13" class="panel" />
+    <text x="69.0" y="3065" class="id">TERM-LAYER</text>
+    <text x="69.0" y="3097" class="head" data-field="name">圖層順序</text>
+    <text x="69.0" y="3128" class="caption">需求／來源</text>
+    <text x="167.0" y="3128" class="body" data-field="source">REQ-LAYERS</text>
+    <text x="69.0" y="3157" class="caption">定義</text>
+    <text x="167.0" y="3157" class="body" data-field="meaning">專案陣列由後往前，工作台列表反向呈現。匯入檢查最後一張在最前方。</text>
+  </g>
+  <g id="SCR-START">
+    <rect x="748.0" y="3040" width="682.0" height="207" rx="13" class="panel" />
+    <text x="767.0" y="3065" class="id">SCR-START</text>
+    <text x="767.0" y="3097" class="head" data-field="name">瀏覽器入口</text>
+    <text x="767.0" y="3128" class="caption">產品入口</text>
+    <text x="865.0" y="3128" class="body" data-field="route"><tspan x="865.0" y="3128">本機工作台使用 Vite 或 Node 網址。公開 Demo 使用 Pages 的部</tspan><tspan x="865.0" y="3151">署根路徑。</tspan></text>
+    <text x="767.0" y="3180" class="caption">物件</text>
+    <text x="865.0" y="3180" class="body" data-field="object">OBJ-ENTRY</text>
+    <text x="767.0" y="3209" class="caption">操作後</text>
+    <text x="865.0" y="3209" class="body" data-field="state">工作台與 Demo 可直接開啟。角色素材的載入狀態在圖 02 定義。</text>
+  </g>
+  <g id="OBJ-ENTRY">
+    <rect x="50.0" y="3261" width="682.0" height="155" rx="13" class="panel" />
+    <text x="69.0" y="3286" class="id">OBJ-ENTRY</text>
+    <text x="69.0" y="3318" class="head" data-field="name">開啟入口網址</text>
+    <text x="69.0" y="3349" class="caption">初始狀態</text>
+    <text x="167.0" y="3349" class="body" data-field="initial">瀏覽器網址列可輸入</text>
+    <text x="69.0" y="3378" class="caption">控制條件</text>
+    <text x="167.0" y="3378" class="body" data-field="guard">開啟與目標環境相符的網址</text>
+  </g>
+  <g id="OBJ-GALLERY">
+    <rect x="748.0" y="3261" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="3286" class="id">OBJ-GALLERY</text>
+    <text x="767.0" y="3318" class="head" data-field="name">角色範例</text>
+    <text x="767.0" y="3349" class="caption">所屬畫面</text>
+    <text x="865.0" y="3349" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="3378" class="caption">初始狀態</text>
+    <text x="865.0" y="3378" class="body" data-field="initial">工作台按鈕可用</text>
+    <text x="767.0" y="3407" class="caption">控制條件</text>
+    <text x="865.0" y="3407" class="body" data-field="guard">選擇任一範例即替換目前工作副本，復原可返回前一份。</text>
+  </g>
+  <g id="OBJ-CHARACTER">
+    <rect x="50.0" y="3459" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="3484" class="id">OBJ-CHARACTER</text>
+    <text x="69.0" y="3516" class="head" data-field="name">選擇角色</text>
+    <text x="69.0" y="3547" class="caption">所屬畫面</text>
+    <text x="167.0" y="3547" class="body" data-field="screen">SCR-DEMO</text>
+    <text x="69.0" y="3576" class="caption">初始狀態</text>
+    <text x="167.0" y="3576" class="body" data-field="initial">花音</text>
+    <text x="69.0" y="3605" class="caption">控制條件</text>
+    <text x="167.0" y="3605" class="body" data-field="guard">切換角色重建播放器。素材載入後啟用動作與透明 PNG。</text>
+  </g>
+  <g id="UI-ENTRY">
+    <rect x="748.0" y="3459" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="3484" class="id">UI-ENTRY</text>
+    <text x="767.0" y="3516" class="head" data-field="name">工作台與公開 Demo</text>
+    <text x="767.0" y="3547" class="caption">所屬畫面</text>
+    <text x="865.0" y="3547" class="body" data-field="screen">SCR-START</text>
+    <text x="767.0" y="3576" class="caption">工作台</text>
+    <text x="865.0" y="3576" class="body" data-field="studio">本機工作台</text>
+    <text x="767.0" y="3605" class="caption">Demo</text>
+    <text x="865.0" y="3605" class="body" data-field="demo">公開 Demo</text>
+  </g>
+  <g id="DOC-MIO">
+    <rect x="50.0" y="3657" width="682.0" height="265" rx="13" class="panel" />
+    <text x="69.0" y="3682" class="id">DOC-MIO</text>
+    <text x="69.0" y="3714" class="head" data-field="name">文件控制</text>
+    <text x="69.0" y="3745" class="caption">版次</text>
+    <text x="167.0" y="3745" class="body" data-field="version">Mio Studio 工作區｜文件修訂 1.0 · 2026-12-07</text>
+    <text x="69.0" y="3774" class="caption">依據</text>
+    <text x="167.0" y="3774" class="body" data-field="standard"><tspan x="167.0" y="3774">VADE-SPEC-0001 · 1.4.0 Draft 01 · 交換格式 1 · </tspan><tspan x="167.0" y="3797">static-project</tspan></text>
+    <text x="69.0" y="3826" class="caption">範圍</text>
+    <text x="167.0" y="3826" class="body" data-field="scope">DOC · 現況規格 · 本機工作台、靜態 Demo、SDK 邊界與 ZIP API</text>
+    <text x="69.0" y="3855" class="caption">選用擴充</text>
+    <text x="167.0" y="3855" class="body" data-field="extensions">使用核心 SVG 設定檔。選用 DFD、BOARD、DELIVERY 未採用。</text>
+    <text x="69.0" y="3884" class="caption">修訂紀錄</text>
+    <text x="167.0" y="3884" class="body" data-field="record">初版，記錄工作區現有行為。受影響識別碼為本套件新增的全部節點。</text>
+  </g>
+  <g id="VERIFY-MIO">
+    <rect x="748.0" y="3657" width="682.0" height="438" rx="13" class="panel" />
+    <text x="767.0" y="3682" class="id">VERIFY-MIO</text>
+    <text x="767.0" y="3714" class="head" data-field="name">驗證紀錄</text>
+    <text x="767.0" y="3745" class="caption">日期</text>
+    <text x="865.0" y="3745" class="body" data-field="date">2026-12-07</text>
+    <text x="767.0" y="3774" class="caption">結構</text>
+    <text x="865.0" y="3774" class="body" data-field="structure"><tspan x="865.0" y="3774">通過：3 圖、87 節點、21 組成對步驟、7 組需求／驗收。XML、XSD、</tspan><tspan x="865.0" y="3797">摘要、綁定、連線與四項拒絕測試皆通過。</tspan></text>
+    <text x="767.0" y="3826" class="caption">呈現</text>
+    <text x="865.0" y="3826" class="body" data-field="render"><tspan x="865.0" y="3826">通過：Chromium 1480×970，檢視三圖、焦點與灰階線型。六次離線圖</tspan><tspan x="865.0" y="3849">內及跨圖跳轉成功。</tspan></text>
+    <text x="767.0" y="3878" class="caption">斷點查驗</text>
+    <text x="865.0" y="3878" class="body" data-field="boundary"><tspan x="865.0" y="3878">通過：工作台 700／701、1100／1101 px；Demo 720／721、1000</tspan><tspan x="865.0" y="3901">／1001 px。排列符合圖 02，沒有水平溢位。</tspan></text>
+    <text x="767.0" y="3930" class="caption">產品抽測</text>
+    <text x="865.0" y="3930" class="body" data-field="products"><tspan x="865.0" y="3930">通過：7 項匯入及工作台響應式測試、5 項 Demo 瀏覽器測試、5 項匯出</tspan><tspan x="865.0" y="3953">服務測試、1 項工作台完整操作測試。</tspan></text>
+    <text x="767.0" y="3982" class="caption">測試來源</text>
+    <text x="865.0" y="3982" class="body" data-field="evidence"><tspan x="865.0" y="3982">產品測試來源見各 AC 節點；既有 SDK 與其他驗收紀錄見 </tspan><tspan x="865.0" y="4005">docs/qa/enterprise/validation.json。</tspan></text>
+    <text x="767.0" y="4034" class="caption">驗證範圍</text>
+    <text x="865.0" y="4034" class="body" data-field="limits"><tspan x="865.0" y="4034">本輪評估文件結構、操作流程與對應行為。跨工具互通性依附錄 B 記為未評</tspan><tspan x="865.0" y="4057">估。</tspan></text>
+  </g>
+  <text x="50" y="4145" class="caption">Mio Studio  ·  FIG-01  ·  文件修訂 1.0</text>
+</svg>

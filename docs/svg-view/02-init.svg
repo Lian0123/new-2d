@@ -1,0 +1,1399 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:v="urn:visual-ai-dev:1" id="FIG-02" viewBox="0 0 1480 5295" width="1480" height="5295" role="document" aria-labelledby="svg-title svg-desc" lang="zh-Hant">
+  <title id="svg-title">Mio Studio｜畫面初始化與響應式版面</title>
+  <desc id="svg-desc">追蹤角色素材就緒、載入失敗與重試，以及手機、平板、桌面的操作配置。</desc>
+  <metadata>
+    <v:markdown revision="1.0" xml:space="preserve" digest="sha256:07a1e8bc8978092b2e2a7f2ed20834b80f2503043f8fd87b775181045718acd3"># FIG-02 畫面初始化與響應式版面
+
+## SCR-STUDIO
+- name: Mio Studio 工作台
+- route: 本機 Vite 或 Node 根路徑，或由主程式嵌入 MioEditor。
+- loading: 顯示「正在準備角色素材…」。工作台導覽與部分控制仍顯示，畫布等待素材。
+- ready: 角色畫布顯示目前專案。圖層、參數、光影與適用的時間軸可操作。
+- failure: 畫布顯示「素材尚未載入」和原因。可按「重新載入」。
+
+## SCR-DEMO
+- name: 公開 Demo
+- route: GitHub Pages 預設 /new-2d/，實際隨部署 base。
+- loading: 顯示「角色素材載入中…」。角色選擇可用，播放、圖層、動作、光影與 PNG 停用。
+- ready: 五位角色各有 11 種預設。可播放、暫停、跳轉、操作圖層、表情、網格、視線及光影。
+- failure: 顯示原因與「重新載入」。依目前角色建立新播放器，再次嘗試載入。
+
+## UI-STUDIO
+- name: 工作台介面
+- screen: SCR-STUDIO
+- canvas: 角色畫布
+- layers: 圖層
+- controls: 參數／光影
+- timeline: 動畫時間軸
+
+## UI-DEMO
+- name: Demo 介面
+- screen: SCR-DEMO
+- canvas: 角色預覽
+- controls: 展示控制
+- output: 下載透明 PNG
+
+## OBJ-LOAD
+- name: 角色素材狀態
+- screen: SCR-STUDIO
+- initial: 正在準備角色素材…
+- guard: CharacterPlayer.load 解析並等待素材。依專案 ID 清理上一個播放器。
+
+## OBJ-RETRY
+- name: 重新載入
+- screen: SCR-STUDIO
+- initial: 隱藏
+- guard: 畫布顯示素材錯誤時出現，按下重試目前播放器。
+
+## OBJ-DEMOLOAD
+- name: 角色素材載入中…
+- screen: SCR-DEMO
+- initial: 動作和下載停用
+- guard: 角色切換或重新載入時重建播放器，由 Promise 結果決定就緒或失敗。
+
+## OBJ-DEMORETRY
+- name: 重新載入
+- screen: SCR-DEMO
+- initial: 隱藏
+- guard: 載入失敗後顯示。點擊後更新重試計數並重建。
+
+## BOOT-ENTRY
+- name: 初始化事件
+- actor: 瀏覽器／React
+- trigger: 開啟工作台、開啟 Demo 或切換角色
+- recipient: App 或 Demo 建立 CharacterPlayer，舊實例釋放。
+- input: 工作台讀取傳入的 Project、快取或預設角色。Demo 依角色 ID 與預設動作建立 Project。
+- repeat: 角色切換會清理上一實例。工作台重試按鈕會重呼 load。
+
+## BOOT-LOAD
+- name: 畫面設定與素材載入
+- source: src/App.tsx、src/demo/Demo.tsx、src/core/player.ts
+- rule: 工作台優先採主程式傳入的初始資料，獨立工作台先讀小型快取，再嘗試 IndexedDB 還原。
+- outcome: 快取讀取失敗仍可進入，素材載入失敗則保留錯誤畫面與重試入口。
+
+## BOOT-CONTROL
+- name: 就緒後套用控制
+- rule: 平台建置畫布與播放選項。Demo 僅在 ready 可播放、下載及調整效果。
+- motion: 首頁依 prefers-reduced-motion 決定初始是否播放。工作台可手動播放。
+- next: STEP-I02 或 STEP-I05
+
+## SYS-RWD
+- name: 響應式工作區
+- desktop: 工作台 &gt;1100 px：圖層｜畫布｜控制，同列排列，時間軸在下。
+- tablet: 701–1100 px：畫布 → 圖層與控制雙欄 → 時間軸。
+- mobile: ≤700 px：畫布 → 圖層 → 控制 → 時間軸。快速導覽相同順序。
+- demo: Demo &gt;1000 px 畫布與控制並列。721–1000 px 上下排列，控制內部分欄。≤720 px 控制單欄。
+- state: 跨斷點仍保留專案、選取物件、畫布與時間軸資料。
+- checks: 圖面查核以 700／701、1100／1101、720／721、1000／1001 px 為邊界。測試來源見 AC-RWD。
+
+## SYS-SDK
+- name: SDK 入口與儲存邊界
+- package: @mio-2d/studio · tarball 1.1.0 · ESM
+- editor: MioEditor 讀 initialProject。storage=false 時由主程式透過 onProjectChange 保存。
+- player: MotionController.create 驗證專案並等素材；可設定動作、參數、跳轉、截圖及 dispose。
+- fallback: PNG 和可攜 JSON 在瀏覽器處理。嵌入端可透過 exportEndpoint 指定 ZIP API。
+
+## STEP-I01
+- name: 工作台初始化
+- actor: 瀏覽器
+- trigger: 開啟工作台、切換角色或重試
+- before: 工作台｜正在準備角色素材
+- after: 工作台｜讀取目前角色
+- observe: 觀察畫布的載入提示
+- result: 讀取專案並請求素材。
+- state: 等待播放器完成
+- rule: BOOT-ENTRY
+- object: OBJ-LOAD
+- nexta: 素材就緒 I02
+- nextb: 素材讀取失敗 I03
+
+## STEP-I02
+- name: 工作台顯示角色
+- actor: 瀏覽器
+- trigger: 目前角色素材載入成功
+- before: 工作台｜素材載入中
+- after: 工作台｜畫布就緒
+- observe: 畫布出現角色，可操作圖層與控制
+- result: 套用目前專案、圖層與播放設定。
+- state: 就緒，可進入編輯
+- rule: SCR-STUDIO
+- object: OBJ-LOAD
+- nexta: 選擇匯入素材 D01
+- nextb: 編輯角色或動作 P01
+- nextc: 儲存或匯出 P04
+
+## STEP-I03
+- name: 工作台素材失敗與重試
+- actor: 瀏覽器／編輯者
+- trigger: 播放器回傳素材錯誤
+- before: 工作台｜讀取素材
+- after: 工作台｜顯示錯誤與重新載入
+- observe: 畫布顯示原因與重新載入鍵
+- result: 保留目前專案，按鍵重新呼叫 load。
+- state: 素材失敗，可重試
+- rule: SCR-STUDIO
+- object: OBJ-RETRY
+- nexta: 按重新載入 I01
+
+## STEP-I04
+- name: 公開 Demo 載入素材
+- actor: 瀏覽器
+- trigger: 開啟 Demo、選另一角色或重試
+- before: 瀏覽器｜可開啟公開 Demo
+- after: Demo｜載入中，下載停用
+- observe: 播放、圖層及動作控制等待素材
+- result: 依目前角色 ID 初始化播放器。
+- state: 載入中，保留角色選擇
+- rule: SCR-DEMO
+- object: OBJ-DEMOLOAD
+- nexta: 載入成功 I05
+- nextb: 載入失敗 I06
+
+## STEP-I05
+- name: Demo 播放與手動表情
+- actor: 體驗者
+- trigger: 素材就緒後操作播放或表情
+- before: Demo｜載入中
+- after: Demo｜角色與操作已就緒
+- observe: 可跳轉、調整表情或切換圖層
+- result: 手動覆寫可由「恢復動畫控制」清除。
+- state: 就緒，播放與下載可用
+- rule: BOOT-CONTROL
+- object: OBJ-CHARACTER
+- nexta: 換另一位角色 I04
+- nextb: 下載透明 PNG I07
+
+## STEP-I06
+- name: Demo 素材失敗與重試
+- actor: 體驗者
+- trigger: 播放器讀取素材失敗
+- before: Demo｜素材載入中
+- after: Demo｜角色載入失敗
+- observe: 錯誤區重試可用，PNG 停用
+- result: 重試會重新建立目前角色的播放器。
+- state: 失敗，可換角色或重試
+- rule: SCR-DEMO
+- object: OBJ-DEMORETRY
+- nexta: 按重新載入或換角色 I04
+
+## STEP-I07
+- name: 從 Demo 下載目前影格
+- actor: 體驗者
+- trigger: 按「下載透明 PNG」
+- before: Demo｜下載可用
+- after: Demo｜下載完成通知
+- observe: 產生時按鈕停用，完成後可再下載
+- result: 成功交付透明 PNG，失敗顯示下載原因。
+- state: PNG 由瀏覽器產生
+- rule: ACT-PNG
+- object: OBJ-PNG
+- end: 完成下載。失敗時可留在 Demo 再按下載。
+</v:markdown>
+  </metadata>
+  <defs>
+    <style>
+text{font-family:'PingFang TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;fill:#23203b}
+.meta{font-weight:700;font-size:13px;letter-spacing:1px;fill:#66518e}
+.display{font-weight:750;font-size:48px}.sub{font-size:19px;fill:#524a66}
+.section{font-size:27px;font-weight:740}.id{font-family:ui-monospace,monospace;font-size:13px;font-weight:700;fill:#60488b}
+.head{font-size:24px;font-weight:730}.body{font-size:16px}.caption{font-size:13px;font-weight:700;fill:#625875}
+.small{font-size:14px}.link{font-size:14px;font-weight:680;fill:#493279;text-decoration:underline}
+.linkid{font-family:ui-monospace,monospace;font-size:11px;fill:#493279}
+.ui{font-size:14px;fill:#f5edfc}.uis{font-size:12px;fill:#ebe1f8}.uit{font-weight:700;font-size:16px;fill:#fff8ff}
+.uidim{font-size:12px;fill:#b9afc6}.muted{fill:#696079}.uil{font-size:13px;fill:#30233e}
+.panel{fill:#fff;stroke:#d8d2e4}.chip{fill:#f3effa;stroke:#d7cce8}
+.appframe{fill:#292435;stroke:#514763}.appbar{fill:#382f47}
+.surface{fill:#382e47;stroke:#665778}.canvas{fill:#211d2c;stroke:#665778}
+.enabled{fill:#5d4586;stroke:#bb9ddf}.disabled{fill:#3d3747;stroke:#a49bb4;stroke-dasharray:5 4}
+.notice{fill:#f7effa;stroke:#9981b4}.alert{fill:#fbe9e6;stroke:#b17278}
+.flow,.window,.jump{fill:none;stroke:#494055;stroke-width:2}
+.flow{marker-end:url(#arrow-flow)}.window{stroke-dasharray:11 7;marker-end:url(#arrow-window)}
+.jump{stroke-dasharray:1 6;stroke-linecap:round;marker-end:url(#arrow-jump)}
+.focusring{fill:none;stroke:#f1c273;stroke-width:1.8}.focusdot{fill:#f1c273;stroke:#34274e;stroke-width:1}
+:target&gt;rect:first-of-type{stroke:#7e56af;stroke-width:2.8}
+a:hover .chip,a:focus .chip{fill:#e7daf6;stroke:#6c4f96}
+</style>
+    <marker id="arrow-flow" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0L9 4.5 0 9Z" fill="#494055" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-window" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 1l4 3.5L0 8m4-7l4 3.5L4 8" fill="none" stroke="#494055" stroke-width="1" />
+    </marker>
+    <marker id="arrow-jump" viewBox="-1 -1 11 11" refX="8" refY="4.5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 4.5L4.5 0 9 4.5 4.5 9Z" fill="#f8f5fc" stroke="#494055" stroke-width="1" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1480" height="5295" rx="0" fill="#f7f4fa" />
+  <rect x="0" y="0" width="1480" height="153" rx="0" fill="#eee6f7" />
+  <rect x="0" y="0" width="11" height="153" rx="0" fill="#6e4d98" />
+  <text x="50" y="36" class="meta">MIO STUDIO     /     FIG-02</text>
+  <text x="50" y="94" class="display">畫面初始化與響應式版面</text>
+  <text x="50" y="129" class="sub">追蹤角色素材就緒、載入失敗與重試，以及手機、平板、桌面的操作配置。</text>
+  <text x="1430" y="35" class="meta" text-anchor="end">VADE 1   ·   2026-12-07</text>
+  <text x="50" y="197" class="section">初始化事件</text>
+  <path d="M50 212h1380" stroke="#d9d2e7" fill="none" />
+  <rect x="50.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="65.0" y="253" class="id">BOOT-ENTRY</text>
+  <text x="65.0" y="278" class="head">初始化事件</text>
+  <rect x="573.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="588.0" y="253" class="id">BOOT-LOAD</text>
+  <text x="588.0" y="278" class="head">畫面設定與素材載入</text>
+  <g data-kind="flow" data-from="BOOT-ENTRY" data-to="BOOT-LOAD" data-when="建立播放器">
+    <path d="M390.0 272H565.0" class="flow" />
+    <text x="477.5" y="262" class="caption" text-anchor="middle">建立播放器</text>
+  </g>
+  <rect x="1096.0" y="229" width="334" height="70" rx="10" class="chip" />
+  <text x="1111.0" y="253" class="id">BOOT-CONTROL</text>
+  <text x="1111.0" y="278" class="head">就緒後套用控制</text>
+  <g data-kind="flow" data-from="BOOT-LOAD" data-to="BOOT-CONTROL" data-when="素材載入成功">
+    <path d="M913.0 272H1088.0" class="flow" />
+    <text x="1000.5" y="262" class="caption" text-anchor="middle">素材載入成功</text>
+  </g>
+  <a href="01-index.svg#STEP-L01" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-L01">
+    <rect x="50.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 327h19" class="jump" />
+    <text x="90.0" y="332" class="link">回專案索引</text>
+    <text x="492.0" y="332" class="linkid" text-anchor="end">FIG-01#STEP-L01</text>
+  </a>
+  <a href="#STEP-I01" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-I01">
+    <rect x="514.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 327h19" class="jump" />
+    <text x="554.0" y="332" class="link">工作台初始化</text>
+    <text x="956.0" y="332" class="linkid" text-anchor="end">FIG-02#STEP-I01</text>
+  </a>
+  <a href="#STEP-I03" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-I03">
+    <rect x="978.0" y="312" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 327h19" class="jump" />
+    <text x="1018.0" y="332" class="link">工作台重試</text>
+    <text x="1420.0" y="332" class="linkid" text-anchor="end">FIG-02#STEP-I03</text>
+  </a>
+  <a href="#STEP-I04" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-I04">
+    <rect x="50.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 365h19" class="jump" />
+    <text x="90.0" y="370" class="link">Demo 初始化</text>
+    <text x="492.0" y="370" class="linkid" text-anchor="end">FIG-02#STEP-I04</text>
+  </a>
+  <a href="#STEP-I06" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-I06">
+    <rect x="514.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 365h19" class="jump" />
+    <text x="554.0" y="370" class="link">Demo 重試</text>
+    <text x="956.0" y="370" class="linkid" text-anchor="end">FIG-02#STEP-I06</text>
+  </a>
+  <a href="#SYS-RWD" data-kind="jump" data-from="BOOT-ENTRY" data-to="SYS-RWD">
+    <rect x="978.0" y="350" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 365h19" class="jump" />
+    <text x="1018.0" y="370" class="link">響應式配置</text>
+    <text x="1420.0" y="370" class="linkid" text-anchor="end">FIG-02#SYS-RWD</text>
+  </a>
+  <a href="03-actions.svg#STEP-D01" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-D01">
+    <rect x="50.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M60.0 403h19" class="jump" />
+    <text x="90.0" y="408" class="link">進入匯入流程</text>
+    <text x="492.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+  </a>
+  <a href="03-actions.svg#STEP-P01" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-P01">
+    <rect x="514.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M524.0 403h19" class="jump" />
+    <text x="554.0" y="408" class="link">進入編輯流程</text>
+    <text x="956.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+  </a>
+  <a href="03-actions.svg#STEP-P04" data-kind="jump" data-from="BOOT-ENTRY" data-to="STEP-P04">
+    <rect x="978.0" y="388" width="452.0" height="30" rx="6" class="chip" />
+    <path d="M988.0 403h19" class="jump" />
+    <text x="1018.0" y="408" class="link">進入匯出流程</text>
+    <text x="1420.0" y="408" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+  </a>
+  <g id="STEP-I01" data-walk="I01">
+    <rect x="50" y="442" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="472" class="id">STEP-I01</text>
+    <text x="188" y="473" class="head" data-field="name">工作台初始化</text>
+    <path d="M72 493h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="72" y="519" class="meta">操作前</text>
+      <text x="72" y="545" class="small" data-field="before">工作台｜正在準備角色素材</text>
+      <g transform="translate(72 558)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="119" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" data-copy="OBJ-LOAD.initial" text-anchor="middle">正在準備角色素材…</text>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="785" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="524" y="519" class="meta">操作後</text>
+      <text x="524" y="545" class="small" data-field="after">工作台｜讀取目前角色</text>
+      <g transform="translate(524 558)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="119" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" data-copy="OBJ-LOAD.initial" text-anchor="middle">正在準備角色素材…</text>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="785" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <path d="M512 624l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="524" class="caption">執行者</text>
+    <text x="1041" y="524" class="small" data-field="actor">瀏覽器</text>
+    <text x="980" y="548" class="caption">觸發</text>
+    <text x="1041" y="548" class="small" data-field="trigger">開啟工作台、切換角色或重試</text>
+    <text x="980" y="572" class="caption">觀察</text>
+    <text x="1041" y="572" class="small" data-field="observe">觀察畫布的載入提示</text>
+    <text x="980" y="596" class="caption">結果</text>
+    <text x="1041" y="596" class="small" data-field="result">讀取專案並請求素材。</text>
+    <text x="980" y="620" class="caption">操作後</text>
+    <text x="1041" y="620" class="small" data-field="state">等待播放器完成</text>
+    <text x="980" y="644" class="caption">規則</text>
+    <a href="#BOOT-ENTRY" data-rule-ref="BOOT-ENTRY">
+      <text x="1041" y="644" class="link" data-field="rule">BOOT-ENTRY</text>
+    </a>
+    <text x="980" y="667" class="caption">物件</text>
+    <a href="#OBJ-LOAD" data-rule-ref="OBJ-LOAD">
+      <text x="1041" y="667" class="link" data-field="object">OBJ-LOAD</text>
+    </a>
+    <a href="#STEP-I02" data-kind="jump" data-from="STEP-I01" data-to="STEP-I02" data-step-next="I02">
+      <rect x="980" y="713" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 728h19" class="jump" />
+      <text x="1020" y="733" class="link" data-field="nexta">素材就緒 I02</text>
+      <text x="1398" y="733" class="linkid" text-anchor="end">FIG-02#STEP-I02</text>
+    </a>
+    <a href="#STEP-I03" data-kind="jump" data-from="STEP-I01" data-to="STEP-I03" data-step-next="I03">
+      <rect x="980" y="748" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 763h19" class="jump" />
+      <text x="1020" y="768" class="link" data-field="nextb">素材讀取失敗 I03</text>
+      <text x="1398" y="768" class="linkid" text-anchor="end">FIG-02#STEP-I03</text>
+    </a>
+  </g>
+  <g id="STEP-I02" data-walk="I02">
+    <rect x="50" y="825" width="1380" height="389" rx="15" class="panel" />
+    <text x="72" y="855" class="id">STEP-I02</text>
+    <text x="188" y="856" class="head" data-field="name">工作台顯示角色</text>
+    <path d="M72 876h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="72" y="902" class="meta">操作前</text>
+      <text x="72" y="928" class="small" data-field="before">工作台｜素材載入中</text>
+      <g transform="translate(72 941)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="119" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" data-copy="OBJ-LOAD.initial" text-anchor="middle">正在準備角色素材…</text>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1168" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="524" y="902" class="meta">操作後</text>
+      <text x="524" y="928" class="small" data-field="after">工作台｜畫布就緒</text>
+      <g transform="translate(524 941)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <circle cx="215" cy="123" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M183 162 Q189 135 204 135 H226 Q242 137 248 162Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M187 136 Q187 89 215 92 Q244 89 244 136Z" fill="#a68ac1" />
+        <circle cx="215" cy="120" r="16" fill="#f3d6c9" />
+        <path d="M199 116 Q201 97 215 98 Q232 100 233 119 Q223 118 215 109 Q207 119 199 116Z" fill="#5b3d72" />
+        <circle cx="209" cy="121" r="1.6" fill="#39254c" />
+        <circle cx="222" cy="121" r="1.6" fill="#39254c" />
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1168" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <path d="M512 1007l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="907" class="caption">執行者</text>
+    <text x="1041" y="907" class="small" data-field="actor">瀏覽器</text>
+    <text x="980" y="931" class="caption">觸發</text>
+    <text x="1041" y="931" class="small" data-field="trigger">目前角色素材載入成功</text>
+    <text x="980" y="955" class="caption">觀察</text>
+    <text x="1041" y="955" class="small" data-field="observe">畫布出現角色，可操作圖層與控制</text>
+    <text x="980" y="979" class="caption">結果</text>
+    <text x="1041" y="979" class="small" data-field="result">套用目前專案、圖層與播放設定。</text>
+    <text x="980" y="1003" class="caption">操作後</text>
+    <text x="1041" y="1003" class="small" data-field="state">就緒，可進入編輯</text>
+    <text x="980" y="1027" class="caption">規則</text>
+    <a href="#SCR-STUDIO" data-rule-ref="SCR-STUDIO">
+      <text x="1041" y="1027" class="link" data-field="rule">SCR-STUDIO</text>
+    </a>
+    <text x="980" y="1050" class="caption">物件</text>
+    <a href="#OBJ-LOAD" data-rule-ref="OBJ-LOAD">
+      <text x="1041" y="1050" class="link" data-field="object">OBJ-LOAD</text>
+    </a>
+    <a href="03-actions.svg#STEP-D01" data-kind="jump" data-from="STEP-I02" data-to="STEP-D01" data-step-next="D01">
+      <rect x="980" y="1096" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1111h19" class="jump" />
+      <text x="1020" y="1116" class="link" data-field="nexta">選擇匯入素材 D01</text>
+      <text x="1398" y="1116" class="linkid" text-anchor="end">FIG-03#STEP-D01</text>
+    </a>
+    <a href="03-actions.svg#STEP-P01" data-kind="jump" data-from="STEP-I02" data-to="STEP-P01" data-step-next="P01">
+      <rect x="980" y="1131" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1146h19" class="jump" />
+      <text x="1020" y="1151" class="link" data-field="nextb">編輯角色或動作 P01</text>
+      <text x="1398" y="1151" class="linkid" text-anchor="end">FIG-03#STEP-P01</text>
+    </a>
+    <a href="03-actions.svg#STEP-P04" data-kind="jump" data-from="STEP-I02" data-to="STEP-P04" data-step-next="P04">
+      <rect x="980" y="1166" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1181h19" class="jump" />
+      <text x="1020" y="1186" class="link" data-field="nextc">儲存或匯出 P04</text>
+      <text x="1398" y="1186" class="linkid" text-anchor="end">FIG-03#STEP-P04</text>
+    </a>
+  </g>
+  <g id="STEP-I03" data-walk="I03">
+    <rect x="50" y="1230" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="1260" class="id">STEP-I03</text>
+    <text x="188" y="1261" class="head" data-field="name">工作台素材失敗與重試</text>
+    <path d="M72 1281h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-STUDIO" data-focus="OBJ-LOAD">
+      <text x="72" y="1307" class="meta">操作前</text>
+      <text x="72" y="1333" class="small" data-field="before">工作台｜讀取素材</text>
+      <g transform="translate(72 1346)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="119" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" data-copy="OBJ-LOAD.initial" text-anchor="middle">正在準備角色素材…</text>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-LOAD">
+          <circle cx="142" cy="108" r="10" class="focusring" />
+          <circle cx="142" cy="108" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1573" class="id">SCR-STUDIO  ·  ◎ OBJ-LOAD</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-STUDIO" data-focus="OBJ-RETRY">
+      <text x="524" y="1307" class="meta">操作後</text>
+      <text x="524" y="1333" class="small" data-field="after">工作台｜顯示錯誤與重新載入</text>
+      <g transform="translate(524 1346)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="32" rx="7" class="appbar" />
+        <text x="13" y="22" class="uit">Mio Studio</text>
+        <text x="108" y="21" class="ui">花音</text>
+        <g data-ui-ref="OBJ-SAVE" data-state="enabled">
+          <rect x="160" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="197.5" y="21" class="uis" data-copy="OBJ-SAVE.name" text-anchor="middle">儲存專案</text>
+        </g>
+        <g>
+          <rect x="239" y="3" width="75" height="27" rx="5" class="enabled" />
+          <text x="276.5" y="21" class="uis" text-anchor="middle">預覽網頁</text>
+        </g>
+        <g data-ui-ref="OBJ-ZIP" data-state="enabled">
+          <rect x="319" y="3" width="101" height="27" rx="5" class="enabled" />
+          <text x="369.5" y="21" class="uis" text-anchor="middle">匯出網頁</text>
+        </g>
+        <text x="13" y="50" class="uis">角色製作</text>
+        <text x="72" y="50" class="uis" data-ui-ref="OBJ-BIND" data-state="visible" data-copy="OBJ-BIND.name">網格綁定</text>
+        <text x="138" y="50" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">動畫編輯</text>
+        <text x="274" y="50" class="uis" data-ui-ref="OBJ-HISTORY" data-state="visible">／ 復原</text>
+        <text x="343" y="50" class="uis" data-ui-ref="OBJ-GALLERY" data-state="visible" data-copy="OBJ-GALLERY.name">角色範例</text>
+        <rect x="9" y="59" width="102" height="114" rx="5" class="surface" />
+        <rect x="116" y="59" width="197" height="114" rx="5" class="canvas" />
+        <rect x="318" y="59" width="104" height="114" rx="5" class="surface" />
+        <text x="15" y="76" class="uit" data-copy="UI-STUDIO.layers">圖層</text>
+        <text x="93" y="76" class="uis" data-ui-ref="OBJ-IMPORT" data-state="visible" text-anchor="end">＋</text>
+        <text x="125" y="76" class="uis" data-copy="UI-STUDIO.canvas">角色畫布</text>
+        <text x="303" y="76" class="uis" data-ui-ref="OBJ-PNG" data-state="visible" text-anchor="end">PNG</text>
+        <rect x="15" y="83" width="89" height="17" rx="3" fill="#4f3c62" />
+        <text x="21" y="96" class="uis">前髮</text>
+        <rect x="15" y="103" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="116" class="uis">臉部</text>
+        <rect x="15" y="123" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="136" class="uis">上衣</text>
+        <rect x="15" y="143" width="89" height="17" rx="3" fill="#40364e" />
+        <text x="21" y="156" class="uis">後髮</text>
+        <text x="325" y="76" class="uis" data-ui-ref="OBJ-LIGHT" data-state="visible" data-copy="UI-STUDIO.controls">參數／光影</text>
+        <text x="325" y="99" class="uis">眼睛開合</text>
+        <path d="M326 112h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="365.84" cy="112" r="4" fill="#d9bde9" />
+        <text x="325" y="138" class="uis" data-ui-ref="OBJ-MIC" data-state="visible">嘴型／麥克風</text>
+        <path d="M326 151h83" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="352.56" cy="151" r="4" fill="#d9bde9" />
+        <text x="215" y="101" class="uis" data-ui-ref="OBJ-LOAD" data-state="visible" text-anchor="middle">素材尚未載入</text>
+        <text x="215" y="117" class="uidim" text-anchor="middle">圖片無法讀取</text>
+        <g data-ui-ref="OBJ-RETRY" data-state="enabled">
+          <rect x="166" y="128" width="98" height="27" rx="5" class="enabled" />
+          <text x="215.0" y="146" class="uis" data-copy="OBJ-RETRY.name" text-anchor="middle">重新載入</text>
+        </g>
+        <rect x="9" y="178" width="413" height="22" rx="5" class="appbar" />
+        <text x="16" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible" data-copy="UI-STUDIO.timeline">動畫時間軸</text>
+        <text x="92" y="194" class="uis" data-ui-ref="OBJ-TRACK" data-state="visible">自訂動畫</text>
+        <path d="M161 189h126" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="168.56" cy="189" r="4" fill="#d9bde9" />
+        <text x="312" y="194" class="uis">0.00 s</text>
+        <g data-focus-marker="OBJ-RETRY">
+          <circle cx="165" cy="141" r="10" class="focusring" />
+          <circle cx="165" cy="141" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1573" class="id">SCR-STUDIO  ·  ◎ OBJ-RETRY</text>
+    </g>
+    <path d="M512 1412l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="1312" class="caption">執行者</text>
+    <text x="1041" y="1312" class="small" data-field="actor">瀏覽器／編輯者</text>
+    <text x="980" y="1336" class="caption">觸發</text>
+    <text x="1041" y="1336" class="small" data-field="trigger">播放器回傳素材錯誤</text>
+    <text x="980" y="1360" class="caption">觀察</text>
+    <text x="1041" y="1360" class="small" data-field="observe">畫布顯示原因與重新載入鍵</text>
+    <text x="980" y="1384" class="caption">結果</text>
+    <text x="1041" y="1384" class="small" data-field="result">保留目前專案，按鍵重新呼叫 load。</text>
+    <text x="980" y="1408" class="caption">操作後</text>
+    <text x="1041" y="1408" class="small" data-field="state">素材失敗，可重試</text>
+    <text x="980" y="1432" class="caption">規則</text>
+    <a href="#SCR-STUDIO" data-rule-ref="SCR-STUDIO">
+      <text x="1041" y="1432" class="link" data-field="rule">SCR-STUDIO</text>
+    </a>
+    <text x="980" y="1455" class="caption">物件</text>
+    <a href="#OBJ-RETRY" data-rule-ref="OBJ-RETRY">
+      <text x="1041" y="1455" class="link" data-field="object">OBJ-RETRY</text>
+    </a>
+    <a href="#STEP-I01" data-kind="jump" data-from="STEP-I03" data-to="STEP-I01" data-step-next="I01">
+      <rect x="980" y="1501" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1516h19" class="jump" />
+      <text x="1020" y="1521" class="link" data-field="nexta">按重新載入 I01</text>
+      <text x="1398" y="1521" class="linkid" text-anchor="end">FIG-02#STEP-I01</text>
+    </a>
+  </g>
+  <g id="STEP-I04" data-walk="I04">
+    <rect x="50" y="1613" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="1643" class="id">STEP-I04</text>
+    <text x="188" y="1644" class="head" data-field="name">公開 Demo 載入素材</text>
+    <path d="M72 1664h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-START" data-focus="OBJ-ENTRY">
+      <text x="72" y="1690" class="meta">操作前</text>
+      <text x="72" y="1716" class="small" data-field="before">瀏覽器｜可開啟公開 Demo</text>
+      <g transform="translate(72 1729)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="35" rx="7" class="appbar" />
+        <text x="14" y="24" class="uit">瀏覽器</text>
+        <rect x="94" y="5" width="326" height="25" rx="5" class="surface" />
+        <text x="105" y="23" class="uis" data-ui-ref="OBJ-ENTRY" data-state="visible">輸入工作台或 Demo 網址</text>
+        <rect x="14" y="48" width="404" height="144" rx="5" class="canvas" />
+        <text x="31" y="78" class="ui" data-copy="UI-ENTRY.studio">本機工作台</text>
+        <text x="31" y="101" class="uis">Vite localhost:5173 ／ Node localhost:4311</text>
+        <text x="31" y="139" class="ui" data-copy="UI-ENTRY.demo">公開 Demo</text>
+        <text x="31" y="162" class="uis">GitHub Pages · /new-2d/</text>
+        <g data-focus-marker="OBJ-ENTRY">
+          <circle cx="404" cy="17" r="10" class="focusring" />
+          <circle cx="404" cy="17" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="1956" class="id">SCR-START  ·  ◎ OBJ-ENTRY</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-DEMO" data-focus="OBJ-DEMOLOAD">
+      <text x="524" y="1690" class="meta">操作後</text>
+      <text x="524" y="1716" class="small" data-field="after">Demo｜載入中，下載停用</text>
+      <g transform="translate(524 1729)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="disabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="disabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <g data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">
+          <rect x="10" y="169" width="59" height="27" rx="5" class="disabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">播放</text>
+        </g>
+        <text x="81" y="186" class="uidim">播放時間｜停用</text>
+        <text x="132" y="105" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="visible" data-copy="OBJ-DEMOLOAD.name" text-anchor="middle">角色素材載入中…</text>
+        <g data-focus-marker="OBJ-DEMOLOAD">
+          <circle cx="59" cy="100" r="10" class="focusring" />
+          <circle cx="59" cy="100" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="1956" class="id">SCR-DEMO  ·  ◎ OBJ-DEMOLOAD</text>
+    </g>
+    <path d="M512 1795l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="1695" class="caption">執行者</text>
+    <text x="1041" y="1695" class="small" data-field="actor">瀏覽器</text>
+    <text x="980" y="1719" class="caption">觸發</text>
+    <text x="1041" y="1719" class="small" data-field="trigger">開啟 Demo、選另一角色或重試</text>
+    <text x="980" y="1743" class="caption">觀察</text>
+    <text x="1041" y="1743" class="small" data-field="observe">播放、圖層及動作控制等待素材</text>
+    <text x="980" y="1767" class="caption">結果</text>
+    <text x="1041" y="1767" class="small" data-field="result">依目前角色 ID 初始化播放器。</text>
+    <text x="980" y="1791" class="caption">操作後</text>
+    <text x="1041" y="1791" class="small" data-field="state">載入中，保留角色選擇</text>
+    <text x="980" y="1815" class="caption">規則</text>
+    <a href="#SCR-DEMO" data-rule-ref="SCR-DEMO">
+      <text x="1041" y="1815" class="link" data-field="rule">SCR-DEMO</text>
+    </a>
+    <text x="980" y="1838" class="caption">物件</text>
+    <a href="#OBJ-DEMOLOAD" data-rule-ref="OBJ-DEMOLOAD">
+      <text x="1041" y="1838" class="link" data-field="object">OBJ-DEMOLOAD</text>
+    </a>
+    <a href="#STEP-I05" data-kind="jump" data-from="STEP-I04" data-to="STEP-I05" data-step-next="I05">
+      <rect x="980" y="1884" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1899h19" class="jump" />
+      <text x="1020" y="1904" class="link" data-field="nexta">載入成功 I05</text>
+      <text x="1398" y="1904" class="linkid" text-anchor="end">FIG-02#STEP-I05</text>
+    </a>
+    <a href="#STEP-I06" data-kind="jump" data-from="STEP-I04" data-to="STEP-I06" data-step-next="I06">
+      <rect x="980" y="1919" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 1934h19" class="jump" />
+      <text x="1020" y="1939" class="link" data-field="nextb">載入失敗 I06</text>
+      <text x="1398" y="1939" class="linkid" text-anchor="end">FIG-02#STEP-I06</text>
+    </a>
+  </g>
+  <g id="STEP-I05" data-walk="I05">
+    <rect x="50" y="1996" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="2026" class="id">STEP-I05</text>
+    <text x="188" y="2027" class="head" data-field="name">Demo 播放與手動表情</text>
+    <path d="M72 2047h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-DEMO" data-focus="OBJ-DEMOLOAD">
+      <text x="72" y="2073" class="meta">操作前</text>
+      <text x="72" y="2099" class="small" data-field="before">Demo｜載入中</text>
+      <g transform="translate(72 2112)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="disabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="disabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <g data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">
+          <rect x="10" y="169" width="59" height="27" rx="5" class="disabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">播放</text>
+        </g>
+        <text x="81" y="186" class="uidim">播放時間｜停用</text>
+        <text x="132" y="105" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="visible" data-copy="OBJ-DEMOLOAD.name" text-anchor="middle">角色素材載入中…</text>
+        <g data-focus-marker="OBJ-DEMOLOAD">
+          <circle cx="59" cy="100" r="10" class="focusring" />
+          <circle cx="59" cy="100" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="2339" class="id">SCR-DEMO  ·  ◎ OBJ-DEMOLOAD</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-DEMO" data-focus="OBJ-CHARACTER">
+      <text x="524" y="2073" class="meta">操作後</text>
+      <text x="524" y="2099" class="small" data-field="after">Demo｜角色與操作已就緒</text>
+      <g transform="translate(524 2112)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="enabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="enabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="enabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <circle cx="131" cy="114" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M99 153 Q105 126 120 126 H142 Q158 128 164 153Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M103 127 Q103 80 131 83 Q160 80 160 127Z" fill="#a68ac1" />
+        <circle cx="131" cy="111" r="16" fill="#f3d6c9" />
+        <path d="M115 107 Q117 88 131 89 Q148 91 149 110 Q139 109 131 100 Q123 110 115 107Z" fill="#5b3d72" />
+        <circle cx="125" cy="112" r="1.6" fill="#39254c" />
+        <circle cx="138" cy="112" r="1.6" fill="#39254c" />
+        <g>
+          <rect x="10" y="169" width="59" height="27" rx="5" class="enabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">暫停</text>
+        </g>
+        <path d="M84 183h155" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="142.9" cy="183" r="4" fill="#d9bde9" />
+        <text x="272" y="189" class="uis">恢復動畫控制</text>
+        <g data-focus-marker="OBJ-CHARACTER">
+          <circle cx="406" cy="82" r="10" class="focusring" />
+          <circle cx="406" cy="82" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="2339" class="id">SCR-DEMO  ·  ◎ OBJ-CHARACTER</text>
+    </g>
+    <path d="M512 2178l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2078" class="caption">執行者</text>
+    <text x="1041" y="2078" class="small" data-field="actor">體驗者</text>
+    <text x="980" y="2102" class="caption">觸發</text>
+    <text x="1041" y="2102" class="small" data-field="trigger">素材就緒後操作播放或表情</text>
+    <text x="980" y="2126" class="caption">觀察</text>
+    <text x="1041" y="2126" class="small" data-field="observe">可跳轉、調整表情或切換圖層</text>
+    <text x="980" y="2150" class="caption">結果</text>
+    <text x="1041" y="2150" class="small" data-field="result">手動覆寫可由「恢復動畫控制」清除。</text>
+    <text x="980" y="2174" class="caption">操作後</text>
+    <text x="1041" y="2174" class="small" data-field="state">就緒，播放與下載可用</text>
+    <text x="980" y="2198" class="caption">規則</text>
+    <a href="#BOOT-CONTROL" data-rule-ref="BOOT-CONTROL">
+      <text x="1041" y="2198" class="link" data-field="rule">BOOT-CONTROL</text>
+    </a>
+    <text x="980" y="2221" class="caption">物件</text>
+    <a href="01-index.svg#OBJ-CHARACTER" data-rule-ref="OBJ-CHARACTER">
+      <text x="1041" y="2221" class="link" data-field="object">OBJ-CHARACTER</text>
+    </a>
+    <a href="#STEP-I04" data-kind="jump" data-from="STEP-I05" data-to="STEP-I04" data-step-next="I04">
+      <rect x="980" y="2267" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2282h19" class="jump" />
+      <text x="1020" y="2287" class="link" data-field="nexta">換另一位角色 I04</text>
+      <text x="1398" y="2287" class="linkid" text-anchor="end">FIG-02#STEP-I04</text>
+    </a>
+    <a href="#STEP-I07" data-kind="jump" data-from="STEP-I05" data-to="STEP-I07" data-step-next="I07">
+      <rect x="980" y="2302" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2317h19" class="jump" />
+      <text x="1020" y="2322" class="link" data-field="nextb">下載透明 PNG I07</text>
+      <text x="1398" y="2322" class="linkid" text-anchor="end">FIG-02#STEP-I07</text>
+    </a>
+  </g>
+  <g id="STEP-I06" data-walk="I06">
+    <rect x="50" y="2379" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="2409" class="id">STEP-I06</text>
+    <text x="188" y="2410" class="head" data-field="name">Demo 素材失敗與重試</text>
+    <path d="M72 2430h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-DEMO" data-focus="OBJ-DEMOLOAD">
+      <text x="72" y="2456" class="meta">操作前</text>
+      <text x="72" y="2482" class="small" data-field="before">Demo｜素材載入中</text>
+      <g transform="translate(72 2495)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="disabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="disabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <g data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">
+          <rect x="10" y="169" width="59" height="27" rx="5" class="disabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">播放</text>
+        </g>
+        <text x="81" y="186" class="uidim">播放時間｜停用</text>
+        <text x="132" y="105" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="visible" data-copy="OBJ-DEMOLOAD.name" text-anchor="middle">角色素材載入中…</text>
+        <g data-focus-marker="OBJ-DEMOLOAD">
+          <circle cx="59" cy="100" r="10" class="focusring" />
+          <circle cx="59" cy="100" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="2722" class="id">SCR-DEMO  ·  ◎ OBJ-DEMOLOAD</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-DEMO" data-focus="OBJ-DEMORETRY">
+      <text x="524" y="2456" class="meta">操作後</text>
+      <text x="524" y="2482" class="small" data-field="after">Demo｜角色載入失敗</text>
+      <g transform="translate(524 2495)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="disabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="disabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <g data-ui-ref="OBJ-DEMOLOAD" data-state="disabled">
+          <rect x="10" y="169" width="59" height="27" rx="5" class="disabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">播放</text>
+        </g>
+        <text x="81" y="186" class="uidim">播放時間｜停用</text>
+        <text x="132" y="103" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="visible" text-anchor="middle">角色載入失敗</text>
+        <g data-ui-ref="OBJ-DEMORETRY" data-state="enabled">
+          <rect x="84" y="119" width="98" height="27" rx="5" class="enabled" />
+          <text x="133.0" y="137" class="uis" data-copy="OBJ-DEMORETRY.name" text-anchor="middle">重新載入</text>
+        </g>
+        <g data-focus-marker="OBJ-DEMORETRY">
+          <circle cx="84" cy="133" r="10" class="focusring" />
+          <circle cx="84" cy="133" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="2722" class="id">SCR-DEMO  ·  ◎ OBJ-DEMORETRY</text>
+    </g>
+    <path d="M512 2561l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2461" class="caption">執行者</text>
+    <text x="1041" y="2461" class="small" data-field="actor">體驗者</text>
+    <text x="980" y="2485" class="caption">觸發</text>
+    <text x="1041" y="2485" class="small" data-field="trigger">播放器讀取素材失敗</text>
+    <text x="980" y="2509" class="caption">觀察</text>
+    <text x="1041" y="2509" class="small" data-field="observe">錯誤區重試可用，PNG 停用</text>
+    <text x="980" y="2533" class="caption">結果</text>
+    <text x="1041" y="2533" class="small" data-field="result">重試會重新建立目前角色的播放器。</text>
+    <text x="980" y="2557" class="caption">操作後</text>
+    <text x="1041" y="2557" class="small" data-field="state">失敗，可換角色或重試</text>
+    <text x="980" y="2581" class="caption">規則</text>
+    <a href="#SCR-DEMO" data-rule-ref="SCR-DEMO">
+      <text x="1041" y="2581" class="link" data-field="rule">SCR-DEMO</text>
+    </a>
+    <text x="980" y="2604" class="caption">物件</text>
+    <a href="#OBJ-DEMORETRY" data-rule-ref="OBJ-DEMORETRY">
+      <text x="1041" y="2604" class="link" data-field="object">OBJ-DEMORETRY</text>
+    </a>
+    <a href="#STEP-I04" data-kind="jump" data-from="STEP-I06" data-to="STEP-I04" data-step-next="I04">
+      <rect x="980" y="2650" width="428" height="30" rx="6" class="chip" />
+      <path d="M990 2665h19" class="jump" />
+      <text x="1020" y="2670" class="link" data-field="nexta">按重新載入或換角色 I04</text>
+      <text x="1398" y="2670" class="linkid" text-anchor="end">FIG-02#STEP-I04</text>
+    </a>
+  </g>
+  <g id="STEP-I07" data-walk="I07">
+    <rect x="50" y="2762" width="1380" height="367" rx="15" class="panel" />
+    <text x="72" y="2792" class="id">STEP-I07</text>
+    <text x="188" y="2793" class="head" data-field="name">從 Demo 下載目前影格</text>
+    <path d="M72 2813h1336" stroke="#e7e1ef" fill="none" />
+    <g data-phase="before" data-screen="SCR-DEMO" data-focus="OBJ-PNG">
+      <text x="72" y="2839" class="meta">操作前</text>
+      <text x="72" y="2865" class="small" data-field="before">Demo｜下載可用</text>
+      <g transform="translate(72 2878)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="enabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="enabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="enabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <circle cx="131" cy="114" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M99 153 Q105 126 120 126 H142 Q158 128 164 153Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M103 127 Q103 80 131 83 Q160 80 160 127Z" fill="#a68ac1" />
+        <circle cx="131" cy="111" r="16" fill="#f3d6c9" />
+        <path d="M115 107 Q117 88 131 89 Q148 91 149 110 Q139 109 131 100 Q123 110 115 107Z" fill="#5b3d72" />
+        <circle cx="125" cy="112" r="1.6" fill="#39254c" />
+        <circle cx="138" cy="112" r="1.6" fill="#39254c" />
+        <g>
+          <rect x="10" y="169" width="59" height="27" rx="5" class="enabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">暫停</text>
+        </g>
+        <path d="M84 183h155" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="142.9" cy="183" r="4" fill="#d9bde9" />
+        <g data-focus-marker="OBJ-PNG">
+          <circle cx="408" cy="156" r="10" class="focusring" />
+          <circle cx="408" cy="156" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="72" y="3105" class="id">SCR-DEMO  ·  ◎ OBJ-PNG</text>
+    </g>
+    <g data-phase="after" data-screen="SCR-DEMO" data-focus="OBJ-PNG">
+      <text x="524" y="2839" class="meta">操作後</text>
+      <text x="524" y="2865" class="small" data-field="after">Demo｜下載完成通知</text>
+      <g transform="translate(524 2878)">
+        <rect x="0" y="0" width="432" height="207" rx="8" class="appframe" />
+        <rect x="1" y="1" width="430" height="33" rx="7" class="appbar" />
+        <text x="13" y="23" class="uit">Mio Studio · DEMO</text>
+        <text x="413" y="22" class="uis" text-anchor="end">操作手冊</text>
+        <rect x="10" y="45" width="243" height="117" rx="5" class="canvas" />
+        <rect x="261" y="45" width="161" height="151" rx="5" class="surface" />
+        <text x="21" y="64" class="ui">花音 · 角色預覽</text>
+        <text x="272" y="65" class="uit" data-copy="UI-DEMO.controls">展示控制</text>
+        <text x="272" y="86" class="uis" data-ui-ref="OBJ-CHARACTER" data-state="visible" data-copy="OBJ-CHARACTER.name">選擇角色</text>
+        <text x="272" y="109" class="uis">花音 櫻咲 蒼月 柚月 凜音</text>
+        <text x="272" y="132" class="uis" data-ui-ref="OBJ-DEMOLOAD" data-state="enabled">動作與表情／光影</text>
+        <g data-ui-ref="OBJ-PNG" data-state="enabled">
+          <rect x="272" y="144" width="138" height="27" rx="5" class="enabled" />
+          <text x="341.0" y="162" class="uis" data-copy="UI-DEMO.output" text-anchor="middle">下載透明 PNG</text>
+        </g>
+        <circle cx="131" cy="114" r="45" fill="#30263d" stroke="#66527c" />
+        <path d="M99 153 Q105 126 120 126 H142 Q158 128 164 153Z" fill="#9478b9" stroke="#c6b1df" />
+        <path d="M103 127 Q103 80 131 83 Q160 80 160 127Z" fill="#a68ac1" />
+        <circle cx="131" cy="111" r="16" fill="#f3d6c9" />
+        <path d="M115 107 Q117 88 131 89 Q148 91 149 110 Q139 109 131 100 Q123 110 115 107Z" fill="#5b3d72" />
+        <circle cx="125" cy="112" r="1.6" fill="#39254c" />
+        <circle cx="138" cy="112" r="1.6" fill="#39254c" />
+        <g>
+          <rect x="10" y="169" width="59" height="27" rx="5" class="enabled" />
+          <text x="39.5" y="187" class="uis" text-anchor="middle">暫停</text>
+        </g>
+        <path d="M84 183h155" fill="none" stroke="#a18db8" stroke-width="2" />
+        <circle cx="142.9" cy="183" r="4" fill="#d9bde9" />
+        <text x="272" y="189" class="uis">透明 PNG 已下載</text>
+        <g data-focus-marker="OBJ-PNG">
+          <circle cx="408" cy="156" r="10" class="focusring" />
+          <circle cx="408" cy="156" r="6" class="focusdot" />
+        </g>
+      </g>
+      <text x="524" y="3105" class="id">SCR-DEMO  ·  ◎ OBJ-PNG</text>
+    </g>
+    <path d="M512 2944l6 6-6 6" stroke="#6c5490" stroke-width="2" fill="none" />
+    <text x="980" y="2844" class="caption">執行者</text>
+    <text x="1041" y="2844" class="small" data-field="actor">體驗者</text>
+    <text x="980" y="2868" class="caption">觸發</text>
+    <text x="1041" y="2868" class="small" data-field="trigger">按「下載透明 PNG」</text>
+    <text x="980" y="2892" class="caption">觀察</text>
+    <text x="1041" y="2892" class="small" data-field="observe">產生時按鈕停用，完成後可再下載</text>
+    <text x="980" y="2916" class="caption">結果</text>
+    <text x="1041" y="2916" class="small" data-field="result">成功交付透明 PNG，失敗顯示下載原因。</text>
+    <text x="980" y="2940" class="caption">操作後</text>
+    <text x="1041" y="2940" class="small" data-field="state">PNG 由瀏覽器產生</text>
+    <text x="980" y="2964" class="caption">規則</text>
+    <a href="03-actions.svg#ACT-PNG" data-rule-ref="ACT-PNG">
+      <text x="1041" y="2964" class="link" data-field="rule">ACT-PNG</text>
+    </a>
+    <text x="980" y="2987" class="caption">物件</text>
+    <a href="03-actions.svg#OBJ-PNG" data-rule-ref="OBJ-PNG">
+      <text x="1041" y="2987" class="link" data-field="object">OBJ-PNG</text>
+    </a>
+    <text x="980" y="3050" class="caption">終點</text>
+    <text x="1028" y="3050" class="small" data-field="end">完成下載。失敗時可留在 Demo 再按下載。</text>
+  </g>
+  <text x="50" y="3181" class="section">響應式配置</text>
+  <path d="M50 3196h1380" stroke="#d9d2e7" fill="none" />
+  <rect x="50" y="3213" width="448" height="165" rx="13" class="panel" />
+  <text x="62" y="3238" class="caption">桌面 · &gt;1100 px</text>
+  <rect x="62" y="3250" width="82" height="83" rx="4" class="chip" />
+  <text x="103.0" y="3296.5" class="small" text-anchor="middle">圖層</text>
+  <rect x="148" y="3250" width="206" height="83" rx="4" class="chip" />
+  <text x="251.0" y="3296.5" class="small" text-anchor="middle">角色畫布</text>
+  <rect x="358" y="3250" width="128" height="83" rx="4" class="chip" />
+  <text x="422.0" y="3296.5" class="small" text-anchor="middle">動作與光影</text>
+  <rect x="62" y="3340" width="424" height="25" rx="4" class="chip" />
+  <text x="274.0" y="3357.5" class="small" text-anchor="middle">時間軸</text>
+  <rect x="516" y="3213" width="448" height="165" rx="13" class="panel" />
+  <text x="528" y="3238" class="caption">平板 · 701–1100 px</text>
+  <rect x="528" y="3250" width="424" height="43" rx="4" class="chip" />
+  <text x="740.0" y="3276.5" class="small" text-anchor="middle">角色畫布</text>
+  <rect x="528" y="3299" width="209" height="34" rx="4" class="chip" />
+  <text x="632.5" y="3321.0" class="small" text-anchor="middle">圖層</text>
+  <rect x="743" y="3299" width="209" height="34" rx="4" class="chip" />
+  <text x="847.5" y="3321.0" class="small" text-anchor="middle">動作與光影</text>
+  <rect x="528" y="3340" width="424" height="25" rx="4" class="chip" />
+  <text x="740.0" y="3357.5" class="small" text-anchor="middle">時間軸</text>
+  <rect x="982" y="3213" width="448" height="165" rx="13" class="panel" />
+  <text x="994" y="3238" class="caption">手機 · ≤700 px</text>
+  <rect x="994" y="3250" width="424" height="33" rx="4" class="chip" />
+  <text x="1206.0" y="3271.5" class="small" text-anchor="middle">角色畫布</text>
+  <rect x="994" y="3287" width="424" height="24" rx="4" class="chip" />
+  <text x="1206.0" y="3304.0" class="small" text-anchor="middle">圖層</text>
+  <rect x="994" y="3315" width="424" height="24" rx="4" class="chip" />
+  <text x="1206.0" y="3332.0" class="small" text-anchor="middle">動作與光影</text>
+  <rect x="994" y="3343" width="424" height="24" rx="4" class="chip" />
+  <text x="1206.0" y="3360.0" class="small" text-anchor="middle">時間軸</text>
+  <g id="SYS-RWD">
+    <rect x="50.0" y="3394" width="682.0" height="317" rx="13" class="panel" />
+    <text x="69.0" y="3419" class="id">SYS-RWD</text>
+    <text x="69.0" y="3451" class="head" data-field="name">響應式工作區</text>
+    <text x="69.0" y="3482" class="caption">桌面</text>
+    <text x="167.0" y="3482" class="body" data-field="desktop">工作台 &gt;1100 px：圖層｜畫布｜控制，同列排列，時間軸在下。</text>
+    <text x="69.0" y="3511" class="caption">平板</text>
+    <text x="167.0" y="3511" class="body" data-field="tablet">701–1100 px：畫布 → 圖層與控制雙欄 → 時間軸。</text>
+    <text x="69.0" y="3540" class="caption">手機</text>
+    <text x="167.0" y="3540" class="body" data-field="mobile">≤700 px：畫布 → 圖層 → 控制 → 時間軸。快速導覽相同順序。</text>
+    <text x="69.0" y="3569" class="caption">Demo</text>
+    <text x="167.0" y="3569" class="body" data-field="demo"><tspan x="167.0" y="3569">Demo &gt;1000 px 畫布與控制並列。721–1000 px 上下排列，控制內部</tspan><tspan x="167.0" y="3592">分欄。≤720 px 控制單欄。</tspan></text>
+    <text x="69.0" y="3621" class="caption">操作後</text>
+    <text x="167.0" y="3621" class="body" data-field="state">跨斷點仍保留專案、選取物件、畫布與時間軸資料。</text>
+    <text x="69.0" y="3650" class="caption">查核</text>
+    <text x="167.0" y="3650" class="body" data-field="checks"><tspan x="167.0" y="3650">圖面查核以 700／701、1100／1101、720／721、1000／1001 px </tspan><tspan x="167.0" y="3673">為邊界。測試來源見 AC-RWD。</tspan></text>
+  </g>
+  <g id="SYS-SDK">
+    <rect x="748.0" y="3394" width="682.0" height="282" rx="13" class="panel" />
+    <text x="767.0" y="3419" class="id">SYS-SDK</text>
+    <text x="767.0" y="3451" class="head" data-field="name">SDK 入口與儲存邊界</text>
+    <text x="767.0" y="3482" class="caption">套件</text>
+    <text x="865.0" y="3482" class="body" data-field="package">@mio-2d/studio · tarball 1.1.0 · ESM</text>
+    <text x="767.0" y="3511" class="caption">編輯器</text>
+    <text x="865.0" y="3511" class="body" data-field="editor"><tspan x="865.0" y="3511">MioEditor 讀 initialProject。storage=false 時由主程式透</tspan><tspan x="865.0" y="3534">過 onProjectChange 保存。</tspan></text>
+    <text x="767.0" y="3563" class="caption">控制器</text>
+    <text x="865.0" y="3563" class="body" data-field="player"><tspan x="865.0" y="3563">MotionController.create 驗證專案並等素材；可設定動作、參數、</tspan><tspan x="865.0" y="3586">跳轉、截圖及 dispose。</tspan></text>
+    <text x="767.0" y="3615" class="caption">備用方式</text>
+    <text x="865.0" y="3615" class="body" data-field="fallback"><tspan x="865.0" y="3615">PNG 和可攜 JSON 在瀏覽器處理。嵌入端可透過 exportEndpoint 指</tspan><tspan x="865.0" y="3638">定 ZIP API。</tspan></text>
+  </g>
+  <text x="50" y="3755" class="section">畫面、物件與控制規則</text>
+  <path d="M50 3770h1380" stroke="#d9d2e7" fill="none" />
+  <g id="SCR-STUDIO">
+    <rect x="50.0" y="3787" width="682.0" height="213" rx="13" class="panel" />
+    <text x="69.0" y="3812" class="id">SCR-STUDIO</text>
+    <text x="69.0" y="3844" class="head" data-field="name">Mio Studio 工作台</text>
+    <text x="69.0" y="3875" class="caption">產品入口</text>
+    <text x="167.0" y="3875" class="body" data-field="route">本機 Vite 或 Node 根路徑，或由主程式嵌入 MioEditor。</text>
+    <text x="69.0" y="3904" class="caption">載入／處理中</text>
+    <text x="167.0" y="3904" class="body" data-field="loading">顯示「正在準備角色素材…」。工作台導覽與部分控制仍顯示，畫布等待素材。</text>
+    <text x="69.0" y="3933" class="caption">就緒</text>
+    <text x="167.0" y="3933" class="body" data-field="ready">角色畫布顯示目前專案。圖層、參數、光影與適用的時間軸可操作。</text>
+    <text x="69.0" y="3962" class="caption">失敗／恢復</text>
+    <text x="167.0" y="3962" class="body" data-field="failure">畫布顯示「素材尚未載入」和原因。可按「重新載入」。</text>
+  </g>
+  <g id="SCR-DEMO">
+    <rect x="748.0" y="3787" width="682.0" height="259" rx="13" class="panel" />
+    <text x="767.0" y="3812" class="id">SCR-DEMO</text>
+    <text x="767.0" y="3844" class="head" data-field="name">公開 Demo</text>
+    <text x="767.0" y="3875" class="caption">產品入口</text>
+    <text x="865.0" y="3875" class="body" data-field="route">GitHub Pages 預設 /new-2d/，實際隨部署 base。</text>
+    <text x="767.0" y="3904" class="caption">載入／處理中</text>
+    <text x="865.0" y="3904" class="body" data-field="loading"><tspan x="865.0" y="3904">顯示「角色素材載入中…」。角色選擇可用，播放、圖層、動作、光影與 </tspan><tspan x="865.0" y="3927">PNG 停用。</tspan></text>
+    <text x="767.0" y="3956" class="caption">就緒</text>
+    <text x="865.0" y="3956" class="body" data-field="ready"><tspan x="865.0" y="3956">五位角色各有 11 種預設。可播放、暫停、跳轉、操作圖層、表情、網格、</tspan><tspan x="865.0" y="3979">視線及光影。</tspan></text>
+    <text x="767.0" y="4008" class="caption">失敗／恢復</text>
+    <text x="865.0" y="4008" class="body" data-field="failure">顯示原因與「重新載入」。依目前角色建立新播放器，再次嘗試載入。</text>
+  </g>
+  <g id="UI-STUDIO">
+    <rect x="50.0" y="4060" width="682.0" height="242" rx="13" class="panel" />
+    <text x="69.0" y="4085" class="id">UI-STUDIO</text>
+    <text x="69.0" y="4117" class="head" data-field="name">工作台介面</text>
+    <text x="69.0" y="4148" class="caption">所屬畫面</text>
+    <text x="167.0" y="4148" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="4177" class="caption">畫布</text>
+    <text x="167.0" y="4177" class="body" data-field="canvas">角色畫布</text>
+    <text x="69.0" y="4206" class="caption">圖層</text>
+    <text x="167.0" y="4206" class="body" data-field="layers">圖層</text>
+    <text x="69.0" y="4235" class="caption">控制</text>
+    <text x="167.0" y="4235" class="body" data-field="controls">參數／光影</text>
+    <text x="69.0" y="4264" class="caption">時間軸</text>
+    <text x="167.0" y="4264" class="body" data-field="timeline">動畫時間軸</text>
+  </g>
+  <g id="UI-DEMO">
+    <rect x="748.0" y="4060" width="682.0" height="213" rx="13" class="panel" />
+    <text x="767.0" y="4085" class="id">UI-DEMO</text>
+    <text x="767.0" y="4117" class="head" data-field="name">Demo 介面</text>
+    <text x="767.0" y="4148" class="caption">所屬畫面</text>
+    <text x="865.0" y="4148" class="body" data-field="screen">SCR-DEMO</text>
+    <text x="767.0" y="4177" class="caption">畫布</text>
+    <text x="865.0" y="4177" class="body" data-field="canvas">角色預覽</text>
+    <text x="767.0" y="4206" class="caption">控制</text>
+    <text x="865.0" y="4206" class="body" data-field="controls">展示控制</text>
+    <text x="767.0" y="4235" class="caption">輸出</text>
+    <text x="865.0" y="4235" class="body" data-field="output">下載透明 PNG</text>
+  </g>
+  <g id="OBJ-LOAD">
+    <rect x="50.0" y="4316" width="682.0" height="207" rx="13" class="panel" />
+    <text x="69.0" y="4341" class="id">OBJ-LOAD</text>
+    <text x="69.0" y="4373" class="head" data-field="name">角色素材狀態</text>
+    <text x="69.0" y="4404" class="caption">所屬畫面</text>
+    <text x="167.0" y="4404" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="69.0" y="4433" class="caption">初始狀態</text>
+    <text x="167.0" y="4433" class="body" data-field="initial">正在準備角色素材…</text>
+    <text x="69.0" y="4462" class="caption">控制條件</text>
+    <text x="167.0" y="4462" class="body" data-field="guard"><tspan x="167.0" y="4462">CharacterPlayer.load 解析並等待素材。依專案 ID 清理上一個播</tspan><tspan x="167.0" y="4485">放器。</tspan></text>
+  </g>
+  <g id="OBJ-RETRY">
+    <rect x="748.0" y="4316" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="4341" class="id">OBJ-RETRY</text>
+    <text x="767.0" y="4373" class="head" data-field="name">重新載入</text>
+    <text x="767.0" y="4404" class="caption">所屬畫面</text>
+    <text x="865.0" y="4404" class="body" data-field="screen">SCR-STUDIO</text>
+    <text x="767.0" y="4433" class="caption">初始狀態</text>
+    <text x="865.0" y="4433" class="body" data-field="initial">隱藏</text>
+    <text x="767.0" y="4462" class="caption">控制條件</text>
+    <text x="865.0" y="4462" class="body" data-field="guard">畫布顯示素材錯誤時出現，按下重試目前播放器。</text>
+  </g>
+  <g id="OBJ-DEMOLOAD">
+    <rect x="50.0" y="4537" width="682.0" height="184" rx="13" class="panel" />
+    <text x="69.0" y="4562" class="id">OBJ-DEMOLOAD</text>
+    <text x="69.0" y="4594" class="head" data-field="name">角色素材載入中…</text>
+    <text x="69.0" y="4625" class="caption">所屬畫面</text>
+    <text x="167.0" y="4625" class="body" data-field="screen">SCR-DEMO</text>
+    <text x="69.0" y="4654" class="caption">初始狀態</text>
+    <text x="167.0" y="4654" class="body" data-field="initial">動作和下載停用</text>
+    <text x="69.0" y="4683" class="caption">控制條件</text>
+    <text x="167.0" y="4683" class="body" data-field="guard">角色切換或重新載入時重建播放器，由 Promise 結果決定就緒或失敗。</text>
+  </g>
+  <g id="OBJ-DEMORETRY">
+    <rect x="748.0" y="4537" width="682.0" height="184" rx="13" class="panel" />
+    <text x="767.0" y="4562" class="id">OBJ-DEMORETRY</text>
+    <text x="767.0" y="4594" class="head" data-field="name">重新載入</text>
+    <text x="767.0" y="4625" class="caption">所屬畫面</text>
+    <text x="865.0" y="4625" class="body" data-field="screen">SCR-DEMO</text>
+    <text x="767.0" y="4654" class="caption">初始狀態</text>
+    <text x="865.0" y="4654" class="body" data-field="initial">隱藏</text>
+    <text x="767.0" y="4683" class="caption">控制條件</text>
+    <text x="865.0" y="4683" class="body" data-field="guard">載入失敗後顯示。點擊後更新重試計數並重建。</text>
+  </g>
+  <g id="BOOT-ENTRY">
+    <rect x="50.0" y="4735" width="682.0" height="265" rx="13" class="panel" />
+    <text x="69.0" y="4760" class="id">BOOT-ENTRY</text>
+    <text x="69.0" y="4792" class="head" data-field="name">初始化事件</text>
+    <text x="69.0" y="4823" class="caption">執行者</text>
+    <text x="167.0" y="4823" class="body" data-field="actor">瀏覽器／React</text>
+    <text x="69.0" y="4852" class="caption">觸發</text>
+    <text x="167.0" y="4852" class="body" data-field="trigger">開啟工作台、開啟 Demo 或切換角色</text>
+    <text x="69.0" y="4881" class="caption">接收端</text>
+    <text x="167.0" y="4881" class="body" data-field="recipient">App 或 Demo 建立 CharacterPlayer，舊實例釋放。</text>
+    <text x="69.0" y="4910" class="caption">輸入</text>
+    <text x="167.0" y="4910" class="body" data-field="input"><tspan x="167.0" y="4910">工作台讀取傳入的 Project、快取或預設角色。Demo 依角色 ID 與預</tspan><tspan x="167.0" y="4933">設動作建立 Project。</tspan></text>
+    <text x="69.0" y="4962" class="caption">重複觸發</text>
+    <text x="167.0" y="4962" class="body" data-field="repeat">角色切換會清理上一實例。工作台重試按鈕會重呼 load。</text>
+  </g>
+  <g id="BOOT-LOAD">
+    <rect x="748.0" y="4735" width="682.0" height="207" rx="13" class="panel" />
+    <text x="767.0" y="4760" class="id">BOOT-LOAD</text>
+    <text x="767.0" y="4792" class="head" data-field="name">畫面設定與素材載入</text>
+    <text x="767.0" y="4823" class="caption">需求／來源</text>
+    <text x="865.0" y="4823" class="body" data-field="source">src/App.tsx、src/demo/Demo.tsx、src/core/player.ts</text>
+    <text x="767.0" y="4852" class="caption">規則</text>
+    <text x="865.0" y="4852" class="body" data-field="rule"><tspan x="865.0" y="4852">工作台優先採主程式傳入的初始資料，獨立工作台先讀小型快取，再嘗試 </tspan><tspan x="865.0" y="4875">IndexedDB 還原。</tspan></text>
+    <text x="767.0" y="4904" class="caption">結果</text>
+    <text x="865.0" y="4904" class="body" data-field="outcome">快取讀取失敗仍可進入，素材載入失敗則保留錯誤畫面與重試入口。</text>
+  </g>
+  <g id="BOOT-CONTROL">
+    <rect x="50.0" y="5014" width="682.0" height="207" rx="13" class="panel" />
+    <text x="69.0" y="5039" class="id">BOOT-CONTROL</text>
+    <text x="69.0" y="5071" class="head" data-field="name">就緒後套用控制</text>
+    <text x="69.0" y="5102" class="caption">規則</text>
+    <text x="167.0" y="5102" class="body" data-field="rule">平台建置畫布與播放選項。Demo 僅在 ready 可播放、下載及調整效果。</text>
+    <text x="69.0" y="5131" class="caption">播放</text>
+    <text x="167.0" y="5131" class="body" data-field="motion"><tspan x="167.0" y="5131">首頁依 prefers-reduced-motion 決定初始是否播放。工作台可手動</tspan><tspan x="167.0" y="5154">播放。</tspan></text>
+    <text x="69.0" y="5183" class="caption">下一步</text>
+    <text x="167.0" y="5183" class="body" data-field="next">STEP-I02 或 STEP-I05</text>
+  </g>
+  <text x="50" y="5271" class="caption">Mio Studio  ·  FIG-02  ·  文件修訂 1.0</text>
+</svg>
