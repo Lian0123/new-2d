@@ -1,5 +1,7 @@
 import type { Point } from './model';
 
+export type Raster = HTMLCanvasElement | HTMLImageElement;
+
 /** Batch the deformation cage in one GPU draw instead of hundreds of canvas clips. */
 export class GpuMeshRenderer {
   readonly canvas = document.createElement('canvas');
@@ -12,7 +14,7 @@ export class GpuMeshRenderer {
   private texture: WebGLTexture | null = null;
   private vertexArray = new Float32Array(0);
   private indices = new Uint16Array(0);
-  private lastSource: HTMLCanvasElement | null = null;
+  private lastSource: Raster | null = null;
   private lastVersion: number | undefined;
   private textureWidth = 0;
   private textureHeight = 0;
@@ -50,7 +52,7 @@ export class GpuMeshRenderer {
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.disable(gl.BLEND);
   }
 
-  render(source: HTMLCanvasElement, original: Point[][], distorted: Point[][], textureVersion?: number): HTMLCanvasElement | null {
+  render(source: Raster, original: Point[][], distorted: Point[][], textureVersion?: number): HTMLCanvasElement | null {
     const gl = this.gl;
     if (!gl || this.disposed || gl.isContextLost() || !original.length || !original[0].length) return null;
     const rows = original.length - 1, columns = original[0].length - 1;

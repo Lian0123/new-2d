@@ -1,0 +1,50 @@
+.motion-script-controls { display: grid; gap: 8px; min-width: 0; margin: 10px 0; }
+.motion-script-controls label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 13px; }
+.motion-script-controls select { flex: 1 1 170px; max-width: 100%; }
+.motion-script-controls select, .motion-script-controls button, .motion-script-steps button {
+  min-width: 0; min-height: 44px; padding: 7px 10px; color: inherit;
+  border: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: 7px; background: transparent; font: inherit; font-size: 13px;
+}
+.studio .motion-script-controls select { background: #252630; }
+.motion-script-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.motion-script-steps {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px;
+  margin: 8px 0; padding: 0; list-style: none;
+}
+.motion-script-steps button { display: flex; gap: 7px; align-items: center; justify-content: flex-start; text-align: start; }
+.motion-script-steps button[aria-current], .motion-script-steps button[aria-pressed="true"] { border-color: #aa98ed; background: #ad98ee28; }
+.motion-script-steps button span { white-space: nowrap; opacity: .85; }
+.motion-script-dialog {
+  box-sizing: border-box; width: min(650px, calc(100vw - 24px)); max-width: none;
+  max-height: calc(100dvh - 24px); padding: 0; color: #f3effe; background: #272435;
+  border: 1px solid #625679; border-radius: 16px; box-shadow: 0 18px 60px #1a132a80;
+  font: 14px/1.5 'Inter', system-ui, sans-serif; overflow: hidden;
+}
+.motion-script-dialog::backdrop { background: #161222b8; }
+.motion-script-dialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 28px); }
+.motion-script-dialog header, .motion-script-dialog footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 18px; }
+.motion-script-dialog header { justify-content: space-between; border-bottom: 1px solid #514765; }
+.motion-script-dialog footer { justify-content: flex-end; border-top: 1px solid #514765; }
+.motion-script-dialog h2 { margin: 0; font-size: 19px; }
+.motion-script-dialog button, .motion-script-dialog input, .motion-script-dialog select {
+  border: 1px solid #665b7a; border-radius: 7px; padding: 8px 10px; min-height: 44px;
+  color: #f3effe; background: #342e45; font: inherit;
+}
+.motion-script-dialog button { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.motion-script-dialog button:hover:not(:disabled) { background: #453a5c; }
+.motion-script-dialog button:disabled { opacity: .45; cursor: default; }
+.motion-script-dialog :focus-visible, .motion-script-controls :focus-visible, .motion-script-steps :focus-visible { outline: 2px solid #ac92ef; outline-offset: 2px; }
+.motion-script-dialog .motion-save { background: #c2aefb; color: #271b3a; font-weight: 700; }
+.motion-script-dialog .motion-save:hover { background: #d3c3ff; color: #271b3a; }
+.motion-script-scroll { overflow: auto; min-height: 0; padding: 18px; }
+.motion-script-dialog label { display: grid; gap: 4px; min-width: 0; }
+.motion-script-dialog label > :is(input, select) { width: 100%; box-sizing: border-box; min-width: 0; }
+.motion-script-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); gap: 10px; margin-bottom: 12px; }
+.motion-script-dialog fieldset { min-width: 0; border: 1px solid #665b7a; border-radius: 9px; padding: 12px; margin: 12px 0 0; }
+.motion-script-dialog legend { padding: 0 5px; font-weight: 700; }
+.motion-script-dialog .motion-object { background: #211e30; }
+@media (max-width: 600px) {
+  .motion-script-scroll { padding: 12px; }
+  .motion-script-dialog input, .motion-script-dialog select { font-size: 16px; }
+}

@@ -11,7 +11,7 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.locator('.canvas-loading')).toBeHidden();
-  await expect(page.locator('.layer-row')).toHaveCount(14);
+  await expect(page.locator('.layer-row')).toHaveCount(17);
   const canvas = page.locator('canvas[aria-label="互動角色畫布"]');
   const viewport = await page.locator('.workspace').boundingBox();
   const stage = await canvas.boundingBox();
@@ -40,7 +40,7 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
   await page.getByLabel('選擇圖片素材', { exact: true }).setInputFiles({ name: '蝴蝶配件.png', mimeType: 'image/png', buffer: accessory });
   await page.getByLabel('原始尺寸置中', { exact: false }).check();
   await page.getByRole('button', { name: '加入 1 個圖層', exact: true }).click();
-  await expect(page.locator('.layer-row')).toHaveCount(15);
+  await expect(page.locator('.layer-row')).toHaveCount(18);
   await page.getByLabel('圖層 X 位置', { exact: true }).fill('120');
   await page.getByRole('button', { name: '往後一層', exact: true }).click();
 
@@ -70,7 +70,7 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
   await page.getByRole('button', { name: '儲存專案', exact: true }).click();
   const json = await jsonDownload;
   const portable = JSON.parse(await readFile((await json.path())!, 'utf8'));
-  expect(portable.layers.filter((layer: { part?: string }) => !!layer.part)).toHaveLength(12);
+  expect(portable.layers.filter((layer: { part?: string }) => !!layer.part)).toHaveLength(14);
   for (const source of Object.values(portable.assets)) expect(source).toMatch(/^data:image\/png;base64,/);
   for (const layer of portable.layers) { if (layer.src) expect(layer.src).toMatch(/^data:image\/png;base64,/); if (layer.waveSrc) expect(layer.waveSrc).toMatch(/^data:image\/png;base64,/); }
   expect(portable.timeline.tracks).toHaveLength(4);
@@ -89,7 +89,7 @@ test('complete editor: independent layers, live controls, mesh, animation, porta
   await expect(page.getByRole('textbox', { name: '專案名稱', exact: true })).toHaveValue(portable.name, { timeout: 30000 });
   await expect(page.locator('.saved-label')).toHaveText('已自動儲存', { timeout: 20000 });
   await page.reload();
-  await expect(page.locator('.layer-row')).toHaveCount(15);
+  await expect(page.locator('.layer-row')).toHaveCount(18);
   await expect(page.locator('.canvas-loading')).toBeHidden();
   await page.getByRole('button', { name: '匯出網頁', exact: true }).click();
   const zipDownload = page.waitForEvent('download');

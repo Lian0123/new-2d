@@ -1,9 +1,10 @@
 import { clamp, createDefaultProject, evaluatePose, smoothPose, type Layer, type Lighting, type Parameters, type Point, type Project, type Rect } from './model';
-import { GpuMeshRenderer } from './gpu-mesh';
+import { GpuMeshRenderer, type Raster } from './gpu-mesh';
 import { articulatedPose, handAnchor, handRotation, skinArmPoint } from './arm-rig';
 import { deformPosePoint, drawPoseFace } from './pose-rig';
 import { automaticBlinkOpenness, inferLegacyPoseFaceRig } from './pose-face';
 import { loadImage } from './image-loader';
+import { findMotionScript, objectLayersAt, playbackDuration } from './motion-scripts';
 
 export interface PlayerOptions {
   mesh?: boolean; background?: 'studio' | 'transparent' | 'dark';
@@ -18,7 +19,8 @@ export interface CharacterImages {
   custom: Map<string, HTMLImageElement>;
   hairMask?: HTMLCanvasElement; armMask?: HTMLCanvasElement; clothingMask?: HTMLCanvasElement;
   armless?: HTMLImageElement; armRest?: HTMLCanvasElement; armWave?: HTMLCanvasElement;
-  parts: Map<string, HTMLCanvasElement>;
+  parts: Map<string, Raster>;
+  variants?: Map<string, Map<string, HTMLImageElement>>;
 }
 
 export interface RenderOptions extends PlayerOptions {
@@ -33,7 +35,7 @@ const activeLayer = (project: Project, kind: Layer['kind']): Layer | undefined =
 const layerAmount = (layer: Layer | undefined): number => layer ? (layer.visible ? layer.opacity : 0) : 1;
 const compositionCache = new WeakMap<HTMLCanvasElement, string>();
 const compositionVersion = new WeakMap<HTMLCanvasElement, number>();
-const poseHeadSurfaces = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+const poseHeadSurfaces = new WeakMap<Raster, HTMLCanvasElement>();
 
 export interface ArmJoints { shoulder: Point; elbow: Point; wrist: Point }
 
@@ -79,7 +81,7 @@ function mapArmPoint(point: Point, source: ArmJoints, target: ArmJoints): Point 
   return { x: upper.point.x * (1 - mix) + lower.point.x * mix, y: upper.point.y * (1 - mix) + lower.point.y * mix };
 }
 
-function drawArticulatedArm(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, raisedSource: boolean, amount: number, gpu?: GpuMeshRenderer): void {
+function drawArticulatedArm(ctx: CanvasRenderingContext2D, source: Raster, raisedSource: boolean, amount: number, gpu?: GpuMeshRenderer): void {
   const width = source.width, height = source.height;
   if ((!raisedSource && amount < 0.0005) || (raisedSource && amount > 0.9995)) { ctx.drawImage(source, 0, 0); return; }
   const from = sourceArmJoints(raisedSource, width, height), target = armJointsAt(amount, width, height);
@@ -101,7 +103,7 @@ function drawArticulatedArm(ctx: CanvasRenderingContext2D, source: HTMLCanvasEle
 }
 
 /** Draw the new arm cage in source coordinates. The hand bypasses this cage. */
-function drawRigPart(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, part: Layer['part'], raise: number, wave: number, gpu?: GpuMeshRenderer, sleeveSwing = 0): void {
+function drawRigPart(ctx: CanvasRenderingContext2D, source: Raster, part: Layer['part'], raise: number, wave: number, gpu?: GpuMeshRenderer, sleeveSwing = 0): void {
   const w = source.width, h = source.height, sx = w / 1254, sy = h / 1254;
   const left = part === 'armLeft' || part === 'sleeveLeft' || part === 'handLeft';
   ctx.save();
@@ -132,7 +134,7 @@ function drawRigPart(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, p
   ctx.restore();
 }
 
-function drawCage(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, original: Point[][], distorted: Point[][], gpu?: GpuMeshRenderer): void {
+function drawCage(ctx: CanvasRenderingContext2D, source: Raster, original: Point[][], distorted: Point[][], gpu?: GpuMeshRenderer): void {
   const accelerated = gpu?.render(source, original, distorted, 1);
   if (accelerated && gpu) { ctx.drawImage(accelerated, -gpu.padding, -gpu.padding, accelerated.width / gpu.renderScale, accelerated.height / gpu.renderScale); return; }
   for (let r = 0; r < original.length - 1; r++) for (let c = 0; c < original[0].length - 1; c++) {
@@ -143,7 +145,7 @@ function drawCage(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, orig
 
 /** Move only the intended independent part. Hair wind cannot stretch fingers
  * or punch gaps in the blouse underneath it. */
-function drawFlowingPart(ctx: CanvasRenderingContext2D, source: HTMLCanvasElement, part: Layer['part'], pose: Parameters, time: number, idle: boolean, gpu?: GpuMeshRenderer): void {
+function drawFlowingPart(ctx: CanvasRenderingContext2D, source: Raster, part: Layer['part'], pose: Parameters, time: number, idle: boolean, gpu?: GpuMeshRenderer): void {
   const w = source.width, h = source.height;
   const original: Point[][] = [], distorted: Point[][] = [];
   const columns = 14, rows = 24;
@@ -168,6 +170,74 @@ function drawFlowingPart(ctx: CanvasRenderingContext2D, source: HTMLCanvasElemen
     }
   }
   drawCage(ctx, source, original, distorted, gpu);
+}
+
+function partImage(images: CharacterImages, layer: Layer, variant = layer.variant): Raster | undefined {
+  return (variant ? images.variants?.get(layer.id)?.get(variant) : undefined) ??
+    images.parts.get(layer.id) ?? images.custom.get(layer.id);
+}
+
+function transformLayer(ctx: CanvasRenderingContext2D, layer: Layer, project: Project, width: number, height: number): void {
+  const pivot = layer.pivot ?? { x: .5, y: .5 };
+  ctx.translate(pivot.x * width + layer.x * width / project.canvas.width, pivot.y * height + layer.y * height / project.canvas.height);
+  ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale);
+  ctx.translate(-pivot.x * width, -pivot.y * height);
+}
+
+function drawFeature(ctx: CanvasRenderingContext2D, images: CharacterImages, layer: Layer, head: Layer | undefined, project: Project, pose: Parameters): void {
+  if (!layer.feature || !layer.visible || !head?.visible) return;
+  const width = images.neutral.naturalWidth, height = images.neutral.naturalHeight;
+  const isEye = layer.feature !== 'mouth';
+  const openness = layer.feature === 'eyeLeft' ? pose.eyeOpenLeft : pose.eyeOpenRight;
+  const defaultVariant = isEye ? (openness < .18 ? 'closed' : openness < .69 ? 'half' : '') : '';
+  const sprite = partImage(images, layer, layer.variant ?? defaultVariant);
+  if (!sprite) return;
+  const from = layer.featureFrame;
+  ctx.save();
+  ctx.globalAlpha = layer.opacity * head.opacity;
+  transformLayer(ctx, head, project, width, height);
+  transformLayer(ctx, layer, project, width, height);
+  if (from) {
+    const to = project.rig[layer.feature];
+    ctx.translate((to.x + to.width / 2) * width, (to.y + to.height / 2) * height);
+    const smile = isEye ? 0 : (pose.mouthSmile - .25) * .065;
+    ctx.scale(to.width / from.width * (1 + smile), to.height / from.height * (1 - smile * .45));
+    ctx.translate(-(from.x + from.width / 2) * width, -(from.y + from.height / 2) * height);
+  }
+  if (isEye && openness > .72 && !layer.variant) ctx.translate(pose.eyeX * width * .00085, -pose.eyeY * height * .00055);
+  // The registered art is full-canvas, but automatic expressions can paint
+  // just the facial region. User-supplied variants keep the entire canvas.
+  const paint = (image: Raster) => {
+    if (!from || layer.variant) { ctx.drawImage(image, 0, 0, width, height); return; }
+    const margin = Math.max(width, height) * .025;
+    const x = Math.max(0, Math.floor(from.x * width - margin)), y = Math.max(0, Math.floor(from.y * height - margin));
+    const w = Math.min(width, Math.ceil((from.x + from.width) * width + margin)) - x;
+    const h = Math.min(height, Math.ceil((from.y + from.height) * height + margin)) - y;
+    ctx.drawImage(image, x, y, w, h, x, y, w, h);
+  };
+  paint(sprite);
+  if (!isEye && layer.variant === undefined && pose.mouthOpen > 0) {
+    const open = images.variants?.get(layer.id)?.get('expression');
+    if (open) { ctx.globalAlpha *= smooth(0, 1, pose.mouthOpen); paint(open); }
+  }
+  ctx.restore();
+}
+
+function poseFabric(layer: Layer): number {
+  if (layer.posePart === 'skirt') return .042;
+  if (layer.id === 'aoi-cape' || layer.id === 'sakura-sleeve-right') return .025;
+  if (/^(aoi|rin|yuzuki)-arm-(left|right)$/.test(layer.id)) return .012;
+  return 0;
+}
+
+function flutterFabric(ctx: CanvasRenderingContext2D, layer: Layer, pose: Parameters, time: number, height: number): void {
+  const weight = poseFabric(layer);
+  if (!weight) return;
+  const anchor = (layer.pivot?.y ?? .5) * height;
+  const wind = pose.windStrength * pose.windDirection;
+  const gust = Math.sin(time * 3.2 + (layer.pivot?.x ?? .5) * 8);
+  const bend = weight * (wind * (.7 + gust * .3) + (layer.posePart === 'skirt' ? pose.clothSway : pose.sleeveSwing) * .6);
+  ctx.transform(1, 0, bend, 1 - Math.abs(bend) * .16, -bend * anchor, Math.abs(bend) * .16 * anchor);
 }
 
 /** A source-aware matte for the bundled hair and resting arm. Imported independent
@@ -355,26 +425,30 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
   const ctx = surface.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, surface.width, surface.height);
   ctx.save(); ctx.translate(padding, 0);
+  const separatedFace = project.layers.some(layer => layer.feature);
+  const faceParent = project.layers.find(layer => layer.posePart === 'head' || layer.part === 'body');
   // Pose objects retain the painting's registration and share its own motion cage.
   if (project.renderMode === 'illustration' || project.renderMode === 'pose') {
     if (project.layers.some(layer => layer.posePart)) {
       for (const layer of project.layers) {
         if (!layer.visible || layer.opacity <= 0) continue;
-        const sprite = layer.posePart ? images.parts.get(layer.id) : images.custom.get(layer.id);
+        if (layer.feature) { drawFeature(ctx, images, layer, faceParent, project, pose); continue; }
+        const sprite = partImage(images, layer);
         if (!sprite) continue;
-        const pivot = layer.pivot ?? { x: .5, y: .5 };
         ctx.save(); ctx.globalAlpha = layer.opacity;
-        ctx.translate(pivot.x * width + layer.x * width / project.canvas.width, pivot.y * height + layer.y * height / project.canvas.height);
-        ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale); ctx.translate(-pivot.x * width, -pivot.y * height);
-        if (layer.posePart === 'head' && project.renderMode === 'pose') {
-          let head = poseHeadSurfaces.get(sprite as HTMLCanvasElement);
-          if (!head) { head = document.createElement('canvas'); head.width = width; head.height = height; poseHeadSurfaces.set(sprite as HTMLCanvasElement, head); }
+        transformLayer(ctx, layer, project, width, height);
+        if (layer.posePart === 'head' && project.renderMode === 'pose' && !separatedFace) {
+          let head = poseHeadSurfaces.get(sprite);
+          if (!head) { head = document.createElement('canvas'); head.width = width; head.height = height; poseHeadSurfaces.set(sprite, head); }
           const face = head.getContext('2d')!;
           face.clearRect(0, 0, width, height); face.drawImage(sprite, 0, 0, width, height);
           face.save(); face.globalCompositeOperation = 'source-atop';
           drawPoseFace(face, images.neutral, project, pose, images); face.restore();
           ctx.drawImage(head, 0, 0);
-        } else if (layer.posePart) ctx.drawImage(sprite, 0, 0, width, height);
+        } else if (layer.posePart) {
+          if (project.renderMode === 'pose') flutterFabric(ctx, layer, pose, motionTime, height);
+          ctx.drawImage(sprite, 0, 0, width, height);
+        }
         else { const imageWidth = sprite.width * width / project.canvas.width, imageHeight = sprite.height * height / project.canvas.height; ctx.drawImage(sprite, width * .5 - imageWidth / 2, height * .5 - imageHeight / 2, imageWidth, imageHeight); }
         ctx.restore();
       }
@@ -392,25 +466,26 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
   const separateRig = project.layers.some(layer => layer.part === 'handRight');
   if (layered) {
     for (const layer of project.layers) {
+      if (layer.feature) { drawFeature(ctx, images, layer, faceParent, project, pose); continue; }
       if (layer.kind === 'custom' && layer.visible && layer.opacity > 0) {
-        const image = images.custom.get(layer.id);
+        const image = partImage(images, layer);
         if (image) {
           ctx.save(); ctx.globalAlpha = layer.opacity; ctx.translate(width / 2 + layer.x * width / project.canvas.width, height / 2 + layer.y * height / project.canvas.height);
           ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale);
-          const imageWidth = image.naturalWidth * width / project.canvas.width, imageHeight = image.naturalHeight * height / project.canvas.height;
+          const imageWidth = image.width * width / project.canvas.width, imageHeight = image.height * height / project.canvas.height;
           ctx.drawImage(image, -imageWidth / 2, -imageHeight / 2, imageWidth, imageHeight); ctx.restore();
         }
         continue;
       }
       if (!layer.part || !layer.visible || layer.opacity <= 0) continue;
-      const sprite = images.parts.get(layer.id); if (!sprite) continue;
-      const pivot = layer.pivot ?? { x: 0.5, y: 0.5 };
+      const sprite = partImage(images, layer); if (!sprite) continue;
       ctx.save(); ctx.globalAlpha = layer.opacity;
-      ctx.translate(pivot.x * width + layer.x * width / project.canvas.width, pivot.y * height + layer.y * height / project.canvas.height);
-      ctx.rotate(radians(layer.rotation)); ctx.scale(layer.scale, layer.scale); ctx.translate(-pivot.x * width, -pivot.y * height);
+      transformLayer(ctx, layer, project, width, height);
       if (separateRig && ['armLeft', 'armRight', 'sleeveLeft', 'sleeveRight', 'handLeft', 'handRight'].includes(layer.part)) {
         const left = layer.part.endsWith('Left');
-        drawRigPart(ctx, sprite, layer.part, clamp(left ? pose.armRaiseLeft : pose.armRaise, 0, 1), left ? pose.wristWaveLeft : pose.wristWave, armGpu, pose.sleeveSwing);
+        const wind = pose.windStrength * pose.windDirection * (.62 + Math.sin(motionTime * 2.8 + (left ? .8 : 0)) * .38);
+        const sleeve = layer.part.startsWith('sleeve') ? pose.sleeveSwing + wind * (left ? -1 : 1) : 0;
+        drawRigPart(ctx, sprite, layer.part, clamp(left ? pose.armRaiseLeft : pose.armRaise, 0, 1), left ? pose.wristWaveLeft : pose.wristWave, armGpu, sleeve);
       } else if (separateRig && ['hairBack', 'hairMiddle', 'skirt'].includes(layer.part)) {
         drawFlowingPart(ctx, sprite, layer.part, pose, motionTime, project.settings.idleMotion, armGpu);
       } else if (layer.part === 'armRight' || layer.part === 'sleeveRight') {
@@ -446,27 +521,29 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = raised; ctx.drawImage(images.wave, 0, 0, width, height);
     ctx.restore();
   }
-  const eyes = activeLayer(project, 'eyes'), mouth = activeLayer(project, 'mouth');
-  for (const [rect, openness] of [[project.rig.eyeLeft, pose.eyeOpenLeft], [project.rig.eyeRight, pose.eyeOpenRight]] as const) {
-    if (!eyes?.visible && eyes) { eraseRect(ctx, rect, width, height); continue; }
-    const amount = layerAmount(eyes);
-    const close = 1 - smooth(0.08, 0.94, openness);
-    if (amount < 1) { eraseRect(ctx, rect, width, height); patch(ctx, images.neutral, rect, amount, width, height, eyes); }
-    const shift = { x: pose.eyeX * rect.width * width * 0.09, y: -pose.eyeY * rect.height * height * 0.07 };
-    if (pose.eyeX || pose.eyeY || eyes?.x || eyes?.y || eyes?.rotation || eyes?.scale !== 1) patch(ctx, images.neutral, rect, (1 - close) * amount, width, height, eyes, shift);
-    patch(ctx, images.blink, rect, close * amount, width, height, eyes);
-    if (pose.browY) {
-      const brow = { ...rect, y: Math.max(0, rect.y - rect.height * 0.58), height: rect.height * 0.42 };
-      patch(ctx, images.neutral, brow, amount, width, height, eyes, { x: 0, y: -pose.browY * height * 0.003 });
+  if (!separatedFace) {
+    const eyes = activeLayer(project, 'eyes'), mouth = activeLayer(project, 'mouth');
+    for (const [rect, openness] of [[project.rig.eyeLeft, pose.eyeOpenLeft], [project.rig.eyeRight, pose.eyeOpenRight]] as const) {
+      if (!eyes?.visible && eyes) { eraseRect(ctx, rect, width, height); continue; }
+      const amount = layerAmount(eyes);
+      const close = 1 - smooth(0.08, 0.94, openness);
+      if (amount < 1) { eraseRect(ctx, rect, width, height); patch(ctx, images.neutral, rect, amount, width, height, eyes); }
+      const shift = { x: pose.eyeX * rect.width * width * 0.09, y: -pose.eyeY * rect.height * height * 0.07 };
+      if (pose.eyeX || pose.eyeY || eyes?.x || eyes?.y || eyes?.rotation || eyes?.scale !== 1) patch(ctx, images.neutral, rect, (1 - close) * amount, width, height, eyes, shift);
+      patch(ctx, images.blink, rect, close * amount, width, height, eyes);
+      if (pose.browY) {
+        const brow = { ...rect, y: Math.max(0, rect.y - rect.height * 0.58), height: rect.height * 0.42 };
+        patch(ctx, images.neutral, brow, amount, width, height, eyes, { x: 0, y: -pose.browY * height * 0.003 });
+      }
     }
-  }
-  if (mouth && !mouth.visible) eraseRect(ctx, project.rig.mouth, width, height);
-  else {
-    const amount = layerAmount(mouth);
-    if (amount < 1) { eraseRect(ctx, project.rig.mouth, width, height); patch(ctx, images.neutral, project.rig.mouth, amount, width, height, mouth); }
-    const scale = { x: 1 + pose.mouthSmile * 0.20, y: 1 - pose.mouthSmile * 0.08 };
-    if (pose.mouthSmile || mouth?.x || mouth?.y || mouth?.rotation || mouth?.scale !== 1) patch(ctx, images.neutral, project.rig.mouth, amount, width, height, mouth, undefined, scale);
-    patch(ctx, images.talk, project.rig.mouth, smooth(0, 1, pose.mouthOpen) * amount, width, height, mouth, undefined, scale);
+    if (mouth && !mouth.visible) eraseRect(ctx, project.rig.mouth, width, height);
+    else {
+      const amount = layerAmount(mouth);
+      if (amount < 1) { eraseRect(ctx, project.rig.mouth, width, height); patch(ctx, images.neutral, project.rig.mouth, amount, width, height, mouth); }
+      const scale = { x: 1 + pose.mouthSmile * 0.20, y: 1 - pose.mouthSmile * 0.08 };
+      if (pose.mouthSmile || mouth?.x || mouth?.y || mouth?.rotation || mouth?.scale !== 1) patch(ctx, images.neutral, project.rig.mouth, amount, width, height, mouth, undefined, scale);
+      patch(ctx, images.talk, project.rig.mouth, smooth(0, 1, pose.mouthOpen) * amount, width, height, mouth, undefined, scale);
+    }
   }
   for (const [kind, mask] of (layered ? [] : [['hair', images.hairMask], ['arm', images.armMask], ['clothing', images.clothingMask]]) as Array<['hair' | 'arm' | 'clothing', HTMLCanvasElement | undefined]>) {
     const amount = layerAmount(activeLayer(project, kind));
@@ -480,7 +557,7 @@ function compose(surface: HTMLCanvasElement, images: CharacterImages, project: P
   return ctx;
 }
 
-function drawTriangle(ctx: CanvasRenderingContext2D, image: HTMLCanvasElement, src: [Point, Point, Point], dest: [Point, Point, Point]): void {
+function drawTriangle(ctx: CanvasRenderingContext2D, image: Raster, src: [Point, Point, Point], dest: [Point, Point, Point]): void {
   const [s0, s1, s2] = src, [d0, d1, d2] = dest;
   const determinant = (s1.x - s0.x) * (s2.y - s0.y) - (s2.x - s0.x) * (s1.y - s0.y);
   if (Math.abs(determinant) < 0.00001) return;
@@ -516,6 +593,8 @@ function drawBackground(ctx: CanvasRenderingContext2D, width: number, height: nu
 
 /** Render one frame without owning timers or events, also used for transparent captures. */
 export function renderCharacter(ctx: CanvasRenderingContext2D, images: CharacterImages, project: Project, parameters: Parameters, options: RenderOptions = {}): void {
+  const layers = objectLayersAt(project, options.time ?? 0);
+  if (layers !== project.layers) project = { ...project, layers };
   const width = ctx.canvas.width, height = ctx.canvas.height;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, width, height);
   drawBackground(ctx, width, height, options.background ?? 'studio');
@@ -525,6 +604,7 @@ export function renderCharacter(ctx: CanvasRenderingContext2D, images: Character
   if (visible > 0) {
     if (options.armGpu) options.armGpu.renderScale = Math.max(0.35, Math.min(1, Math.min(width * 0.94 / images.neutral.naturalWidth, height * 0.97 / images.neutral.naturalHeight) * (options.zoom ?? 1)));
     const source = options.surface ?? document.createElement('canvas');
+    const flowingPose = project.renderMode === 'pose' && project.layers.some(layer => layer.visible && poseFabric(layer));
     const compositionKey = JSON.stringify([
       project.renderMode,
       project.canvas,
@@ -533,13 +613,11 @@ export function renderCharacter(ctx: CanvasRenderingContext2D, images: Character
       project.rig.eyeLeft, project.rig.eyeRight, project.rig.mouth, project.lighting,
       parameters.eyeOpenLeft, parameters.eyeOpenRight, parameters.eyeX, parameters.eyeY,
       parameters.browY, parameters.mouthOpen, parameters.mouthSmile,
-      // Pose objects move together in the final cage. Their unchanged textures
-      // can be reused while an arm, breath or wind control is animating.
-      project.renderMode === 'pose' ? null : [parameters.armRaise,
+      project.renderMode === 'pose' ? (flowingPose ? [parameters.clothSway, parameters.windStrength, parameters.windDirection, parameters.sleeveSwing] : null) : [parameters.armRaise,
         parameters.armRaiseLeft, parameters.wristWave, parameters.wristWaveLeft,
         parameters.hairSway, parameters.clothSway, parameters.windStrength, parameters.windDirection, parameters.sleeveSwing],
-      project.layers.some(l => l.part === 'handRight') ? (options.motionTime ?? options.time ?? 0) : 0,
-      project.layers.map(({ src: _src, waveSrc: _wave, ...geometry }) => geometry),
+      (flowingPose && parameters.windStrength * parameters.windDirection !== 0 || project.layers.some(l => l.part === 'handRight')) ? (options.motionTime ?? options.time ?? 0) : 0,
+      project.layers.map(({ src: _src, waveSrc: _wave, variants: _variants, ...geometry }) => geometry),
     ]);
     if (compositionCache.get(source) !== compositionKey || !source.width || !source.height) {
       compose(source, images, project, parameters, options.armGpu, options.motionTime ?? options.time ?? 0); compositionCache.set(source, compositionKey);
@@ -649,7 +727,10 @@ export class CharacterPlayer {
     }
   }
 
-  private assetSignature(project: Project): string[] { return [...Object.values(project.assets).filter((src): src is string => !!src), ...project.layers.filter(l => l.src).flatMap(l => [l.id, l.src!, l.waveSrc ?? ''])]; }
+  private assetSignature(project: Project): string[] {
+    return [...Object.values(project.assets).filter((src): src is string => !!src),
+      ...project.layers.filter(l => l.src).flatMap(l => [l.id, l.src!, l.waveSrc ?? '', ...(l.variants ?? []).flatMap(variant => [variant.id, variant.src])])];
+  }
 
   async load(): Promise<void> {
     if (this.disposed) return;
@@ -661,24 +742,30 @@ export class CharacterPlayer {
     };
     try {
       const asCanvas = (image: HTMLImageElement) => { const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight; canvas.getContext('2d')!.drawImage(image, 0, 0); return canvas; };
-      const [neutral, blink, talk, wave, custom, armAssets, partEntries, blinkHalf, blinkNarrow] = await Promise.all([
+      const [neutral, blink, talk, wave, custom, armAssets, partEntries, blinkHalf, blinkNarrow, variants] = await Promise.all([
         image(project.assets.neutral), image(project.assets.blink), image(project.assets.talk), image(project.assets.wave),
         Promise.all(project.layers.filter(l => l.kind === 'custom' && l.src).map(async l => [l.id, await image(l.src!)] as const)),
         !project.layers.some(layer => layer.part === 'body') && project.assets.armless && project.assets.armRest && project.assets.armWave ? Promise.all([image(project.assets.armless), image(project.assets.armRest), image(project.assets.armWave)]) : Promise.resolve(undefined),
-        Promise.all(project.layers.filter(l => (l.part || l.posePart) && l.src).flatMap(l => [image(l.src!).then(sprite => [l.id, asCanvas(sprite)] as const), ...(l.waveSrc ? [image(l.waveSrc).then(sprite => [`${l.id}:wave`, asCanvas(sprite)] as const)] : [])])),
+        Promise.all(project.layers.filter(l => (l.part || l.posePart || l.feature) && l.src).flatMap(l => [image(l.src!).then(sprite => [l.id, sprite] as const), ...(l.waveSrc ? [image(l.waveSrc).then(sprite => [`${l.id}:wave`, sprite] as const)] : [])])),
         project.assets.blinkHalf ? image(project.assets.blinkHalf) : Promise.resolve(undefined),
         project.assets.blinkNarrow ? image(project.assets.blinkNarrow) : Promise.resolve(undefined),
+        Promise.all(project.layers.filter(l => l.variants?.length).map(async layer => [
+          layer.id, new Map(await Promise.all(layer.variants!.map(async variant => [variant.id, await image(variant.src)] as const))),
+        ] as const)),
       ]);
       if (this.disposed || token !== this.loadToken) return;
       for (const [name, variant] of [['blink', blink], ['talk', talk], ['wave', wave], ...(blinkHalf ? [['blinkHalf', blinkHalf] as const] : []), ...(blinkNarrow ? [['blinkNarrow', blinkNarrow] as const] : [])] as const) {
         if (variant.naturalWidth !== neutral.naturalWidth || variant.naturalHeight !== neutral.naturalHeight) throw new Error(`角色圖像 ${name} 的尺寸必須和 neutral 一致，以維持元件對齊`);
       }
-      for (const layer of project.layers.filter(layer => layer.posePart)) {
+      const variantImages = new Map(variants);
+      for (const layer of project.layers.filter(layer => layer.posePart || layer.part || layer.feature)) {
         const sprite = partEntries.find(([id]) => id === layer.id)?.[1];
-        if (sprite && (sprite.width !== neutral.naturalWidth || sprite.height !== neutral.naturalHeight)) throw new Error(`姿勢物件 ${layer.name} 的尺寸必須和原畫一致`);
+        if ([sprite, ...(variantImages.get(layer.id)?.values() ?? [])].some(image => image && (image.width !== neutral.naturalWidth || image.height !== neutral.naturalHeight))) {
+          throw new Error(`部件 ${layer.name} 的尺寸必須和原畫一致`);
+        }
       }
-      const masks = project.renderMode ? {} : buildPartMasks(neutral);
-      this.images = { neutral, blink, talk, wave, blinkHalf, blinkNarrow, custom: new Map(custom), parts: new Map(partEntries), ...masks,
+      const masks = project.renderMode || project.layers.some(l => l.part === 'body') ? {} : buildPartMasks(neutral);
+      this.images = { neutral, blink, talk, wave, blinkHalf, blinkNarrow, custom: new Map(custom), parts: new Map(partEntries), variants: variantImages, ...masks,
         ...(armAssets ? { armless: armAssets[0], armRest: asCanvas(armAssets[1]), armWave: asCanvas(armAssets[2]) } : {}),
       };
       compositionCache.delete(this.surface);
@@ -695,9 +782,10 @@ export class CharacterPlayer {
 
   setProject(project: Project): void {
     if (this.disposed) return;
-    const signature = this.assetSignature(project), previousDuration = this.project.timeline.duration;
+    const signature = this.assetSignature(project), previousDuration = playbackDuration(this.project);
     this.project = project;
-    if (this.currentTime > project.timeline.duration || previousDuration !== project.timeline.duration) this.currentTime = clamp(this.currentTime, 0, project.timeline.duration);
+    const duration = playbackDuration(project);
+    if (this.currentTime > duration || previousDuration !== duration) this.currentTime = clamp(this.currentTime, 0, duration);
     if (signature.length !== this.signature.length || signature.some((source, index) => source !== this.signature[index])) { this.signature = signature; void this.load().catch(() => {}); }
     else this.draw();
   }
@@ -715,7 +803,7 @@ export class CharacterPlayer {
     this.draw();
   }
 
-  seek(time: number): void { this.currentTime = clamp(Number.isFinite(time) ? time : 0, 0, this.project.timeline.duration); this.motionTime = this.currentTime; this.draw(true); this.callbacks.onFrame?.(this.currentTime, this.fps); }
+  seek(time: number): void { this.currentTime = clamp(Number.isFinite(time) ? time : 0, 0, playbackDuration(this.project)); this.motionTime = this.currentTime; this.draw(true); this.callbacks.onFrame?.(this.currentTime, this.fps); }
   play(): void { this.options.playing = true; }
   pause(): void { this.options.playing = false; }
   getFrame(): { time: number; parameters: Parameters } { return { time: this.currentTime, parameters: { ...this.currentPose } }; }
@@ -738,7 +826,7 @@ export class CharacterPlayer {
   private getPose(): Parameters {
     const project = this.project, idle = this.options.idleMotion ?? project.settings.idleMotion;
     const pose = { ...evaluatePose(project, this.currentTime), ...this.options.parameters };
-    const tracked = new Set(project.timeline.tracks.filter(t => t.keyframes.length).map(t => t.parameter));
+    const tracked = new Set(findMotionScript(project) ? [] : project.timeline.tracks.filter(t => t.keyframes.length).map(t => t.parameter));
     if (idle) {
       if (!tracked.has('angleZ')) pose.angleZ += Math.sin(this.motionTime * 0.75) * 0.70;
       if (!tracked.has('angleY')) pose.angleY += Math.sin(this.motionTime * 1.05) * 0.45;
@@ -775,7 +863,7 @@ export class CharacterPlayer {
     const advance = this.options.playing !== false;
     if (advance) {
       this.motionTime += elapsed;
-      this.currentTime = (this.currentTime + elapsed) % this.project.timeline.duration;
+      this.currentTime = (this.currentTime + elapsed) % playbackDuration(this.project);
     }
     const smoothing = 1 - Math.exp(-elapsed * 10);
     this.pointer.x += (this.pointerTarget.x - this.pointer.x) * smoothing; this.pointer.y += (this.pointerTarget.y - this.pointer.y) * smoothing;

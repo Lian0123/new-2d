@@ -91,3 +91,7 @@ npm run test:enterprise
 The SDK audit builds and packs the real artifact, installs it into a separate consumer directory, checks ESM exports and TypeScript use. Browser audits render the installed package, control a motion, capture a transparent PNG, and dispose. Results are saved under `docs/qa/enterprise/` and `test-results/enterprise/`.
 
 Packaging follows [npm pack](https://docs.npmjs.com/cli/commands/npm-pack) and [Node package exports](https://nodejs.org/api/packages.html#package-entry-points).
+
+### 動作腳本
+
+`MotionController.setMotionScript('breeze')` 可播放內建的「微風中的對話」。也可傳入專案 `motionScripts` 內的自訂 ID，或呼叫 `setMotionScript()` 回到時間軸。兩種切換皆回到播放起點。使用 `playbackDuration(project)` 取得目前腳本或時間軸的長度，以便設定播放滑桿與時間顯示。 [動作腳本格式](FORMAT.md#動作腳本)

@@ -106,7 +106,7 @@ test('earlier version-1 files receive compatible wind and garment defaults', () 
 test('independent art parts preserve pivots and alternate textures through import', () => {
   const project = createDefaultProject();
   const imported = validateProject(project);
-  assert.equal(imported.layers.filter(layer => layer.part).length, 12);
+  assert.equal(imported.layers.filter(layer => layer.part).length, 14);
   assert.equal(imported.layers.filter(layer => layer.kind === 'hair').length, 3);
   assert.equal(imported.layers.filter(layer => layer.kind === 'clothing').length, 4);
   const sleeve = imported.layers.find(layer => layer.part === 'sleeveRight')!;

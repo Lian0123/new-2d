@@ -18,23 +18,26 @@ for (const [id, name] of [['sakura', '櫻咲'], ['aoi', '蒼月'], ['yuzuki', '�
     const pixels = () => canvas.evaluate(element => {
       const c = element as HTMLCanvasElement;
       const data = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
-      let alpha = 0;
-      for (let i = 3; i < data.length; i += 4) alpha += data[i];
-      return alpha;
+      let alpha = 0, hash = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        alpha += data[i + 3];
+        if (data[i + 3]) hash = (Math.imul(hash, 31) + (data[i] << 24 | data[i + 1] << 16 | data[i + 2] << 8 | data[i + 3]) + i) | 0;
+      }
+      return { alpha, hash };
     });
     await page.getByRole('slider', { name: '播放時間', exact: true }).fill('0');
     const full = await pixels();
-    expect(full).toBeGreaterThan(100_000);
+    expect(full.alpha).toBeGreaterThan(100_000);
     for (let index = 0; index < await controls.count(); index++) {
       await controls.nth(index).uncheck();
-      await expect.poll(pixels).toBeLessThan(full - 500);
+      await expect.poll(pixels).not.toEqual(full);
       await controls.nth(index).check();
-      await expect.poll(pixels).toBe(full);
+      await expect.poll(pixels).toEqual(full);
     }
     for (const control of await controls.all()) await control.uncheck();
-    await expect.poll(pixels).toBe(0);
+    await expect.poll(pixels).toEqual({ alpha: 0, hash: 0 });
     await page.getByRole('button', { name: '顯示全部圖層', exact: true }).click();
-    await expect.poll(pixels).toBe(full);
+    await expect.poll(pixels).toEqual(full);
     await canvas.screenshot({ path: testInfo.outputPath(`${id}-objects-restored.png`) });
     expect(failures).toEqual([]);
   });
@@ -43,11 +46,11 @@ for (const [id, name] of [['sakura', '櫻咲'], ['aoi', '蒼月'], ['yuzuki', '�
 test('a missing pose object is reported and can be retried', async ({ page }) => {
   await page.goto(demoPath);
   await expect(page.getByTestId('runtime-status')).toHaveAttribute('data-state', 'ready');
-  await page.route('**/examples/parts/sakura/head.png', route => route.abort());
+  await page.route('**/objects/sakura/head-base.png', route => route.abort());
   await page.getByRole('button', { name: '選擇櫻咲', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('角色載入失敗');
   await expect(page.getByRole('button', { name: '下載透明 PNG', exact: true })).toBeDisabled();
-  await page.unroute('**/examples/parts/sakura/head.png');
+  await page.unroute('**/objects/sakura/head-base.png');
   await page.getByRole('button', { name: '重新載入', exact: true }).click();
   await expect(page.getByTestId('runtime-status')).toHaveAttribute('data-state', 'ready');
   await expect(page.getByRole('button', { name: '下載透明 PNG', exact: true })).toBeEnabled();

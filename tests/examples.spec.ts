@@ -26,7 +26,7 @@ test('pose gallery loads independent layers, enables animation, saves and restor
     const project=JSON.parse(await readFile((await download.path())!,'utf8'));
     expect(project.renderMode).toBe('pose');
     expect(project.layers.length).toBeGreaterThanOrEqual(8);
-    expect(project.layers.every((layer: { src?: string; posePart?: string }) => layer.posePart && layer.src?.startsWith('data:image/png'))).toBe(true);
+    expect(project.layers.every((layer: { src?: string; posePart?: string; feature?: string }) => (layer.posePart || layer.feature) && layer.src?.startsWith('data:image/png'))).toBe(true);
     expect(project.faceRig.version).toBe(1);
     expect(project.poseRig.limits.headTilt).toBeLessThanOrEqual(6);
     expect(project.assets.neutral).toMatch(/^data:image\/png/);
@@ -43,7 +43,7 @@ test('pose gallery loads independent layers, enables animation, saves and restor
   await page.getByRole('button',{name:'角色範例',exact:true}).click();
   await page.getByRole('button',{name:'載入花音 · 正面 · 分層動畫',exact:true}).click();
   await expect(page.locator('.canvas-loading')).toBeHidden();
-  await expect(page.locator('.layer-row')).toHaveCount(14);
+  await expect(page.locator('.layer-row')).toHaveCount(17);
   await expect(page.getByRole('button',{name:'揮手',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });

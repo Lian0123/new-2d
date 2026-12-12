@@ -202,3 +202,16 @@ input[type=range]::-moz-range-thumb { width: 12px; height: 12px; }
   .top-actions .header-icon { grid-column: 3; grid-row: 2; justify-self: end; }
   .preview-mode .top-actions { display: flex; }
 }
+
+.layer-variant-controls { display: grid; gap: 8px; margin-top: 10px; font-size: 12px; }
+.layer-variant-controls label { display: grid; gap: 5px; }
+.layer-variant-controls button, .layer-variant-controls select {
+  width: 100%; min-height: 44px; border: 1px solid #57506b; border-radius: 6px;
+  background: #292738; color: #e2d7f3; padding: 5px 8px; font: inherit;
+}
+.timeline-settings[hidden] { display: none; }
+.script-timeline { padding: 10px 20px; overflow: auto; }
+.script-timeline label { display: flex; align-items: center; gap: 12px; font-size: 12px; }
+.script-timeline input[type=range] { min-height: 28px; background: linear-gradient(#766889, #766889) center / 100% 4px no-repeat; flex: 1; min-width: 0; }
+.script-timeline input[type=range]::-webkit-slider-thumb { width: 18px; height: 18px; }
+.script-timeline input[type=range]::-moz-range-thumb { width: 18px; height: 18px; }

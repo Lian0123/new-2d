@@ -1,3 +1,4 @@
+import { builtInScripts, type MotionScript } from '../src/core/motion-scripts.js';
 import { motionNames } from '../src/core/motions.js';
 import archiver from 'archiver';
 import { build } from 'esbuild';
@@ -114,15 +115,15 @@ function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => escaped[char]);
 }
 
-export function standaloneHtml(projectName: string): string {
+export function standaloneHtml(projectName: string, scripts: MotionScript[] = []): string {
   const title = escapeHtml(projectName);
   return `<!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Mio 2D</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%239770c8'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='38' fill='white'%3EM%3C/text%3E%3C/svg%3E"><style>
-:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#2d2941;background:#f6f4fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input{font:inherit}header{padding:26px 5vw;border-bottom:1px solid #e4dfef;display:flex;align-items:center;justify-content:space-between;background:#fff}header strong{font-size:19px;letter-spacing:-.04em}header span{font-size:12px;color:#887aab;background:#f2ecff;border:1px solid #e4dafa;padding:7px 12px;border-radius:30px}main{max-width:1120px;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}.stage{min-height:680px;border:1px solid #e3deed;border-radius:22px;background:radial-gradient(ellipse at 50% 50%,#fff 5%,#f2edfa 80%);overflow:hidden;position:relative;box-shadow:0 10px 45px #7763970a;display:flex;align-items:center;justify-content:center}.stage:after{content:"MIO 2D / WEB PLAYER";position:absolute;left:22px;bottom:18px;letter-spacing:.13em;font-size:9px;color:#aa9cba;pointer-events:none}canvas{display:block;width:100%;height:100%;max-height:780px;object-fit:contain}aside{background:#fff;padding:24px;border:1px solid #e3deed;border-radius:22px;align-self:start}h1{margin:0 0 6px;font-size:22px;letter-spacing:-.04em}p{margin:0 0 24px;font-size:12px;color:#90899e;line-height:1.7}h2{font-size:11px;font-weight:600;color:#9585ad;letter-spacing:.13em;margin:24px 0 14px}label.range{display:block;font-size:12px;margin:16px 0;color:#6a607a}.range>span{display:flex;justify-content:space-between;margin-bottom:9px}.range output{font-variant-numeric:tabular-nums;color:#9d8cac}input[type=range]{width:100%;accent-color:#9770c8;height:4px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}button{border:1px solid #e5dfee;border-radius:9px;background:#faf8fd;color:#776388;padding:10px 8px;font-size:11px;cursor:pointer}button:hover{background:#f0e9fa;border-color:#c5b1e0}button.primary{background:#9770c8;border-color:#9770c8;color:#fff;width:100%;margin-top:14px}label.check{display:flex;align-items:center;gap:8px;font-size:12px;color:#776b89;margin:14px 0}input[type=checkbox]{accent-color:#9770c8}#status{font-size:11px;min-height:34px;line-height:1.6;color:#96859e;margin-top:16px}footer{font-size:10px;color:#b0a6bd;text-align:center;padding:0 20px 30px}@media(max-width:760px){main{grid-template-columns:1fr;margin:18px auto;padding:0 14px}.stage{min-height:480px;height:70vh}aside{padding:20px}header{padding:20px}header span{display:none}}
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#2d2941;background:#f6f4fb;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}select{width:100%;min-height:44px;border:1px solid #d8cde6;border-radius:8px;background:#fff;color:#504362;padding:6px}button{min-height:44px}header{padding:26px 5vw;border-bottom:1px solid #e4dfef;display:flex;align-items:center;justify-content:space-between;background:#fff}header strong{font-size:19px;letter-spacing:-.04em}header span{font-size:12px;color:#887aab;background:#f2ecff;border:1px solid #e4dafa;padding:7px 12px;border-radius:30px}main{max-width:1120px;margin:32px auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}.stage{min-height:680px;border:1px solid #e3deed;border-radius:22px;background:radial-gradient(ellipse at 50% 50%,#fff 5%,#f2edfa 80%);overflow:hidden;position:relative;box-shadow:0 10px 45px #7763970a;display:flex;align-items:center;justify-content:center}.stage:after{content:"MIO 2D / WEB PLAYER";position:absolute;left:22px;bottom:18px;letter-spacing:.13em;font-size:9px;color:#aa9cba;pointer-events:none}canvas{display:block;width:100%;height:100%;max-height:780px;object-fit:contain}aside{background:#fff;padding:24px;border:1px solid #e3deed;border-radius:22px;align-self:start}h1{margin:0 0 6px;font-size:22px;letter-spacing:-.04em}p{margin:0 0 24px;font-size:12px;color:#90899e;line-height:1.7}h2{font-size:11px;font-weight:600;color:#9585ad;letter-spacing:.13em;margin:24px 0 14px}label.range{display:block;font-size:12px;margin:16px 0;color:#6a607a}.range>span{display:flex;justify-content:space-between;margin-bottom:9px}.range output{font-variant-numeric:tabular-nums;color:#9d8cac}input[type=range]{width:100%;accent-color:#9770c8;height:4px}.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}button{border:1px solid #e5dfee;border-radius:9px;background:#faf8fd;color:#776388;padding:10px 8px;font-size:11px;cursor:pointer}button:hover{background:#f0e9fa;border-color:#c5b1e0}button.primary{background:#9770c8;border-color:#9770c8;color:#fff;width:100%;margin-top:14px}label.check{display:flex;align-items:center;gap:8px;font-size:12px;color:#776b89;margin:14px 0}input[type=checkbox]{accent-color:#9770c8}#status{font-size:11px;min-height:34px;line-height:1.6;color:#96859e;margin-top:16px}footer{font-size:10px;color:#b0a6bd;text-align:center;padding:0 20px 30px}@media(max-width:760px){main{grid-template-columns:1fr;margin:18px auto;padding:0 14px}.stage{min-height:480px;height:70vh}aside{padding:20px}header{padding:20px}header span{display:none}}
 </style></head><body><header><strong>Mio <span style="padding:0;border:0;background:none;font-size:19px;color:#9770c8">2D</span></strong><span>獨立網頁角色播放器</span></header>
 <main><section class="stage"><canvas id="character" width="900" height="1200" aria-label="互動角色"></canvas></section><aside><h1>${title}</h1><p>調整表情、動作與光影，讓角色回應你的操作。</p>
-<label class="range"><span>動畫動作</span><select id="motion" aria-label="動畫動作"><option value="">自訂動畫</option>${motionNames.map(name => `<option>${escapeHtml(name)}</option>`).join('')}</select></label><h2>CHARACTER / 角色控制</h2><div class="actions"><button data-action="blink">眨眼</button><button data-action="wave">揮手</button><button data-action="talk">說話</button></div>
+<label class="range"><span>動畫動作</span><select id="motion" aria-label="動畫動作"><option value="">自訂動畫</option><optgroup label="動作腳本">${[...scripts, ...builtInScripts].map(script => `<option value="script:${escapeHtml(script.id)}">${escapeHtml(script.name)}</option>`).join('')}</optgroup><optgroup label="單一動畫">${motionNames.map(name => `<option>${escapeHtml(name)}</option>`).join('')}</optgroup></select></label><h2>CHARACTER / 角色控制</h2><div class="actions"><button data-action="blink">眨眼</button><button data-action="wave">揮手</button><button data-action="talk">說話</button></div>
 <label class="range"><span>左右轉頭<output id="angleX-value">0</output></span><input data-parameter="angleX" type="range" min="-30" max="30" step="1" value="0"></label>
 <label class="range"><span>嘴巴張開<output id="mouthOpen-value">0</output></span><input data-parameter="mouthOpen" type="range" min="0" max="1" step=".01" value="0"></label>
 <label class="range"><span>揮手幅度<output id="armRaise-value">0</output></span><input data-parameter="armRaise" type="range" min="0" max="1" step=".01" value="0"></label>
@@ -143,7 +144,12 @@ try{
 const response=await fetch('./character.mio.json');if(!response.ok)throw new Error('無法讀取角色專案');
 const project=await response.json();const canvas=document.getElementById('character');
 canvas.width=project.canvas.width;canvas.height=project.canvas.height;
-const player=new window.Mio2D.CharacterPlayer(canvas,project);await player.load();player.play();window.character=player;
+const player=new window.Mio2D.CharacterPlayer(canvas,project);
+let playing=!(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+player.setOptions({playing});await player.load();window.character=player;
+document.getElementById('play').textContent=playing?'暫停動畫':'播放動畫';
+const motionSelect=document.getElementById('motion');
+motionSelect.value=project.activeMotionScriptId?'script:'+project.activeMotionScriptId:'';
 if(project.renderMode==='illustration'){
   document.querySelectorAll('[data-parameter],#motion').forEach(input=>{input.disabled=true;input.closest('label').style.display='none'});
   document.querySelectorAll('.actions,.check,#mic,#play').forEach(node=>node.style.display='none');
@@ -152,9 +158,15 @@ if(project.renderMode==='illustration'){
   player.pause();
 }
 
-let playing=true,micStream=null,audioContext=null,micFrame=0,actionFrame=0,actionCleanup=()=>{},micBaseline=undefined,micToken=0,micPending=false;
+let micStream=null,audioContext=null,micFrame=0,actionFrame=0,actionCleanup=()=>{},micBaseline=undefined,micToken=0,micPending=false;
 const parameterOverrides={};
-document.getElementById('motion').addEventListener('change',event=>{if(!event.target.value)return;cancelAnimationFrame(actionFrame);actionCleanup();for(const key of Object.keys(parameterOverrides))delete parameterOverrides[key];const motion=Mio2D.applyMotionPreset(project,event.target.value);project.parameters=motion.parameters;project.timeline=motion.timeline;player.setProject(project);player.setOptions({parameters:undefined});player.seek(0);player.play();playing=true;document.getElementById('play').textContent='暫停動畫'});
+motionSelect.addEventListener('change',event=>{
+const value=event.target.value;
+cancelAnimationFrame(actionFrame);actionCleanup();for(const key of Object.keys(parameterOverrides))delete parameterOverrides[key];
+if(value.startsWith('script:'))project.activeMotionScriptId=value.slice(7);
+else {delete project.activeMotionScriptId;if(value){const motion=window.Mio2D.applyMotionPreset(project,value);project.parameters=motion.parameters;project.timeline=motion.timeline;}}
+player.setProject(project);player.setOptions({parameters:undefined});player.seek(0);
+});
 const apply=()=>player.setOptions({parameters:parameterOverrides,lighting:project.lighting,autoBlink:project.settings.autoBlink,idleMotion:project.settings.idleMotion,pointerTracking:project.settings.pointerTracking});
 const resetOverrides=()=>{player.setOptions({parameters:undefined});apply()};
 document.querySelectorAll('[data-parameter],[data-light]').forEach(input=>{
@@ -308,9 +320,12 @@ export async function exportProject(input: unknown, options: ExportOptions = {})
   for (const layer of project.layers) {
     if (layer.src) layer.src = await copyAsset(layer.src, `layer-${layer.id}`);
     if (layer.waveSrc) layer.waveSrc = await copyAsset(layer.waveSrc, `wave-${layer.id}`);
+    for (const variant of layer.variants ?? []) {
+      variant.src = await copyAsset(variant.src, `variant-${layer.id}-${variant.id}`, !!(layer.feature || layer.posePart || layer.part));
+    }
   }
   files.set('character.mio.json', Buffer.from(JSON.stringify(project, null, 2)));
-  files.set('index.html', Buffer.from(standaloneHtml(project.name)));
+  files.set('index.html', Buffer.from(standaloneHtml(project.name, project.motionScripts)));
   files.set('README.md', Buffer.from(integrationReadme(project.name)));
   files.set('runtime.js', Buffer.from(options.runtime ?? await buildBrowserRuntime(rootDirectory)));
   const filename = `${project.name.normalize('NFKD').replace(/[^A-Za-z0-9_-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'mio-character'}.zip`;

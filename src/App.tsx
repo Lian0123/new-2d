@@ -8,6 +8,9 @@ import { readCachedProject, writeCachedProject } from './storage';
 import { characterExamples, createExampleProject, findCharacterExample, exampleMotionLabel } from './core/examples';
 import { appendImportedLayers, normalizeImportImages, readImportCandidates, type ImagePlacement, type ImportCandidate } from './core/image-import';
 import { ImageImportDialog } from './components/ImageImportDialog';
+import { MotionScriptControls, MotionScriptDialog, ScriptSteps, newMotionScript } from './components/MotionScripts';
+import { builtInScripts, findMotionScript, playbackDuration, type MotionScript } from './core/motion-scripts';
+import { withCharacterObjects } from './core/character-objects';
 
 type Tab = 'model' | 'rig' | 'animate';
 const STORAGE = 'mio-studio-project-v1';
@@ -30,6 +33,13 @@ function initialProject(): Project {
 
 function migrateProject(saved: Project): Project {
   const bundled = saved.id === 'hana-default' || saved.id === 'hana-layered-v2';
+  if (!bundled && !saved.layers.some(layer => layer.feature)) {
+    const example = findCharacterExample(saved);
+    const original = example?.id === 'hana' ? saved.layers.find(layer => layer.part === 'body')?.src === '/assets/characters/hana/parts-v3/body.png' :
+      example && saved.layers.some(layer => layer.posePart === 'head' && layer.src === `/assets/characters/examples/parts/${example.id}/head.png`) &&
+      (example.id !== 'yuzuki' || saved.layers.some(layer => layer.posePart === 'prop' && layer.src === '/assets/characters/examples/parts/yuzuki/book-hands.png'));
+    if (original && example) return withCharacterObjects(saved, example.id);
+  }
   if (!bundled || saved.layers.some(layer => layer.part && layer.src && !layer.src.startsWith('/assets/characters/hana/parts/'))) return saved;
   const fresh = createDefaultProject();
   const layers = fresh.layers.map(layer => {
@@ -100,10 +110,13 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
   const [micPending, setMicPending] = useState(false);
   const micToken = useRef(0);
   const [preset, setPreset] = useState('自訂動畫');
+  const [scriptDraft, setScriptDraft] = useState<MotionScript | null>(null);
+  const activeScript = findMotionScript(project);
+  const duration = playbackDuration(project);
   const canvas = useRef<HTMLCanvasElement>(null);
   const player = useRef<CharacterPlayer | null>(null);
   const fileInput = useRef<HTMLInputElement>(null), imageInput = useRef<HTMLInputElement>(null);
-  const imageImportTarget = useRef<string | null>(null);
+  const imageImportTarget = useRef<{ id: string; alternate: boolean } | null>(null);
   const [importCandidates, setImportCandidates] = useState<ImportCandidate[] | null>(null);
   const [importBusy, setImportBusy] = useState(false);
   const [importError, setImportError] = useState('');
@@ -192,7 +205,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
         return existing;
       };
       await Promise.all(Object.entries(portable.assets).map(async ([key, src]) => { if (src) (portable.assets as Record<string, string>)[key] = await inline(src); }));
-      await Promise.all(portable.layers.map(async layer => { if (layer.src) layer.src = await inline(layer.src); if (layer.waveSrc) layer.waveSrc = await inline(layer.waveSrc); }));
+      await Promise.all(portable.layers.map(async layer => { if (layer.src) layer.src = await inline(layer.src); if (layer.waveSrc) layer.waveSrc = await inline(layer.waveSrc); await Promise.all((layer.variants ?? []).map(async variant => { variant.src = await inline(variant.src); })); }));
       validateProject(portable);
       download(new Blob([JSON.stringify(portable)], { type: 'application/json' }), `${portable.name}.mio.json`);
       notify('專案已下載，包含完整圖片、參數、圖層與動畫。');
@@ -204,7 +217,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
       if ((event.target as HTMLElement).matches('input,textarea,select')) return;
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); saveProject(); }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') { event.preventDefault(); event.shiftKey ? redo() : undo(); }
-      if (event.code === 'Space') { event.preventDefault(); setPlaying(p => !p); }
+      if (event.code === 'Space' && !(event.target as HTMLElement).closest('button,a,summary')) { event.preventDefault(); setPlaying(p => !p); }
       if (event.key.toLowerCase() === 'g') setMesh(m => !m);
       if (event.key === 'Escape') setDialog(null);
     };
@@ -215,7 +228,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
     if (!file) return;
     try {
       if (file.size > 60 * 1024 * 1024) throw new Error('專案檔案需小於 60 MB');
-      const next = validateProject(JSON.parse(await file.text()));
+      const next = migrateProject(validateProject(JSON.parse(await file.text())));
       stopMic(); clearOverrides(); update(next); setSelected(next.layers[0]?.id ?? ''); setPan({ x: 0, y: 0 }); setZoom(1); player.current?.seek(0); setTime(0); setError('');
       notify(`已開啟 ${next.name}`);
     } catch (e) { notify(`無法開啟：${e instanceof Error ? e.message : '專案格式不正確'}`); }
@@ -231,10 +244,14 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
         if (candidates.length !== 1 || !image) throw new Error(candidates[0]?.error || '替換部件時請選擇一張 PNG');
         if (!image.data.startsWith('data:image/png;')) throw new Error('替換已綁定部件時請使用透明 PNG');
         if (image.width !== projectRef.current.canvas.width || image.height !== projectRef.current.canvas.height) throw new Error(`部件 PNG 需保持 ${projectRef.current.canvas.width} × ${projectRef.current.canvas.height}，才能和原圖對位。`);
-        const current = projectRef.current.layers.find(layer => layer.id === target);
+        const current = projectRef.current.layers.find(layer => layer.id === target.id);
         if (!current || current.locked) throw new Error('部件已移除或鎖定，請重新選擇');
-        update(p => ({ ...p, layers: p.layers.map(layer => layer.id === target ? { ...layer, src: image.data } : layer) }));
-        notify('已替換獨立部件素材，保留綁定與圖層設定。'); return;
+        if (target.alternate && (current.variants?.length ?? 0) >= 8) throw new Error('此圖層最多可加入 8 個備用物件');
+        const variant = { id: crypto.randomUUID(), name: files[0].name.replace(/\.png$/i, '').trim().slice(0, 80) || '備用素材', src: image.data };
+        update(p => ({ ...p, layers: p.layers.map(layer => layer.id === target.id ?
+          target.alternate ? { ...layer, variants: [...(layer.variants ?? []), variant], variant: variant.id } : { ...layer, src: image.data, variant: undefined }
+          : layer) }));
+        notify(target.alternate ? '已加入並切換到備用物件' : '已替換圖層原圖'); return;
       }
       setImportCandidates(candidates);
     } catch (e) { notify(e instanceof Error ? e.message : '素材無法載入'); }
@@ -270,6 +287,31 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
     update(p => applyMotionPreset(p, name));
     clearOverrides(); player.current?.seek(0); setTime(0); setPreset(name); setPlaying(true); notify(`已套用「${name}」動畫`);
   }
+  function seekPlayback(at: number) {
+    clearOverrides();
+    setPlaying(false);
+    player.current?.pause();
+    player.current?.seek(at);
+    setTime(at);
+  }
+  function useScript(id?: string, saved?: MotionScript, deleted?: string) {
+    const current = projectRef.current;
+    const { activeMotionScriptId: _active, ...base } = current;
+    const scripts = current.motionScripts ?? [];
+    const next = {
+      ...base,
+      ...(saved ? { motionScripts: scripts.some(item => item.id === saved.id) ? scripts.map(item => item.id === saved.id ? saved : item) : [...scripts, saved] } : {}),
+      ...(deleted ? { motionScripts: scripts.filter(item => item.id !== deleted) } : {}),
+      ...(id ? { activeMotionScriptId: id } : {}),
+    };
+    clearOverrides();
+    update(next);
+    player.current?.setProject(next);
+    player.current?.seek(0);
+    setTime(0);
+    if (saved || id && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+    setScriptDraft(null);
+  }
   function quickAction(action: 'blink' | 'wave' | 'talk') {
     if (mic && action === 'talk') { notify('麥克風已在控制嘴型，請先停用麥克風。'); return; }
     cancelActions();
@@ -295,7 +337,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
   function stepFrame(direction: number) {
     clearOverrides(); setPlaying(false);
     const fps = projectRef.current.timeline.fps;
-    const next = Math.max(0, Math.min(projectRef.current.timeline.duration, (Math.round(time * fps) + direction) / fps));
+    const next = Math.max(0, Math.min(playbackDuration(projectRef.current), (Math.round(time * fps) + direction) / fps));
     player.current?.seek(next); setTime(next);
   }
   async function toggleMic() {
@@ -349,7 +391,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
     notify(`已載入 ${next.name}，可用復原返回先前專案。`);
   }
   const layer = project.layers.find(l => l.id === selected);
-  const selectImage = (target: string | null = null) => { if (importBusy || importCandidates) return; imageImportTarget.current = target; if (imageInput.current) { imageInput.current.multiple = !target; imageInput.current.accept = target ? 'image/png' : 'image/png,image/jpeg,image/webp'; imageInput.current.click(); } };
+  const selectImage = (target: string | null = null, alternate = false) => { if (importBusy || importCandidates) return; imageImportTarget.current = target ? { id: target, alternate } : null; if (imageInput.current) { imageInput.current.multiple = !target; imageInput.current.accept = target ? 'image/png' : 'image/png,image/jpeg,image/webp'; imageInput.current.click(); } };
   const moveLayer = (direction: number) => update(p => {
     const layers = [...p.layers]; const index = layers.findIndex(l => l.id === selected); const next = index + direction;
     if (index < 0 || next < 0 || next >= layers.length) return p;
@@ -359,7 +401,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
   const updateLayer = (change: Partial<Project['layers'][number]>) => update(p => ({ ...p, layers: p.layers.map(l => l.id === selected ? { ...l, ...change } : l) }));
   const keyframeControls = (ids: ParameterId[]) => ids.map(id => {
     const d = parameterDefinitions.find(def => def.id === id); if (!d) return null;
-    return <Slider key={id} label={d.label} value={manualOverrides.current[id] ?? animatedParameters[id] ?? project.parameters[id]} min={d.min} max={d.max} step={d.max > 5 ? 0.1 : 0.01} onChange={value => { setPlaying(false); param(id, value); }} onKeyframe={() => addKeyframe(id)} suffix={id.startsWith('angle') ? '°' : ''} />;
+    return <Slider key={id} label={d.label} value={manualOverrides.current[id] ?? animatedParameters[id] ?? project.parameters[id]} min={d.min} max={d.max} step={d.max > 5 ? 0.1 : 0.01} onChange={value => { setPlaying(false); param(id, value); }} onKeyframe={activeScript ? undefined : () => addKeyframe(id)} suffix={id.startsWith('angle') ? '°' : ''} />;
   });
 
   return <div className={`studio ${preview ? 'preview-mode' : ''}`}>
@@ -378,9 +420,12 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
         <div className="panel-heading"><span><Layers3 size={14} />圖層</span><button className="icon-button" title="匯入多張圖片" aria-label="匯入多張圖片" disabled={importBusy} onClick={() => selectImage()}><Plus size={16} /></button></div>
         <div className="character-card"><img src={project.assets.neutral} alt={`${example?.name ?? project.name}角色縮圖`} /><div><strong>{example ? `${example.english} · ${example.name}` : project.name}</strong><span>{illustration ? example?.pose ?? "姿勢插畫" : "原創動漫角色"}</span><small><span className="online-dot" />{project.layers.length} 個可編輯圖層</small></div></div>
         <div className="layers-section"><div className="section-eyebrow">角色結構 <span>PNG / RGBA</span></div><div className="layer-group"><ChevronDown size={12} /><FolderOpen size={14} /><span>{project.name}</span></div>
-          {[...project.layers].reverse().map(l => { const Icon = layerIcons[l.kind] ?? Layers3; return <div className={`layer-row ${selected === l.id ? 'selected' : ''} ${!l.visible ? 'hidden-layer' : ''}`} key={l.id}><button className="layer-select" onClick={() => setSelected(l.id)}><Icon size={14} /><span>{l.name}</span></button><button className="icon-button" aria-label={`${l.visible ? '隱藏' : '顯示'} ${l.name}`} title={l.visible ? '隱藏圖層' : '顯示圖層'} onClick={() => update(p => ({ ...p, layers: p.layers.map(row => row.id === l.id ? { ...row, visible: !row.visible } : row) }))}>{l.visible ? <Eye size={13} /> : <EyeOff size={13} />}</button><button className={`icon-button layer-lock ${l.locked ? 'locked' : ''}`} title="鎖定圖層" aria-label={`鎖定 ${l.name}`} onClick={() => update(p => ({ ...p, layers: p.layers.map(row => row.id === l.id ? { ...row, locked: !row.locked } : row) }))}><LockKeyhole size={11} /></button></div>; })}
+          {[...project.layers].reverse().map(l => { const Icon = layerIcons[l.kind] ?? Layers3; return <div className={`layer-row ${selected === l.id ? 'selected' : ''} ${!l.visible ? 'hidden-layer' : ''}`} key={l.id}><button className="layer-select" aria-pressed={selected === l.id} onClick={() => setSelected(l.id)}><Icon size={14} /><span>{l.name}</span></button><button className="icon-button" aria-label={`${l.visible ? '隱藏' : '顯示'} ${l.name}`} title={l.visible ? '隱藏圖層' : '顯示圖層'} onClick={() => update(p => ({ ...p, layers: p.layers.map(row => row.id === l.id ? { ...row, visible: !row.visible } : row) }))}>{l.visible ? <Eye size={13} /> : <EyeOff size={13} />}</button><button className={`icon-button layer-lock ${l.locked ? 'locked' : ''}`} title="鎖定圖層" aria-label={`鎖定 ${l.name}`} onClick={() => update(p => ({ ...p, layers: p.layers.map(row => row.id === l.id ? { ...row, locked: !row.locked } : row) }))}><LockKeyhole size={11} /></button></div>; })}
         </div>
-        {layer && <div className="layer-properties"><div className="section-eyebrow">圖層屬性 <Settings2 size={12} /></div><div className="layer-property-title"><span className="tiny-purple" />{layer.name}</div>{layer.src && <div className="part-preview"><img src={layer.src} alt={layer.name + "獨立透明部件"} /><div><span>獨立 PNG 部件</span><small>透明素材 · 保持原圖座標</small><button disabled={layer.locked} onClick={() => selectImage(layer.id)}><ImagePlus size={11} />替換素材</button></div></div>}<Slider label="透明度" min={0} max={1} value={layer.opacity} onChange={opacity => updateLayer({ opacity })} disabled={layer.locked} />{(layer.src || layer.kind === 'character') && <><div className="coordinate-inputs"><label>X<input aria-label="圖層 X 位置" type="number" value={layer.x} disabled={layer.locked} step={1} min={-10000} max={10000} onChange={e => updateLayer({ x: Math.max(-10000, Math.min(10000, Number(e.target.value))) })} /></label><label>Y<input aria-label="圖層 Y 位置" type="number" value={layer.y} disabled={layer.locked} step={1} min={-10000} max={10000} onChange={e => updateLayer({ y: Math.max(-10000, Math.min(10000, Number(e.target.value))) })} /></label></div><Slider label="縮放" min={0.1} max={3} value={layer.scale} onChange={scale => updateLayer({ scale })} disabled={layer.locked} /><Slider label="旋轉" min={-180} max={180} step={1} value={layer.rotation} onChange={rotation => updateLayer({ rotation })} suffix="°" disabled={layer.locked} /></>}<div className="layer-order"><button disabled={layer.locked || project.layers.at(-1)?.id === selected} onClick={() => moveLayer(1)}><ArrowUpRight size={12} />往前一層</button><button disabled={layer.locked || project.layers[0]?.id === selected} onClick={() => moveLayer(-1)}><ArrowDownToLine size={12} />往後一層</button></div>{layer.kind === 'custom' && <button className="danger-text" disabled={layer.locked} onClick={() => { update(p => ({ ...p, layers: p.layers.filter(row => row.id !== selected) })); setSelected(project.layers[0].id); }}><Trash2 size={12} />刪除此圖層</button>}</div>}
+        {layer && <div className="layer-properties"><div className="section-eyebrow">圖層屬性 <Settings2 size={12} /></div><div className="layer-property-title"><span className="tiny-purple" />{layer.name}</div>{layer.src && <div className="part-preview"><img src={layer.variants?.find(variant => variant.id === layer.variant)?.src ?? layer.src} alt={layer.name + "獨立透明部件"} /><div><span>獨立 PNG 部件</span><small>透明素材 · 保持原圖座標</small><button disabled={layer.locked} onClick={() => selectImage(layer.id)}><ImagePlus size={11} />替換素材</button></div></div>}{layer.src && <div className="layer-variant-controls">
+          {!!layer.variants?.length && <label>物件素材<select disabled={layer.locked} value={layer.variant ?? 'auto'} onChange={event => updateLayer({ variant: event.target.value === 'auto' ? undefined : event.target.value })}><option value="auto">{layer.feature ? '跟隨表情' : '原圖'}</option>{layer.feature && <option value="">固定原圖</option>}{layer.variants.map(variant => <option key={variant.id} value={variant.id}>{variant.name}</option>)}</select></label>}
+          <button disabled={layer.locked || importBusy || (layer.variants?.length ?? 0) >= 8} onClick={() => selectImage(layer.id, true)}><ImagePlus size={14} />加入備用 PNG</button>
+        </div>}<Slider label="透明度" min={0} max={1} value={layer.opacity} onChange={opacity => updateLayer({ opacity })} disabled={layer.locked} />{(layer.src || layer.kind === 'character') && <><div className="coordinate-inputs"><label>X<input aria-label="圖層 X 位置" type="number" value={layer.x} disabled={layer.locked} step={1} min={-10000} max={10000} onChange={e => updateLayer({ x: Math.max(-10000, Math.min(10000, Number(e.target.value))) })} /></label><label>Y<input aria-label="圖層 Y 位置" type="number" value={layer.y} disabled={layer.locked} step={1} min={-10000} max={10000} onChange={e => updateLayer({ y: Math.max(-10000, Math.min(10000, Number(e.target.value))) })} /></label></div><Slider label="縮放" min={0.1} max={3} value={layer.scale} onChange={scale => updateLayer({ scale })} disabled={layer.locked} /><Slider label="旋轉" min={-180} max={180} step={1} value={layer.rotation} onChange={rotation => updateLayer({ rotation })} suffix="°" disabled={layer.locked} /></>}<div className="layer-order"><button disabled={layer.locked || project.layers.at(-1)?.id === selected} onClick={() => moveLayer(1)}><ArrowUpRight size={12} />往前一層</button><button disabled={layer.locked || project.layers[0]?.id === selected} onClick={() => moveLayer(-1)}><ArrowDownToLine size={12} />往後一層</button></div>{layer.kind === 'custom' && <button className="danger-text" disabled={layer.locked} onClick={() => { update(p => ({ ...p, layers: p.layers.filter(row => row.id !== selected), ...(p.motionScripts ? { motionScripts: p.motionScripts.map(script => ({ ...script, steps: script.steps.map(step => ({ ...step, objects: step.objects.filter(cue => cue.layerId !== selected) })) })) } : {}) })); setSelected(project.layers.find(row => row.id !== selected)?.id ?? ''); }}><Trash2 size={12} />刪除此圖層</button>}</div>}
         <div className="left-spacer" /><div className="asset-tip"><Sparkles size={16} /><strong>整理素材，建立角色。</strong><p>一次匯入多張 PNG、JPEG 或 WebP，檢查對位與前後順序後加入圖層。</p><button disabled={importBusy} onClick={() => selectImage()}>{importBusy ? '正在讀取圖片…' : '匯入多張圖片'} <ArrowUpRight size={12} /></button></div>
         <div className="left-footer"><button onClick={() => fileInput.current?.click()}><FolderOpen size={14} />開啟專案</button><button aria-label="建立新專案" title="建立新專案" onClick={() => { stopMic(); clearOverrides(); const fresh = resolveProjectAssets(createDefaultProject(), assetBaseUrl); fresh.id = crypto.randomUUID(); update(fresh); setSelected(fresh.layers[0].id); player.current?.seek(0); notify('已建立新專案，可用復原返回原專案。'); }}><FilePlus2 size={14} /></button></div>
       </aside>}
@@ -402,6 +447,7 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
           {rightTab === 'parameters' && illustration && <><div className="inspector-heading"><span className="section-eyebrow">CHARACTER POSE</span><h2>{example?.pose ?? '姿勢插畫'}</h2></div><div className="info-note"><ImagePlus size={16} /><p>完整姿勢插畫。調整構圖與光影，再下載透明 PNG；支援儲存專案與網頁匯出。</p></div>{layer && <div className="parameter-group"><h3><Move size={14} />構圖調整</h3><Slider label="水平位置" min={-500} max={500} value={layer.x} disabled={layer.locked} onChange={x => updateLayer({x})} /><Slider label="垂直位置" min={-500} max={500} value={layer.y} disabled={layer.locked} onChange={y => updateLayer({y})} /><Slider label="角色縮放" min={0.1} max={2} value={layer.scale} disabled={layer.locked} onChange={scale => updateLayer({scale})} /><Slider label="角色旋轉" min={-30} max={30} value={layer.rotation} disabled={layer.locked} suffix="°" onChange={rotation => updateLayer({rotation})} /></div>}</>}
           {rightTab === 'parameters' && !illustration && <>
             <div className="inspector-heading"><div><span className="section-eyebrow">CHARACTER PARAMETERS</span><h2>{tab === 'rig' ? '精準綁定每個表情' : '細節，讓角色鮮活。'}</h2></div><button className="icon-button" title="重設角色參數" aria-label="重設角色參數" onClick={() => { stopMic(); clearOverrides(); setPlaying(false); update(p => ({ ...p, parameters: createDefaultProject().parameters })); }}><RotateCcw size={14} /></button></div>
+            {!preview && tab !== 'rig' && <MotionScriptControls scripts={project.motionScripts ?? []} active={project.activeMotionScriptId} onSelect={id => useScript(id)} onNew={() => setScriptDraft(newMotionScript())} onEdit={script => setScriptDraft(builtInScripts.some(item => item.id === script.id) ? newMotionScript(script) : script)} />}
             {tab === 'rig' ? <><div className="info-note"><Grid2X2 size={16} /><p>拖曳畫布上的網格頂點可調整造型。下方可校正眼睛與嘴型遮罩；數值以素材寬高比例表示。</p></div>{(['eyeLeft', 'eyeRight', 'mouth'] as const).map((id, index) => <div className="parameter-group" key={id}><h3><span className="tiny-purple" />{['左眼遮罩', '右眼遮罩', '嘴型遮罩'][index]}</h3>{(['x', 'y', 'width', 'height'] as const).map((key, i) => <Slider key={key} label={['水平位置', '垂直位置', '寬度', '高度'][i]} min={key === 'width' || key === 'height' ? 0.01 : 0} max={key === 'width' || key === 'height' ? 0.3 : 1} step={0.001} value={project.rig[id][key]} onChange={value => update(p => { const rect = p.rig[id]; const limit = key === "x" ? 1 - rect.width : key === "y" ? 1 - rect.height : key === "width" ? 1 - rect.x : 1 - rect.y; return { ...p, rig: { ...p.rig, [id]: { ...rect, [key]: Math.max(key === "width" || key === "height" ? 0.01 : 0, Math.min(value, limit)) } } }; })} />)}</div>)}<button className="wide-outline" onClick={() => update(p => ({ ...p, rig: createDefaultProject().rig, mesh: createDefaultProject().mesh }))}><RotateCcw size={14} />恢復綁定與網格</button></> : <>
               <div className="parameter-group"><h3><Eye size={14} />臉部與表情<span>07</span></h3>{keyframeControls(faces)}</div>
               <div className="parameter-group"><h3><Move size={14} />姿態與動作<span>06</span></h3>{keyframeControls(body)}</div>
@@ -413,11 +459,15 @@ function App({ initialProject: suppliedProject, storage = true, assetBaseUrl = '
       </aside>
     </main>
     {!preview && !illustration && <section id="editor-timeline" className="timeline" aria-label="動畫時間軸" tabIndex={-1}>
-      <div className="timeline-toolbar"><div className="timeline-title"><Activity size={14} /><strong>動畫時間軸</strong><span className="timeline-divider" /><select aria-label="動畫預設" value={preset} onChange={e => applyPreset(e.target.value)}><option value="自訂動畫" disabled>自訂動畫</option>{motionNames.map(name => <option key={name} value={name}>{exampleMotionLabel(example?.id, name)}</option>)}</select><ChevronDown size={11} /></div><div className="transport"><button aria-label="返回動畫起點" onClick={() => { clearOverrides(); player.current?.seek(0); setTime(0); }}><RotateCcw size={13} /></button><button className="play-button" aria-label={playing ? '暫停動畫' : '播放動畫'} onClick={() => setPlaying(p => !p)}>{playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}</button><button aria-label="上一影格" title="上一影格" onClick={() => stepFrame(-1)}><ArrowLeft size={13} /></button><button aria-label="下一影格" title="下一影格" onClick={() => stepFrame(1)}><ChevronRight size={13} /></button><span>{time.toFixed(2)}<small> / {project.timeline.duration.toFixed(2)} s</small></span></div><div className="timeline-settings"><button onClick={() => { setPlaying(false); addKeyframe('angleZ'); }}><Plus size={12} />關鍵影格</button><label>長度<input aria-label="動畫長度" type="number" min={1} max={60} step={1} value={project.timeline.duration} onChange={e => { const duration = Math.min(60, Math.max(1, Number(e.target.value))); update(p => ({ ...p, timeline: { ...p.timeline, duration, tracks: p.timeline.tracks.map(track => ({ ...track, keyframes: track.keyframes.filter(k => k.time <= duration) })) } })); }} />s</label><span>{project.timeline.fps} FPS</span></div></div>
-      <div className="timeline-content"><div className="track-names"><div className="track-label-heading">參數軌道 <button className="icon-button" title="清除動畫軌道" aria-label="清除動畫軌道" onClick={() => { update(p => ({ ...p, timeline: { ...p.timeline, tracks: [] } })); setPreset('自訂動畫'); }}><Trash2 size={12} /></button></div>{project.timeline.tracks.map(track => <div className="track-name" key={track.id}><Diamond size={9} /><span>{parameterDefinitions.find(d => d.id === track.parameter)?.label ?? track.parameter}</span><button aria-label={`刪除 ${track.parameter} 軌道`} onClick={() => update(p => ({ ...p, timeline: { ...p.timeline, tracks: p.timeline.tracks.filter(t => t.id !== track.id) } }))}><X size={11} /></button></div>)}{project.timeline.tracks.length === 0 && <div className="track-empty">還沒有動畫軌道</div>}</div><div className="track-grid"><div className="time-ruler" onClick={e => { const rect = e.currentTarget.getBoundingClientRect(); const t = Math.max(0, Math.min(project.timeline.duration, (e.clientX - rect.left) / rect.width * project.timeline.duration)); clearOverrides(); player.current?.seek(t); setTime(t); setPlaying(false); }}>{Array.from({ length: 7 }, (_, i) => <span key={i}>{(project.timeline.duration * i / 6).toFixed(1)}<small>s</small></span>)}</div>{project.timeline.tracks.map(track => <div className="track-line" key={track.id}>{track.keyframes.map((key, index) => <button className="keyframe" key={index} style={{ left: `${key.time / project.timeline.duration * 100}%` }} aria-label={`${track.parameter} ${key.time} 秒關鍵影格`} title={`${key.time.toFixed(2)}s · ${LANG.format(key.value)}；雙擊刪除`} onClick={() => { clearOverrides(); player.current?.seek(key.time); setTime(key.time); setPlaying(false); }} onDoubleClick={() => update(p => ({ ...p, timeline: { ...p.timeline, tracks: p.timeline.tracks.map(t => t.id === track.id ? { ...t, keyframes: t.keyframes.filter((_, i) => i !== index) } : t) } }))}><Diamond size={9} fill="currentColor" /></button>)}</div>)}{project.timeline.tracks.length === 0 && <div className="timeline-empty"><Sparkles size={15} />選擇動畫預設，或點擊參數旁的菱形新增關鍵影格。</div>}<div className="playhead" style={{ left: `${time / project.timeline.duration * 100}%` }}><span /></div></div></div>
+      <div className="timeline-toolbar"><div className="timeline-title"><Activity size={14} /><strong>動畫時間軸</strong><span className="timeline-divider" /><select aria-label="動畫預設" value={activeScript ? "自訂動畫" : preset} onChange={e => applyPreset(e.target.value)}><option value="自訂動畫" disabled>自訂動畫</option>{motionNames.map(name => <option key={name} value={name}>{exampleMotionLabel(example?.id, name)}</option>)}</select><ChevronDown size={11} /></div><div className="transport"><button aria-label="返回動畫起點" onClick={() => { clearOverrides(); player.current?.seek(0); setTime(0); }}><RotateCcw size={13} /></button><button className="play-button" aria-label={playing ? '暫停動畫' : '播放動畫'} onClick={() => setPlaying(p => !p)}>{playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}</button><button aria-label="上一影格" title="上一影格" onClick={() => stepFrame(-1)}><ArrowLeft size={13} /></button><button aria-label="下一影格" title="下一影格" onClick={() => stepFrame(1)}><ChevronRight size={13} /></button><span>{time.toFixed(2)}<small> / {duration.toFixed(2)} s</small></span></div><div className="timeline-settings" hidden={!!activeScript}><button onClick={() => { setPlaying(false); addKeyframe('angleZ'); }}><Plus size={12} />關鍵影格</button><label>長度<input aria-label="動畫長度" type="number" min={1} max={60} step={1} value={project.timeline.duration} onChange={e => { const duration = Math.min(60, Math.max(1, Number(e.target.value))); update(p => ({ ...p, timeline: { ...p.timeline, duration, tracks: p.timeline.tracks.map(track => ({ ...track, keyframes: track.keyframes.filter(k => k.time <= duration) })) } })); }} />s</label><span>{project.timeline.fps} FPS</span></div></div>
+      {activeScript ? <div className="script-timeline">
+        <label>腳本播放時間<input type="range" min={0} max={duration} step={.01} value={Math.min(time, duration)} onChange={event => seekPlayback(Number(event.target.value))} /></label>
+        <ScriptSteps script={activeScript} time={time} character={example?.id} onSeek={seekPlayback} />
+      </div> : <div className="timeline-content"><div className="track-names"><div className="track-label-heading">參數軌道 <button className="icon-button" title="清除動畫軌道" aria-label="清除動畫軌道" onClick={() => { update(p => ({ ...p, timeline: { ...p.timeline, tracks: [] } })); setPreset('自訂動畫'); }}><Trash2 size={12} /></button></div>{project.timeline.tracks.map(track => <div className="track-name" key={track.id}><Diamond size={9} /><span>{parameterDefinitions.find(d => d.id === track.parameter)?.label ?? track.parameter}</span><button aria-label={`刪除 ${track.parameter} 軌道`} onClick={() => update(p => ({ ...p, timeline: { ...p.timeline, tracks: p.timeline.tracks.filter(t => t.id !== track.id) } }))}><X size={11} /></button></div>)}{project.timeline.tracks.length === 0 && <div className="track-empty">還沒有動畫軌道</div>}</div><div className="track-grid"><div className="time-ruler" onClick={e => { const rect = e.currentTarget.getBoundingClientRect(); const t = Math.max(0, Math.min(project.timeline.duration, (e.clientX - rect.left) / rect.width * project.timeline.duration)); clearOverrides(); player.current?.seek(t); setTime(t); setPlaying(false); }}>{Array.from({ length: 7 }, (_, i) => <span key={i}>{(project.timeline.duration * i / 6).toFixed(1)}<small>s</small></span>)}</div>{project.timeline.tracks.map(track => <div className="track-line" key={track.id}>{track.keyframes.map((key, index) => <button className="keyframe" key={index} style={{ left: `${key.time / project.timeline.duration * 100}%` }} aria-label={`${track.parameter} ${key.time} 秒關鍵影格`} title={`${key.time.toFixed(2)}s · ${LANG.format(key.value)}；雙擊刪除`} onClick={() => { clearOverrides(); player.current?.seek(key.time); setTime(key.time); setPlaying(false); }} onDoubleClick={() => update(p => ({ ...p, timeline: { ...p.timeline, tracks: p.timeline.tracks.map(t => t.id === track.id ? { ...t, keyframes: t.keyframes.filter((_, i) => i !== index) } : t) } }))}><Diamond size={9} fill="currentColor" /></button>)}</div>)}{project.timeline.tracks.length === 0 && <div className="timeline-empty"><Sparkles size={15} />選擇動畫預設，或點擊參數旁的菱形新增關鍵影格。</div>}<div className="playhead" style={{ left: `${time / project.timeline.duration * 100}%` }}><span /></div></div></div>}
     </section>}
     <footer className="statusbar"><span><span className="status-logo">m</span>讓想像，有自己的動作。</span><span>Canvas 2D<span className="status-divider" />{project.layers.filter(l => l.visible).length} 個可見圖層<span className="status-divider" />Mio Runtime v1.0</span></footer>
-    <dialog ref={galleryDialog} className="modal gallery-dialog" aria-label="角色範例" onCancel={e => { e.preventDefault(); setGallery(false); }}><button className="modal-close icon-button" aria-label="關閉角色範例" onClick={() => setGallery(false)}><X size={18} /></button><span className="section-eyebrow">CHARACTER COLLECTION</span><h2>挑一位角色，試試不同姿勢。</h2><p>五位角色都有獨立物件圖層與各自的動作設定。</p><div className="example-grid">{characterExamples.map(item => <button key={item.id} className="example-card" aria-label={`載入${item.name} · ${item.pose}`} onClick={() => chooseExample(item.id)}><div className="example-art"><img src={item.src} alt={`${item.name} · ${item.pose}`} /></div><strong>{item.name}<small>{item.english}</small></strong><span>{item.pose}</span><small>{item.style} · {item.id === 'hana' ? '14 圖層' : '物件分層動畫'}</small></button>)}</div><div className="gallery-note"><Undo2 size={14} />切換會載入範例專案，可用復原返回目前作品。</div></dialog>
+    <dialog ref={galleryDialog} className="modal gallery-dialog" aria-label="角色範例" onCancel={e => { e.preventDefault(); setGallery(false); }}><button className="modal-close icon-button" aria-label="關閉角色範例" onClick={() => setGallery(false)}><X size={18} /></button><span className="section-eyebrow">CHARACTER COLLECTION</span><h2>挑一位角色，試試不同姿勢。</h2><p>五位角色都有獨立物件圖層與各自的動作設定。</p><div className="example-grid">{characterExamples.map(item => <button key={item.id} className="example-card" aria-label={`載入${item.name} · ${item.pose}`} onClick={() => chooseExample(item.id)}><div className="example-art"><img src={item.src} alt={`${item.name} · ${item.pose}`} /></div><strong>{item.name}<small>{item.english}</small></strong><span>{item.pose}</span><small>{item.style} · {'物件分層動畫'}</small></button>)}</div><div className="gallery-note"><Undo2 size={14} />切換會載入範例專案，可用復原返回目前作品。</div></dialog>
+    {scriptDraft && <MotionScriptDialog script={scriptDraft} layers={project.layers} character={example?.id} onClose={() => setScriptDraft(null)} onSave={script => useScript(script.id, script)} onDelete={project.motionScripts?.some(script => script.id === scriptDraft.id) ? () => useScript(undefined, undefined, scriptDraft.id) : undefined} />}
     {importCandidates && <ImageImportDialog candidates={importCandidates} canvas={project.canvas} busy={importBusy} error={importError} onChange={items => { setImportCandidates(items); setImportError(''); }} onCancel={() => { setImportCandidates(null); setImportError(''); }} onConfirm={placement => void confirmImageImport(placement)} />}
     {toast && <div className="toast" role="status"><Check size={15} /><span>{toast}</span><button aria-label="關閉通知" onClick={() => setToast('')}><X size={13} /></button></div>}
     {dialog && <dialog ref={utilityDialog} className="modal utility-dialog" onCancel={e => { e.preventDefault(); if (!exporting) setDialog(null); }} aria-label={dialog === 'export' ? '匯出網頁' : '使用說明'}><button className="modal-close icon-button" disabled={exporting} aria-label="關閉" onClick={() => setDialog(null)}><X size={18} /></button>{dialog === 'export' ? <><div className="modal-icon"><ArrowUpRight size={26} /></div><span className="section-eyebrow">READY FOR THE WEB</span><h2>把你的角色，帶到網頁。</h2><p>包含所有角色素材、動畫資料與 TypeScript 編譯的播放器。解壓後即可部署到靜態網站。</p><div className="export-files"><div><FolderOpen size={15} /><strong>{project.name}-web.zip</strong><span>完整作品</span></div>{['index.html · 互動展示頁', 'runtime.js · 可嵌入播放器', 'character.mio.json · 參數與動畫', 'assets/ · 透明 PNG 角色素材'].map(item => <span key={item}><Check size={12} />{item}</span>)}</div><div className="export-note"><Check size={13} />保留表情控制、麥克風嘴型與即時光影</div><button className="primary-button export-button" disabled={exporting} onClick={() => void exportWeb()}>{exporting ? <span className="spinner" /> : <Download size={16} />}{exporting ? '正在打包角色…' : '下載網頁播放包'}</button><button className="wide-quiet" disabled={exporting} onClick={saveProject}><Save size={14} />只下載專案 JSON</button></> : <><div className="modal-icon"><WandSparkles size={26} /></div><span className="section-eyebrow">A LITTLE GUIDE</span><h2>你好，歡迎來到 Mio。</h2><p>這是一個獨立的 2D 角色編輯工具。以透明 PNG 與表情素材，製作能在網頁互動的角色。</p><ol className="help-list"><li><strong>製作角色</strong><span>切換圖層，調整眼睛、嘴型、姿態與光影。</span></li><li><strong>調整綁定</strong><span>開啟網格，校正眼睛與嘴型遮罩位置。</span></li><li><strong>編輯動畫</strong><span>選擇預設或點擊參數旁的菱形，在時間軸加入關鍵影格。</span></li><li><strong>匯出到網頁</strong><span>下載 ZIP，部署到靜態網站，使用 Mio2D API 控制動作。</span></li></ol><div className="shortcut-list"><span><kbd>Space</kbd>播放 / 暫停</span><span><kbd>G</kbd>網格</span><span><kbd>⌘ S</kbd>儲存專案</span><span><kbd>⌘ Z</kbd>復原</span></div><button className="primary-button export-button" onClick={() => setDialog(null)}>開始創作 <ArrowUpRight size={16} /></button></>}</dialog>}

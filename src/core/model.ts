@@ -1,5 +1,8 @@
 import { inferLegacyPoseFaceRig, validatePoseFaceRig, type PoseFaceRig } from './pose-face';
 import type { ExamplePosePartRole } from './pose-parts';
+import { withCharacterObjects } from './character-objects';
+import { motionTracks } from './motion-presets';
+import { builtInScripts, findMotionScript, maxScripts, maxScriptSteps, motionStepAt, scriptWind, type MotionScript, type ObjectCue } from './motion-scripts';
 
 export type ParameterId = keyof Parameters;
 
@@ -25,13 +28,19 @@ export interface Layer {
   kind: 'character' | 'eyes' | 'mouth' | 'arm' | 'hair' | 'clothing' | 'custom';
   visible: boolean; locked: boolean; opacity: number;
   x: number; y: number; rotation: number; scale: number; src?: string;
-  part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armRight' | 'armLeft' | 'handRight' | 'handLeft';
+  part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armRight' | 'armLeft' | 'handRight' | 'handLeft' | 'legLeft' | 'legRight';
   waveSrc?: string;
   pivot?: Point;
   /** Object cut from a pose painting; it uses that painting's own motion rig. */
   posePart?: ExamplePosePartRole;
+  feature?: 'eyeLeft' | 'eyeRight' | 'mouth';
+  featureFrame?: Rect;
+  variants?: LayerVariant[];
+  /** Empty string selects the default image. */
+  variant?: string;
 }
 
+export interface LayerVariant { id: string; name: string; src: string }
 export interface Keyframe { time: number; value: number }
 export interface Track { id: string; parameter: ParameterId; keyframes: Keyframe[]; easing?: 'linear' | 'smooth' }
 
@@ -67,6 +76,8 @@ export interface Project {
   timeline: { duration: number; fps: number; tracks: Track[] };
   settings: { autoBlink: boolean; idleMotion: boolean; pointerTracking: boolean };
   mesh?: { columns: number; rows: number; offsets: Point[] };
+  motionScripts?: MotionScript[];
+  activeMotionScriptId?: string;
 }
 
 export interface ParameterDefinition {
@@ -100,7 +111,7 @@ export const parameterDefinitions: ParameterDefinition[] = [
 export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 
 export function createDefaultProject(): Project {
-  return {
+  return withCharacterObjects({
     version: 1, id: 'hana-layered-v3', name: '花音 · 月光練習',
     canvas: { width: 1254, height: 1254 },
     assets: {
@@ -139,7 +150,7 @@ export function createDefaultProject(): Project {
     timeline: { duration: 6, fps: 30, tracks: [] },
     settings: { autoBlink: true, idleMotion: true, pointerTracking: false },
     mesh: { columns: 12, rows: 16, offsets: Array.from({ length: 13 * 17 }, () => ({ x: 0, y: 0 })) },
-  };
+  }, 'hana');
 }
 
 function partLayer(id: string, name: string, kind: Layer['kind'], part: NonNullable<Layer['part']>, file: string, pivot: Point): Layer {
@@ -216,11 +227,28 @@ export function validateProject(value: unknown): Project {
       result.posePart = layer.posePart as ExamplePosePartRole;
     }
     if (layer.part !== undefined) {
-      const parts = ['body', 'hairBack', 'hairMiddle', 'hairFront', 'bodice', 'skirt', 'sleeveLeft', 'sleeveRight', 'armRight', 'armLeft', 'handRight', 'handLeft'];
+      const parts = ['body', 'hairBack', 'hairMiddle', 'hairFront', 'bodice', 'skirt', 'sleeveLeft', 'sleeveRight', 'armRight', 'armLeft', 'handRight', 'handLeft', 'legLeft', 'legRight'];
       if (!parts.includes(layer.part as string)) invalid(`${path}.part`, '不是支援的部件種類');
       result.part = layer.part as Layer['part'];
       if (!result.src) invalid(`${path}.src`, '獨立部件需要 PNG 圖像');
     }
+    if (layer.feature !== undefined) {
+      if (!['eyeLeft', 'eyeRight', 'mouth'].includes(layer.feature as string) || !result.src) invalid(`${path}.feature`, '表情圖層需要支援的部件與圖片');
+      result.feature = layer.feature as Layer['feature'];
+      if (layer.featureFrame !== undefined) result.featureFrame = rect(layer.featureFrame, `${path}.featureFrame`);
+    }
+    if (layer.variants !== undefined) {
+      if (!result.src || !Array.isArray(layer.variants) || layer.variants.length > 8) invalid(`${path}.variants`, '必須提供原圖，且最多可加入 8 個備用物件');
+      const ids = new Set<string>();
+      result.variants = layer.variants.map((rawVariant, i) => {
+        const variantPath = `${path}.variants[${i}]`, variant = record(rawVariant, variantPath);
+        const id = string(variant.id, `${variantPath}.id`, 100);
+        if (ids.has(id)) invalid(`${variantPath}.id`, '不能重複');
+        ids.add(id);
+        return { id, name: string(variant.name, `${variantPath}.name`), src: asset(variant.src, `${variantPath}.src`) };
+      });
+    }
+    if (layer.variant !== undefined) result.variant = layerVariantSelection(layer.variant, result, `${path}.variant`);
     if (result.kind === 'custom' && !result.src) invalid(`${path}.src`, '自訂圖層需要圖片');
     return result;
   });
@@ -294,6 +322,9 @@ export function validateProject(value: unknown): Project {
   }
   const cleanRig = { eyeLeft: rect(rig.eyeLeft, 'rig.eyeLeft'), eyeRight: rect(rig.eyeRight, 'rig.eyeRight'), mouth: rect(rig.mouth, 'rig.mouth'), headCenter: point(rig.headCenter, 'rig.headCenter'), shoulder: point(rig.shoulder, 'rig.shoulder') };
   const faceRig = obj.faceRig !== undefined ? validatePoseFaceRig(obj.faceRig) : inferLegacyPoseFaceRig({ renderMode: obj.renderMode as Project['renderMode'], rig: cleanRig });
+  const motionScripts = obj.motionScripts === undefined ? undefined : validateMotionScripts(obj.motionScripts, layers);
+  const activeMotionScriptId = obj.activeMotionScriptId === undefined ? undefined : string(obj.activeMotionScriptId, 'activeMotionScriptId', 100);
+  if (activeMotionScriptId && ![...builtInScripts, ...(motionScripts ?? [])].some(script => script.id === activeMotionScriptId)) invalid('activeMotionScriptId', '找不到指定的腳本');
   return {
     version: 1, id: string(obj.id, 'id', 100), name: string(obj.name, 'name'),
     ...(obj.renderMode ? { renderMode: obj.renderMode as Project['renderMode'] } : {}),
@@ -310,8 +341,51 @@ export function validateProject(value: unknown): Project {
     },
     rig: cleanRig,
     layers, ...(mesh ? { mesh } : {}), timeline: { duration, fps: numeric(timeline.fps, 'timeline.fps', 12, 60, true), tracks },
+    ...(motionScripts ? { motionScripts } : {}), ...(activeMotionScriptId ? { activeMotionScriptId } : {}),
     settings: { autoBlink: boolean(settings.autoBlink, 'settings.autoBlink'), idleMotion: boolean(settings.idleMotion, 'settings.idleMotion'), pointerTracking: boolean(settings.pointerTracking, 'settings.pointerTracking') },
   };
+}
+
+function layerVariantSelection(value: unknown, layer: Layer, path: string): string {
+  if (value === '' || layer.variants?.some(variant => variant.id === value)) return value as string;
+  return invalid(path, '找不到指定的備用物件');
+}
+
+function validateMotionScripts(value: unknown, layers: Layer[]): MotionScript[] {
+  if (!Array.isArray(value) || value.length > maxScripts) invalid('motionScripts', `最多 ${maxScripts} 個動作腳本`);
+  const ids = new Set(builtInScripts.map(script => script.id));
+  const layersById = new Map(layers.map(layer => [layer.id, layer]));
+  return value.map((entry, i) => {
+    const path = `motionScripts[${i}]`;
+    const script = record(entry, path), id = string(script.id, `${path}.id`, 100);
+    if (ids.has(id)) invalid(`${path}.id`, '不能重複');
+    ids.add(id);
+    if (!Array.isArray(script.steps) || script.steps.length < 1 || script.steps.length > maxScriptSteps) invalid(`${path}.steps`, `需要 1 至 ${maxScriptSteps} 個動作步驟`);
+    const steps = script.steps.map((entry, j) => {
+      const stepPath = `${path}.steps[${j}]`, step = record(entry, stepPath);
+      const motion = string(step.motion, `${stepPath}.motion`);
+      if (motion !== '保持姿勢' && !Object.hasOwn(motionTracks, motion)) invalid(`${stepPath}.motion`, '找不到指定的動畫');
+      if (!Array.isArray(step.objects) || step.objects.length > layers.length) invalid(`${stepPath}.objects`, '每個圖層只能指定一次');
+      const objectIds = new Set<string>();
+      const objects = step.objects.map((entry, k): ObjectCue => {
+        const objectPath = `${stepPath}.objects[${k}]`, object = record(entry, objectPath);
+        const layerId = string(object.layerId, `${objectPath}.layerId`, 100), layer = layersById.get(layerId);
+        if (!layer || objectIds.has(layerId)) invalid(`${objectPath}.layerId`, '必須是存在且尚未使用的圖層');
+        objectIds.add(layerId);
+        const cue: ObjectCue = { layerId };
+        if (object.visible !== undefined) cue.visible = boolean(object.visible, `${objectPath}.visible`);
+        if (object.variant !== undefined) cue.variant = layerVariantSelection(object.variant, layer, `${objectPath}.variant`);
+        for (const axis of ['x', 'y', 'rotation'] as const) {
+          const limit = axis === 'rotation' ? 180 : 500;
+          if (object[axis] !== undefined) cue[axis] = numeric(object[axis], `${objectPath}.${axis}`, -limit, limit);
+        }
+        return cue;
+      });
+      const seconds = numeric(step.seconds, `${stepPath}.seconds`, .5, 30);
+      return { motion, seconds, objects, ...(step.wind === undefined ? {} : { wind: numeric(step.wind, `${stepPath}.wind`, 0, 1) }) };
+    });
+    return { id, name: string(script.name, `${path}.name`), steps };
+  });
 }
 
 /** Linear interpolation with exact keyframe values and stable end points. */
@@ -331,6 +405,18 @@ export function interpolateTrack(track: Track, time: number, fallback = 0): numb
 
 export function evaluatePose(project: Project, time: number): Parameters {
   const result = { ...project.parameters };
+  const script = findMotionScript(project);
+  if (script) {
+    const { step, index, progress } = motionStepAt(script, time);
+    const edge = Math.min(1, Math.min(progress, 1 - progress) * 8);
+    const mix = edge * edge * (3 - 2 * edge);
+    for (const track of motionTracks[step.motion] ?? []) {
+      const base = result[track.parameter];
+      result[track.parameter] = base + (interpolateTrack(track, progress * 6, base) - base) * mix;
+    }
+    result.windStrength = scriptWind(script, index, progress, result.windStrength);
+    return result;
+  }
   const at = clamp(Number.isFinite(time) ? time : 0, 0, project.timeline.duration);
   for (const track of project.timeline.tracks) result[track.parameter] = interpolateTrack(track, at, result[track.parameter]);
   return result;

@@ -1,6 +1,7 @@
 import { createDefaultProject, type Project } from './model';
 import { poseProfiles } from './pose-rig';
 import { poseFaceProfiles } from './pose-face';
+import { withCharacterObjects } from './character-objects';
 import { createExamplePoseLayers } from './pose-parts';
 
 export const characterExamples = [
@@ -28,7 +29,7 @@ export function createExampleProject(id: string): Project {
   if (id === 'hana') return createDefaultProject();
   const base = createDefaultProject();
   const profile = poseProfiles[id];
-  return {
+  return withCharacterObjects({
     ...base, id: `example-${id}-v2`, name: `${example.name} · ${example.pose}`, renderMode: 'pose',
     canvas: { width: 1254, height: 1254 },
     assets: { neutral: example.src, blink: `/assets/characters/examples/expressions-v3/${id}/closed.png`, blinkHalf: `/assets/characters/examples/expressions-v3/${id}/half.png`, blinkNarrow: `/assets/characters/examples/expressions-v3/${id}/narrow.png`, talk: example.src, wave: example.src },
@@ -38,7 +39,7 @@ export function createExampleProject(id: string): Project {
     settings: { autoBlink: true, idleMotion: true, pointerTracking: false },
     mesh: { columns: 32, rows: 40, offsets: Array.from({ length: 33 * 41 }, () => ({ x: 0, y: 0 })) },
     timeline: { duration: 6, fps: 30, tracks: [] },
-  };
+  }, id);
 }
 
 export function findCharacterExample(project: Project) {

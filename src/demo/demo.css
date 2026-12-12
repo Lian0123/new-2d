@@ -162,3 +162,11 @@ body { min-width: 320px; }
 }
 @media (max-width: 380px) { .site-header { justify-content: center; }.header-links { margin: 0; width: 100%; justify-content: center; }.stage-caption h2 small { display: block; margin: 4px 0 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+.demo-object-editor { margin-top: 8px; }
+.demo-object-editor summary { display: list-item; padding: 12px 0; cursor: pointer; font-weight: 650; font-size: 14px; }
+.demo-object-editor fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.demo-object-editor .select-label { margin-top: 8px; }
+.demo-object-editor input[type=range] { min-height: 34px; }
+.demo-object-editor button { min-height: 44px; }
+.demo-page .motion-script-controls select { background: #faf8fe; }

@@ -53,6 +53,8 @@ interface Project {
   timeline: { duration: number; fps: number; tracks: Track[] };
   settings: { autoBlink: boolean; idleMotion: boolean; pointerTracking: boolean };
   mesh?: { columns: number; rows: number; offsets: Point[] };
+  motionScripts?: MotionScript[];
+  activeMotionScriptId?: string;
 }
 interface Point { x: number; y: number }
 interface Rect extends Point { width: number; height: number }
@@ -68,8 +70,12 @@ interface Layer {
   rotation: number;
   scale: number;
   src?: string;
-  part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armRight';
+  part?: 'body' | 'hairBack' | 'hairMiddle' | 'hairFront' | 'bodice' | 'skirt' | 'sleeveLeft' | 'sleeveRight' | 'armLeft' | 'armRight' | 'handLeft' | 'handRight' | 'legLeft' | 'legRight';
   posePart?: 'head' | 'hair' | 'torso' | 'armLeft' | 'armRight' | 'handLeft' | 'handRight' | 'skirt' | 'legLeft' | 'legRight' | 'prop' | 'seat';
+  feature?: 'eyeLeft' | 'eyeRight' | 'mouth';
+  featureFrame?: Rect;
+  variants?: { id: string; name: string; src: string }[];
+  variant?: string;
   waveSrc?: string;
   pivot?: Point;
 }
@@ -144,6 +150,31 @@ interface Track {
 ```
 
 `settings.autoBlink` 啟用自動眨眼，`idleMotion` 啟用待機呼吸和輕微動態，`pointerTracking` 啟用游標追蹤。需要精確檢視手動參數或關鍵影格時，可以關閉相應自動效果。
+
+## 動作腳本
+
+`motionScripts` 可存最多 20 個自訂腳本。每個腳本包含唯一的 `id`、顯示名稱 `name` 和 1–12 個 `steps`。每步指定 `motion`（預設名稱或「保持姿勢」）、`seconds`（0.5–30 秒）和 `objects`；可加上 0–1 的 `wind`。透過 `activeMotionScriptId` 選擇腳本，播放長度等於所有步驟秒數的總和。未選擇腳本時，播放器使用既有的時間軸軌道。內建腳本 ID 為 `greeting` 和 `breeze`。
+
+```json
+{
+  "id": "breeze-and-turn",
+  "name": "微風轉身",
+  "steps": [
+    {
+      "motion": "風吹衣襬",
+      "seconds": 3,
+      "wind": 0.75,
+      "objects": [
+        { "layerId": "skirt", "variant": "color", "rotation": 5 },
+        { "layerId": "hand-right", "x": 10, "y": -12 }
+      ]
+    },
+    { "motion": "點頭回應", "seconds": 2, "objects": [] }
+  ]
+}
+```
+
+每一步可同時控制數個圖層，每個圖層指定一次。位置與旋轉是相對於圖層原設定的偏移，於步驟中段達到指定幅度、結束前回到原位。可用 `visible` 或 `variant` 為該步切換顯示或素材。省略 `variant` 會沿用圖層選擇，空字串固定使用原圖。備用素材按圖層保存在 `variants`，每層最多 8 張。已綁定的備用素材與原畫使用相同畫布尺寸與註冊座標。可攜專案與網頁 ZIP 都包含備用素材及腳本。
 
 ## 網頁打包與嵌入
 

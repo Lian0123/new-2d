@@ -1,10 +1,13 @@
 import { CharacterPlayer, type PlayerOptions } from '../core/player';
 import { validateProject, parameterDefinitions, type Project, type Parameters, type ParameterId } from '../core/model';
 import { applyMotionPreset } from '../core/motions';
+import { findMotionScript } from '../core/motion-scripts';
 export { CharacterPlayer } from '../core/player';
 export type { PlayerOptions, RenderOptions } from '../core/player';
 export { createDefaultProject, validateProject, parameterDefinitions, evaluatePose } from '../core/model';
-export type { Project, Parameters, ParameterId, Layer, Lighting, Point, Rect, Track } from '../core/model';
+export type { Project, Parameters, ParameterId, Layer, LayerVariant, Lighting, Point, Rect, Track } from '../core/model';
+export { builtInScripts, playbackDuration } from '../core/motion-scripts';
+export type { MotionScript, MotionStep, ObjectCue } from '../core/motion-scripts';
 export { createExampleProject, characterExamples } from '../core/examples';
 export { applyMotionPreset, motionNames } from '../core/motions';
 
@@ -15,7 +18,9 @@ export function resolveProjectAssets(project: Project, assetBaseUrl: string): Pr
   const prefix = assetBaseUrl.replace(/\/$/, '') + '/';
   const resolve = (src: string) => src.startsWith('/assets/') ? prefix + src.slice('/assets/'.length) : src;
   for (const [key, value] of Object.entries(result.assets)) if (value) (result.assets as Record<string, string>)[key] = resolve(value);
-  result.layers = result.layers.map(layer => ({ ...layer, ...(layer.src ? { src: resolve(layer.src) } : {}), ...(layer.waveSrc ? { waveSrc: resolve(layer.waveSrc) } : {}) }));
+  result.layers = result.layers.map(layer => ({ ...layer, ...(layer.src ? { src: resolve(layer.src) } : {}), ...(layer.waveSrc ? { waveSrc: resolve(layer.waveSrc) } : {}),
+    ...(layer.variants ? { variants: layer.variants.map(variant => ({ ...variant, src: resolve(variant.src) })) } : {}),
+  }));
   return validateProject(result);
 }
 
@@ -63,6 +68,13 @@ export class MotionController {
   setMotion(name: string): void {
     this.assertActive();
     this.project = applyMotionPreset(this.project, name);
+    this.player.setProject(this.project); this.player.setOptions({ parameters: undefined }); this.player.seek(0);
+  }
+  setMotionScript(id?: string): void {
+    this.assertActive();
+    if (id && !findMotionScript(this.project, id)) throw new Error(`未知動作腳本：${id}`);
+    const { activeMotionScriptId: _previous, ...project } = this.project;
+    this.project = id ? { ...project, activeMotionScriptId: id } : project;
     this.player.setProject(this.project); this.player.setOptions({ parameters: undefined }); this.player.seek(0);
   }
   getFrame(): ReturnType<CharacterPlayer['getFrame']> { this.assertActive(); return this.player.getFrame(); }

@@ -46,7 +46,7 @@ function unzip(buffer: Buffer): Map<string, Buffer> {
 before(async () => {
   fixtureRoot = await mkdtemp(path.join(tmpdir(), 'mio-export-test-'));
   const defaultProject = createDefaultProject();
-  for (const source of [...Object.values(defaultProject.assets), ...defaultProject.layers.flatMap(layer => [layer.src, layer.waveSrc])]) {
+  for (const source of [...Object.values(defaultProject.assets), ...defaultProject.layers.flatMap(layer => [layer.src, layer.waveSrc, ...(layer.variants ?? []).map(variant => variant.src)])]) {
     if (!source) continue;
     const asset = path.join(fixtureRoot, 'public', source.slice(1));
     await mkdir(path.dirname(asset), { recursive: true });
@@ -126,6 +126,8 @@ test('successful API export contains portable project, original PNG bytes, impor
   const project = createDefaultProject();
   project.name = '<script>alert(1)</script> 花奈';
   project.parameters.mouthOpen = 0.7;
+  project.motionScripts = [{ id: 'intro', name: 'Intro', steps: [{ motion: '保持姿勢', seconds: 2, objects: [{ layerId: 'skirt', variant: 'color' }] }] }];
+  project.activeMotionScriptId = 'intro';
   project.layers.push({
     id: '../accessory', name: 'Imported accessory', kind: 'custom', visible: true, locked: false,
     opacity: 0.8, x: 30, y: -10, rotation: 5, scale: 1,
@@ -145,7 +147,9 @@ test('successful API export contains portable project, original PNG bytes, impor
     assert.deepEqual(files.get(source as string), PNG);
   }
   assert.equal(exported.parameters.mouthOpen, 0.7);
-  for (const layer of exported.layers.slice(0, -1)) for (const source of [layer.src, layer.waveSrc]) if (source) {
+  assert.equal(exported.activeMotionScriptId, 'intro');
+  assert.deepEqual(exported.motionScripts, project.motionScripts);
+  for (const layer of exported.layers.slice(0, -1)) for (const source of [layer.src, layer.waveSrc, ...(layer.variants ?? []).map((variant: { src: string }) => variant.src)]) if (source) {
     assert.match(source, /^assets\/[\w-]+\.png$/);
     assert.deepEqual(files.get(source), PNG);
   }

@@ -11,7 +11,10 @@ test('all example projects have independent editable object layers and portable 
     const project = validateProject(JSON.parse(JSON.stringify(createExampleProject(example.id))));
     assert.equal(project.renderMode, 'pose');
     assert.ok(project.layers.length >= 8, `${example.id}: missing object separation`);
-    assert.ok(project.layers.every(layer => layer.posePart && layer.src));
+    assert.ok(project.layers.every(layer => (layer.posePart || layer.feature) && layer.src));
+    assert.deepEqual(project.layers.flatMap(layer => layer.feature ?? []).sort(), ['eyeLeft', 'eyeRight', 'mouth']);
+    assert.ok(project.layers.some(layer => layer.posePart === 'handLeft'));
+    assert.ok(project.layers.some(layer => layer.posePart === 'handRight'));
     assert.equal(new Set(project.layers.map(layer => layer.src)).size, project.layers.length);
     assert.ok(project.faceRig, `${example.id}: missing individual eyelid calibration`);
     assert.equal(project.assets.wave, project.assets.neutral);
